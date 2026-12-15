@@ -71,3 +71,14 @@ input.big { font-size: 1.4rem; letter-spacing: 0.08em; }
 .scan-log li { padding: 0.55rem 0.8rem; border-radius: 8px; background: #fff; }
 .scan-log li.ok { border-left: 5px solid var(--green); }
 .scan-log li.ko { border-left: 5px solid var(--danger); color: var(--danger); }
+.alert-box { border-left: 6px solid var(--danger); }
+.alert-box ul { margin: 0.5rem 0 0; padding-left: 1.2rem; }
+.level { border-radius: 999px; padding: 0.15rem 0.6rem; font-size: 0.85rem; font-weight: 600; }
+.level-ok { background: var(--green-light); }
+.level-low { background: #fff4d6; color: #7a5600; }
+.level-short { background: #fde3e1; color: var(--danger); }
+form.inline { display: flex; gap: 0.4rem; align-items: center; }
+form.inline input { width: 8rem; min-height: 38px; padding: 0.4rem; }
+form.inline button { min-height: 38px; padding: 0.4rem 0.8rem; }
+main h2 { margin-top: 1.5rem; }
+th.num { text-align: right; }

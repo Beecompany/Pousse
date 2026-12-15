@@ -5,6 +5,7 @@ import { useLogout, useMe } from './lib/auth';
 import { LoginPage } from './pages/LoginPage';
 import { PlannerPage } from './pages/PlannerPage';
 import { ScanPage } from './pages/ScanPage';
+import { StockPage } from './pages/StockPage';
 import { TodayPage } from './pages/TodayPage';
 import { VarietiesPage } from './pages/VarietiesPage';
 
@@ -47,6 +48,7 @@ export function App() {
         <nav>
           <NavLink to="/" end>{t('nav.today')}</NavLink>
           <NavLink to="/scanner">{t('nav.scan')}</NavLink>
+          <NavLink to="/stocks">{t('nav.stock')}</NavLink>
           <NavLink to="/varietes">{t('nav.varieties')}</NavLink>
           <NavLink to="/planificateur">{t('nav.planner')}</NavLink>
         </nav>
@@ -59,6 +61,10 @@ export function App() {
           <Route path="/varietes" element={<VarietiesPage canEdit={['owner', 'grower'].includes(me.data.role)} />} />
           <Route path="/planificateur" element={<PlannerPage />} />
           <Route path="/scanner" element={<ScanPage />} />
+          <Route
+            path="/stocks"
+            element={<StockPage canEdit={['owner', 'grower'].includes(me.data.role)} canMove={['owner', 'grower', 'packer'].includes(me.data.role)} />}
+          />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

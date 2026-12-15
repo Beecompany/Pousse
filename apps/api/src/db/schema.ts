@@ -14,13 +14,16 @@ import {
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
-import { LOSS_CAUSES, ROLES, STEPS, TRAY_STATUSES } from '@pousse/shared';
+import { LOSS_CAUSES, MOVEMENT_REASONS, ROLES, STEPS, STOCK_KINDS, STOCK_UNITS, TRAY_STATUSES } from '@pousse/shared';
 
 export const roleEnum = pgEnum('role', ROLES);
 export const countryEnum = pgEnum('country', ['CH', 'FR']);
 export const trayStatusEnum = pgEnum('tray_status', TRAY_STATUSES);
 export const stepEnum = pgEnum('step', STEPS);
 export const lossCauseEnum = pgEnum('loss_cause', LOSS_CAUSES);
+export const stockKindEnum = pgEnum('stock_kind', STOCK_KINDS);
+export const stockUnitEnum = pgEnum('stock_unit', STOCK_UNITS);
+export const movementReasonEnum = pgEnum('movement_reason', MOVEMENT_REASONS);
 
 const id = () => uuid('id').primaryKey().default(sql`gen_random_uuid()`);
 const createdAt = () => timestamp('created_at', { withTimezone: true }).notNull().defaultNow();
@@ -181,4 +184,47 @@ export const trayEvents = pgTable(
     at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index('tray_events_tray_idx').on(t.trayId)],
+);
+
+/**
+ * Article de stock (M5). Les semences d'une variété forment un article de type
+ * « seed » (unité g), suivi par lot ; les autres articles peuvent être
+ * consommés automatiquement par plateau semé (per_tray).
+ */
+export const stockItems = pgTable(
+  'stock_items',
+  {
+    id: id(),
+    tenantId: tenantId(),
+    kind: stockKindEnum('kind').notNull(),
+    name: text('name').notNull(),
+    unit: stockUnitEnum('unit').notNull(),
+    varietyId: uuid('variety_id').references(() => varieties.id),
+    perTray: numeric('per_tray', { precision: 12, scale: 3, mode: 'number' }).notNull().default(0),
+    alertThreshold: numeric('alert_threshold', { precision: 12, scale: 3, mode: 'number' }).notNull().default(0),
+    active: boolean('active').notNull().default(true),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('stock_items_tenant_variety_idx').on(t.tenantId, t.varietyId),
+    uniqueIndex('stock_items_tenant_name_idx').on(t.tenantId, sql`lower(${t.name})`),
+  ],
+);
+
+/** Mouvement de stock : entrée (+) ou sortie (-). Le solde est la somme. */
+export const stockMovements = pgTable(
+  'stock_movements',
+  {
+    id: id(),
+    tenantId: tenantId(),
+    itemId: uuid('item_id').notNull().references(() => stockItems.id, { onDelete: 'cascade' }),
+    seedLotId: uuid('seed_lot_id').references(() => seedLots.id),
+    quantity: numeric('quantity', { precision: 14, scale: 3, mode: 'number' }).notNull(),
+    reason: movementReasonEnum('reason').notNull(),
+    trayId: uuid('tray_id').references(() => trays.id, { onDelete: 'set null' }),
+    note: text('note'),
+    userId: uuid('user_id').notNull().references(() => users.id),
+    at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('stock_movements_item_idx').on(t.itemId), index('stock_movements_lot_idx').on(t.seedLotId)],
 );

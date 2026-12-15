@@ -7,7 +7,8 @@
     "varieties": "Variétés",
     "planner": "Planificateur",
     "logout": "Se déconnecter",
-    "scan": "Scanner"
+    "scan": "Scanner",
+    "stock": "Stocks"
   },
   "login": {
     "title": "Connexion",
@@ -75,7 +76,9 @@
     "create_other": "Créer le semis ({{count}} plateaux)",
     "created": "Semis créé : {{count}} plateaux.",
     "printLabels": "Imprimer les étiquettes",
-    "late": "Attention : la première étape tombe avant aujourd'hui. Choisissez une récolte plus tardive ou rattrapez le retard."
+    "late": "Attention : la première étape tombe avant aujourd'hui. Choisissez une récolte plus tardive ou rattrapez le retard.",
+    "seedLot": "Lot de semences",
+    "seedLotAuto": "Automatique (premier périmé)"
   },
   "common": {
     "loading": "Chargement…",
@@ -118,5 +121,76 @@
     "pests": "Ravageurs",
     "overgrown": "Trop poussé",
     "other": "Autre"
+  },
+  "stock": {
+    "title": "Stocks",
+    "alerts_one": "{{count}} article à commander",
+    "alerts_other": "{{count}} articles à commander",
+    "forecast": "Consommation prévue : plateaux à semer d'ici {{days}} jours ({{trays}} plateaux).",
+    "consumables": "Consommables",
+    "seeds": "Semences par lot",
+    "cols": {
+      "name": "Article",
+      "kind": "Type",
+      "balance": "En stock",
+      "planned": "Prévu {{days}} j",
+      "threshold": "Seuil",
+      "perTray": "Par plateau",
+      "level": "État",
+      "variety": "Variété",
+      "lot": "Lot",
+      "supplier": "Fournisseur",
+      "received": "Reçu le",
+      "expires": "Péremption",
+      "germination": "Germination",
+      "remaining": "Reste (g)"
+    },
+    "levels": {
+      "ok": "OK",
+      "low": "Sous le seuil",
+      "short": "Rupture prévue"
+    },
+    "kinds": {
+      "seed": "Semences",
+      "substrate": "Substrat",
+      "packaging": "Emballage",
+      "label": "Étiquettes",
+      "other": "Autre"
+    },
+    "units": {
+      "g": "g",
+      "kg": "kg",
+      "l": "l",
+      "pce": "pce"
+    },
+    "receive": "Réception",
+    "count": "Inventaire",
+    "ok": "Valider",
+    "cancel": "Annuler",
+    "quantity": "Quantité reçue",
+    "counted": "Quantité comptée",
+    "addItem": "Nouvel article",
+    "addLot": "Nouveau lot de semences",
+    "save": "Enregistrer",
+    "f": {
+      "kind": "Type",
+      "name": "Nom",
+      "unit": "Unité",
+      "perTray": "Consommé par plateau semé",
+      "alertThreshold": "Seuil d'alerte",
+      "variety": "Variété",
+      "supplier": "Fournisseur",
+      "lotCode": "N° de lot",
+      "receivedOn": "Reçu le",
+      "expiresOn": "Périme le",
+      "germinationPercent": "Germination (%)",
+      "quantityGrams": "Quantité (g)"
+    },
+    "expired": "périmé",
+    "noItems": "Aucun consommable. Ajoutez le substrat, les boîtes et les étiquettes.",
+    "noLots": "Aucun lot de semences.",
+    "duplicate": "Un article porte déjà ce nom.",
+    "alertLine": "{{name}} : {{stock}} en stock, {{planned}} prévus, seuil {{threshold}} ({{level}})",
+    "expiredQty": "+ {{qty}} périmés"
   }
 }

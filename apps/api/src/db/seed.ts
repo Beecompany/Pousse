@@ -26,9 +26,9 @@ if (existing.length === 0) {
     await tx.insert(sites).values({ name: 'Charmey', address: 'Charmey (Gruyère), FR' });
     // Valeurs indicatives, à remplacer par les paramètres de QSF.
     await tx.insert(varieties).values([
-      { name: 'Radis rouge', seedGramsPerTray: 30, soakHours: 0, blackoutDays: 3, weightDays: 0, lightDays: 5, expectedYieldGramsPerTray: 350, shelfLifeDays: 7, reservePercent: 10 },
-      { name: 'Pois', seedGramsPerTray: 250, soakHours: 10, blackoutDays: 3, weightDays: 1, lightDays: 7, expectedYieldGramsPerTray: 450, shelfLifeDays: 7, reservePercent: 10 },
-      { name: 'Tournesol', seedGramsPerTray: 120, soakHours: 8, blackoutDays: 3, weightDays: 1, lightDays: 5, expectedYieldGramsPerTray: 400, shelfLifeDays: 6, reservePercent: 10 },
+      { name: 'Radis rouge', code: 'RAD', seedGramsPerTray: 30, soakHours: 0, blackoutDays: 3, weightDays: 0, lightDays: 5, expectedYieldGramsPerTray: 350, shelfLifeDays: 7, reservePercent: 10 },
+      { name: 'Pois', code: 'POI', seedGramsPerTray: 250, soakHours: 10, blackoutDays: 3, weightDays: 1, lightDays: 7, expectedYieldGramsPerTray: 450, shelfLifeDays: 7, reservePercent: 10 },
+      { name: 'Tournesol', code: 'TOU', seedGramsPerTray: 120, soakHours: 8, blackoutDays: 3, weightDays: 1, lightDays: 5, expectedYieldGramsPerTray: 400, shelfLifeDays: 6, reservePercent: 10 },
     ]);
   });
   console.log(`Ferme de démo créée. Connexion : ${email} / ${password}`);

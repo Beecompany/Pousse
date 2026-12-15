@@ -2,7 +2,9 @@ import cookie from '@fastify/cookie';
 import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
 import type { Db } from './db/client';
 import { type AuthContext, resolveSession, SESSION_COOKIE } from './lib/auth';
+import { HttpError } from './lib/errors';
 import { authRoutes } from './routes/auth';
+import { productionRoutes } from './routes/production';
 import { varietyRoutes } from './routes/varieties';
 
 declare module 'fastify' {
@@ -36,11 +38,22 @@ export async function buildApp(opts: AppOptions) {
     req.auth = ctx;
   });
 
+  app.setErrorHandler((err, req, reply) => {
+    if (err instanceof HttpError) return reply.code(err.statusCode).send({ error: err.code, ...err.details });
+    // Erreurs de validation de Fastify (corps JSON illisible…)
+    if (typeof err === 'object' && err && 'statusCode' in err && typeof err.statusCode === 'number' && err.statusCode < 500) {
+      return reply.code(err.statusCode).send({ error: 'invalid_input' });
+    }
+    req.log.error(err);
+    return reply.code(500).send({ error: 'internal' });
+  });
+
   app.get('/health', async () => ({ ok: true }));
   await app.register(
     async (api) => {
       await api.register(authRoutes);
       await api.register(varietyRoutes);
+      await api.register(productionRoutes);
     },
     { prefix: '/api' },
   );

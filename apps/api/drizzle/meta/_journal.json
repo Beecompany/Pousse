@@ -15,6 +15,13 @@
       "when": 1797357684903,
       "tag": "0001_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797372519951,
+      "tag": "0002_plateaux",
+      "breakpoints": true
     }
   ]
 }

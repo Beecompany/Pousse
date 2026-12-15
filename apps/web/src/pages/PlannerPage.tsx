@@ -1,10 +1,10 @@
 import { addDays, planHarvest } from '@pousse/shared';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { api } from '../lib/api';
+import { longDate as fmt, todayIso } from '../lib/format';
 import { useVarieties } from '../lib/varieties';
-
-const fmt = (iso: string) =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString('fr-CH', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 
 export function PlannerPage() {
   const { t } = useTranslation();
@@ -13,6 +13,13 @@ export function PlannerPage() {
   const [varietyId, setVarietyId] = useState('');
   const [harvestDate, setHarvestDate] = useState(addDays(new Date().toISOString().slice(0, 10), 14));
   const [demand, setDemand] = useState(1000);
+
+  const qc = useQueryClient();
+  const create = useMutation({
+    mutationFn: (input: { varietyId: string; harvestDate: string; trayCount: number }) =>
+      api<{ id: string; trayCount: number }>('/sowings', { method: 'POST', json: input }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['tasks'] }),
+  });
 
   const variety = active.find((v) => v.id === varietyId) ?? active[0];
   const plan =
@@ -33,16 +40,17 @@ export function PlannerPage() {
       <p className="muted">{t('planner.intro')}</p>
       <div className="card grid-form">
         <label>{t('planner.variety')}
-          <select value={variety?.id ?? ''} onChange={(e) => setVarietyId(e.target.value)}>
+          <select value={variety?.id ?? ''} onChange={(e) => { setVarietyId(e.target.value); create.reset(); }}>
             {active.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
           </select>
         </label>
-        <label>{t('planner.harvestDate')}<input type="date" value={harvestDate} onChange={(e) => setHarvestDate(e.target.value)} /></label>
-        <label>{t('planner.demand')}<input type="number" min={0} step={50} value={demand} onChange={(e) => setDemand(Number(e.target.value))} /></label>
+        <label>{t('planner.harvestDate')}<input type="date" value={harvestDate} onChange={(e) => { setHarvestDate(e.target.value); create.reset(); }} /></label>
+        <label>{t('planner.demand')}<input type="number" min={0} step={50} value={demand} onChange={(e) => { setDemand(Number(e.target.value)); create.reset(); }} /></label>
       </div>
       {plan && variety && (
         <div className="card">
           <h2>{t('planner.trays', { count: plan.trays })}</h2>
+          {(plan.soakDate ?? plan.sowDate) < todayIso() && <p className="error">{t('planner.late')}</p>}
           <ol className="timeline">
             <li><b>{t('planner.soak')}</b> {plan.soakDate ? `${fmt(plan.soakDate)} (${variety.soakHours} h)` : t('planner.noSoak')}</li>
             <li><b>{t('planner.sow')}</b> {fmt(plan.sowDate)}</li>
@@ -50,6 +58,24 @@ export function PlannerPage() {
             <li><b>{t('planner.harvest')}</b> {fmt(plan.harvestDate)}</li>
           </ol>
           <p className="muted">{t('planner.surplus', { total: plan.trays * variety.expectedYieldGramsPerTray, surplus: plan.expectedSurplusGrams })}</p>
+          {plan.trays > 0 && !create.data && (
+            <div className="actions">
+              <button
+                disabled={create.isPending}
+                onClick={() => create.mutate({ varietyId: variety.id, harvestDate, trayCount: plan.trays })}
+              >
+                {t('planner.create', { count: plan.trays })}
+              </button>
+            </div>
+          )}
+          {create.isError && <p className="error">{t('common.error')}</p>}
+          {create.data && (
+            <div className="actions">
+              <span className="muted">{t('planner.created', { count: create.data.trayCount })}</span>
+              <a className="button" href={`/api/sowings/${create.data.id}/labels.pdf`} target="_blank" rel="noreferrer">{t('planner.printLabels')}</a>
+              <button className="secondary" onClick={() => create.reset()}>OK</button>
+            </div>
+          )}
         </div>
       )}
     </section>

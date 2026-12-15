@@ -1,6 +1,14 @@
 {
-  "app": { "name": "Pousse" },
-  "nav": { "today": "Aujourd'hui", "varieties": "Variétés", "planner": "Planificateur", "logout": "Se déconnecter" },
+  "app": {
+    "name": "Pousse"
+  },
+  "nav": {
+    "today": "Aujourd'hui",
+    "varieties": "Variétés",
+    "planner": "Planificateur",
+    "logout": "Se déconnecter",
+    "scan": "Scanner"
+  },
   "login": {
     "title": "Connexion",
     "email": "E-mail",
@@ -10,7 +18,20 @@
   },
   "today": {
     "title": "Bonjour {{name}}",
-    "intro": "Les tâches du jour (trempage, semis, mise en lumière, récolte) apparaîtront ici avec le lot 1."
+    "tasksFor": "Tâches du {{date}}",
+    "prev": "Jour précédent",
+    "next": "Jour suivant",
+    "backToday": "Aujourd'hui",
+    "empty": "Rien à faire ce jour-là.",
+    "overdue": "en retard (prévu le {{date}})",
+    "trays_one": "{{count}} plateau",
+    "trays_other": "{{count}} plateaux",
+    "done": "Fait",
+    "labels": "Étiquettes",
+    "totalWeight": "Poids total récolté (g, facultatif)",
+    "result": "{{updated}} plateau(x) mis à jour.",
+    "skipped": "{{skipped}} plateau(x) ignoré(s) : étape précédente pas faite.",
+    "lot": "Lot de récolte : {{lot}}"
   },
   "varieties": {
     "title": "Variétés et paramètres de culture",
@@ -24,6 +45,7 @@
     "invalid": "Vérifiez les valeurs saisies.",
     "fields": {
       "name": "Nom",
+      "code": "Code lot",
       "seedGramsPerTray": "Semences (g/plateau)",
       "soakHours": "Trempage (h)",
       "blackoutDays": "Obscurité (j)",
@@ -48,7 +70,53 @@
     "noSoak": "sans trempage",
     "trays": "{{count}} plateau à semer",
     "trays_other": "{{count}} plateaux à semer",
-    "surplus": "Production attendue : {{total}} g, dont {{surplus}} g de réserve."
+    "surplus": "Production attendue : {{total}} g, dont {{surplus}} g de réserve.",
+    "create_one": "Créer le semis ({{count}} plateau)",
+    "create_other": "Créer le semis ({{count}} plateaux)",
+    "created": "Semis créé : {{count}} plateaux.",
+    "printLabels": "Imprimer les étiquettes",
+    "late": "Attention : la première étape tombe avant aujourd'hui. Choisissez une récolte plus tardive ou rattrapez le retard."
   },
-  "common": { "loading": "Chargement…", "error": "Une erreur est survenue.", "offline": "Hors ligne : données du dernier passage." }
+  "common": {
+    "loading": "Chargement…",
+    "error": "Une erreur est survenue.",
+    "offline": "Hors ligne : données du dernier passage."
+  },
+  "steps": {
+    "soak": "Trempage",
+    "sow": "Semis",
+    "light": "Mise en lumière",
+    "harvest": "Récolte"
+  },
+  "scan": {
+    "title": "Scanner les plateaux",
+    "intro": "Choisissez l'étape, puis scannez les étiquettes avec la douchette ou la caméra.",
+    "code": "Code du plateau",
+    "weight": "Poids récolté (g)",
+    "submit": "Valider",
+    "camera": "Caméra",
+    "stopCamera": "Arrêter la caméra",
+    "loss": "Déclarer une perte",
+    "lossCause": "Cause",
+    "ok": "{{code}} · {{variety}} : {{step}} enregistré",
+    "okLot": "lot {{lot}}",
+    "lostOk": "{{code}} déclaré perdu",
+    "errors": {
+      "tray_not_found": "Plateau inconnu",
+      "needs_soak": "Ce plateau n'a pas été trempé",
+      "too_early": "Étape précédente pas faite",
+      "already_done": "Étape déjà faite",
+      "closed": "Plateau déjà récolté ou perdu",
+      "invalid_input": "Code invalide",
+      "unknown": "Erreur"
+    }
+  },
+  "loss": {
+    "mold": "Moisissure",
+    "poor_germination": "Mauvaise germination",
+    "damage": "Casse",
+    "pests": "Ravageurs",
+    "overgrown": "Trop poussé",
+    "other": "Autre"
+  }
 }

@@ -18,12 +18,16 @@
     "@pousse/shared": "workspace:*",
     "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.10",
+    "pdfkit": "^0.21.0",
     "postgres": "^4.3.0",
+    "qrcode": "^1.5.4",
     "tsx": "^4.23.16",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "@types/pdfkit": "^0.17.7",
+    "@types/qrcode": "^1.5.6",
     "drizzle-kit": "^0.31.11",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"

@@ -18,6 +18,7 @@ const NUMBER_FIELDS = [
 
 const EMPTY: VarietyInput = {
   name: '',
+  code: '',
   seedGramsPerTray: 0,
   soakHours: 0,
   blackoutDays: 3,
@@ -52,6 +53,7 @@ export function VarietiesPage({ canEdit }: { canEdit: boolean }) {
             <thead>
               <tr>
                 <th>{t('varieties.fields.name')}</th>
+                <th>{t('varieties.fields.code')}</th>
                 {NUMBER_FIELDS.map((f) => <th key={f}>{t(`varieties.fields.${f}`)}</th>)}
                 {canEdit && <th />}
               </tr>
@@ -60,6 +62,7 @@ export function VarietiesPage({ canEdit }: { canEdit: boolean }) {
               {list.data.map((v) => (
                 <tr key={v.id} className={v.active ? '' : 'dim'}>
                   <td>{v.name}{!v.active && <small> ({t('varieties.inactive')})</small>}</td>
+                  <td>{v.code}</td>
                   {NUMBER_FIELDS.map((f) => <td key={f} className="num">{v[f]}</td>)}
                   {canEdit && <td><button className="link" onClick={() => setEditing(v)}>{t('varieties.edit')}</button></td>}
                 </tr>
@@ -95,6 +98,7 @@ function VarietyForm({ initial, onDone }: { initial: Variety | null; onDone: () 
     const form = new FormData(e.currentTarget);
     const raw = {
       name: String(form.get('name') ?? ''),
+      code: String(form.get('code') ?? ''),
       active: form.get('active') === 'on',
       ...Object.fromEntries(NUMBER_FIELDS.map((f) => [f, Number(form.get(f))])),
     };
@@ -107,6 +111,7 @@ function VarietyForm({ initial, onDone }: { initial: Variety | null; onDone: () 
   return (
     <form className="card grid-form" onSubmit={onSubmit}>
       <label className="wide">{t('varieties.fields.name')}<input name="name" defaultValue={start.name} required /></label>
+      <label>{t('varieties.fields.code')}<input name="code" defaultValue={start.code} required pattern="[A-Za-z0-9]{2,6}" maxLength={6} style={{ textTransform: 'uppercase' }} /></label>
       {NUMBER_FIELDS.map((f) => (
         <label key={f}>
           {t(`varieties.fields.${f}`)}

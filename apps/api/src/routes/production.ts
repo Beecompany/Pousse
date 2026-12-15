@@ -20,6 +20,7 @@ import type { FastifyInstance, FastifyReply } from 'fastify';
 import { type Tx, withTenant } from '../db/client';
 import { seedLots, sowings, trayEvents, trays, varieties } from '../db/schema';
 import { todayIso } from '../lib/dates';
+import { HttpError } from '../lib/errors';
 import { trayLabelsPdf } from '../lib/labels';
 
 const isIsoDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
@@ -74,12 +75,12 @@ export async function productionRoutes(app: FastifyInstance) {
     const body = sowingInputSchema.safeParse(req.body);
     if (!body.success) return invalid(reply, body.error.issues);
     const { varietyId, harvestDate, trayCount, seedLotId, note } = body.data;
-    return withTenant(app.db, req.auth.tenantId, async (tx) => {
+    const result = await withTenant(app.db, req.auth.tenantId, async (tx) => {
       const [v] = await tx.select().from(varieties).where(eq(varieties.id, varietyId));
-      if (!v) return reply.code(404).send({ error: 'variety_not_found' });
+      if (!v) throw new HttpError(404, 'variety_not_found');
       if (seedLotId) {
         const [lot] = await tx.select().from(seedLots).where(eq(seedLots.id, seedLotId));
-        if (!lot || lot.varietyId !== varietyId) return reply.code(400).send({ error: 'seed_lot_mismatch' });
+        if (!lot || lot.varietyId !== varietyId) throw new HttpError(400, 'seed_lot_mismatch');
       }
       const plan = planHarvest(harvestDate, 0, {
         soakHours: v.soakHours,
@@ -107,8 +108,9 @@ export async function productionRoutes(app: FastifyInstance) {
         .insert(trays)
         .values(Array.from({ length: trayCount }, () => ({ sowingId: sowing!.id, code: trayCode() })))
         .returning({ id: trays.id, code: trays.code });
-      return reply.code(201).send({ ...sowing, trays: created });
+      return { ...sowing, trays: created };
     });
+    return reply.code(201).send(result);
   });
 
   app.get<{ Querystring: { from?: string; to?: string } }>('/sowings', async (req, reply) => {
@@ -172,7 +174,7 @@ export async function productionRoutes(app: FastifyInstance) {
         .from(sowings)
         .innerJoin(varieties, eq(varieties.id, sowings.varietyId))
         .where(eq(sowings.id, req.params.id));
-      if (!s) return reply.code(404).send({ error: 'not_found' });
+      if (!s) throw new HttpError(404, 'not_found');
       const list = await tx
         .select({ id: trays.id, status: trays.status })
         .from(trays)
@@ -202,10 +204,10 @@ export async function productionRoutes(app: FastifyInstance) {
         .innerJoin(varieties, eq(varieties.id, sowings.varietyId))
         .where(eq(trays.code, code))
         .for('update', { of: trays });
-      if (!t) return reply.code(404).send({ error: 'tray_not_found' });
+      if (!t) throw new HttpError(404, 'tray_not_found');
       const harvestLot = step === 'harvest' ? harvestLotCode(t.varietyCode, todayIso()) : undefined;
       const refused = await applyStep(tx, t, step, { needsSoak: t.soakHours > 0, userId: req.auth.userId, weightGrams, harvestLot });
-      if (refused) return reply.code(409).send({ error: refused, status: t.status, variety: t.variety });
+      if (refused) throw new HttpError(409, refused, { status: t.status, variety: t.variety });
       return { code, variety: t.variety, step, harvestLot };
     });
   });
@@ -216,8 +218,8 @@ export async function productionRoutes(app: FastifyInstance) {
     const { code, cause, note } = body.data;
     return withTenant(app.db, req.auth.tenantId, async (tx) => {
       const [t] = await tx.select().from(trays).where(eq(trays.code, code)).for('update');
-      if (!t) return reply.code(404).send({ error: 'tray_not_found' });
-      if (t.status === 'harvested' || t.status === 'lost') return reply.code(409).send({ error: 'closed' });
+      if (!t) throw new HttpError(404, 'tray_not_found');
+      if (t.status === 'harvested' || t.status === 'lost') throw new HttpError(409, 'closed');
       await tx.update(trays).set({ status: 'lost', lossCause: cause, updatedAt: new Date() }).where(eq(trays.id, t.id));
       await tx.insert(trayEvents).values({ trayId: t.id, lossCause: cause, note, userId: req.auth.userId });
       return { code, status: 'lost' };

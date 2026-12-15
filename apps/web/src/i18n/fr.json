@@ -1,0 +1,54 @@
+{
+  "app": { "name": "Pousse" },
+  "nav": { "today": "Aujourd'hui", "varieties": "Variétés", "planner": "Planificateur", "logout": "Se déconnecter" },
+  "login": {
+    "title": "Connexion",
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "submit": "Se connecter",
+    "error": "E-mail ou mot de passe incorrect."
+  },
+  "today": {
+    "title": "Bonjour {{name}}",
+    "intro": "Les tâches du jour (trempage, semis, mise en lumière, récolte) apparaîtront ici avec le lot 1."
+  },
+  "varieties": {
+    "title": "Variétés et paramètres de culture",
+    "add": "Ajouter une variété",
+    "edit": "Modifier",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "empty": "Aucune variété pour l'instant.",
+    "inactive": "inactive",
+    "duplicate": "Une variété porte déjà ce nom.",
+    "invalid": "Vérifiez les valeurs saisies.",
+    "fields": {
+      "name": "Nom",
+      "seedGramsPerTray": "Semences (g/plateau)",
+      "soakHours": "Trempage (h)",
+      "blackoutDays": "Obscurité (j)",
+      "weightDays": "Sous poids (j)",
+      "lightDays": "Lumière (j)",
+      "expectedYieldGramsPerTray": "Rendement (g/plateau)",
+      "shelfLifeDays": "Conservation (j)",
+      "reservePercent": "Réserve (%)",
+      "active": "Active"
+    }
+  },
+  "planner": {
+    "title": "Rétro-planning d'une récolte",
+    "intro": "Indiquez la date de récolte et la quantité à livrer : Pousse calcule les dates et le nombre de plateaux.",
+    "variety": "Variété",
+    "harvestDate": "Date de récolte",
+    "demand": "Quantité à livrer (g)",
+    "soak": "Trempage",
+    "sow": "Semis",
+    "light": "Mise en lumière",
+    "harvest": "Récolte",
+    "noSoak": "sans trempage",
+    "trays": "{{count}} plateau à semer",
+    "trays_other": "{{count}} plateaux à semer",
+    "surplus": "Production attendue : {{total}} g, dont {{surplus}} g de réserve."
+  },
+  "common": { "loading": "Chargement…", "error": "Une erreur est survenue.", "offline": "Hors ligne : données du dernier passage." }
+}

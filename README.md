@@ -1,0 +1,40 @@
+# Pousse
+
+Logiciel intégré de gestion pour producteurs de micropousses : planification des semis,
+plateaux et traçabilité, stocks, commandes et portail B2B, livraisons, facturation
+Suisse et France, hygiène, tableau de bord. Conçu pour Micropousses Charmey,
+multi-producteurs dès le départ.
+
+Cahier des charges : `logiciel/Cahier des charges logiciel micropousses v1.md` (fichiers du projet).
+
+## Architecture
+
+| Dossier | Rôle |
+|---|---|
+| `apps/web` | Interface React installable (PWA), tablette et smartphone |
+| `apps/api` | API Fastify, PostgreSQL via Drizzle |
+| `packages/shared` | Types, validations et calculs métier communs (rétro-planning…) |
+| `deploy/`, `docker-compose.yml` | Déploiement Docker sur le VPS (Caddy, HTTPS automatique) |
+
+**Isolation entre producteurs.** Chaque table métier porte `tenant_id` et une politique
+Row Level Security. L'API se connecte avec le rôle `pousse_app`, non propriétaire des
+tables, et n'accède aux données que via `withTenant()` (`apps/api/src/db/client.ts`).
+Toute nouvelle table métier doit recevoir sa politique dans une migration.
+
+## Développement
+
+```sh
+pnpm install
+cp .env.example .env
+# PostgreSQL 16 local avec les rôles pousse (propriétaire) et pousse_app
+pnpm db:migrate && pnpm db:seed   # ferme de démo : demo@pousse.local / demo-pousse-2027
+pnpm dev                          # API :3001, interface :5173
+pnpm test                         # tests unitaires et d'intégration (base requise)
+```
+
+Les textes de l'interface sont dans `apps/web/src/i18n/fr.json`.
+
+## Déploiement
+
+Sur le VPS, avec Docker : créer `.env` (`DOMAIN`, `POSTGRES_PASSWORD`, `APP_DB_PASSWORD`),
+puis `docker compose up -d --build`. Les migrations s'appliquent au démarrage de l'API.

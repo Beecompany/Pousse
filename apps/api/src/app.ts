@@ -1,0 +1,48 @@
+import cookie from '@fastify/cookie';
+import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
+import type { Db } from './db/client';
+import { type AuthContext, resolveSession, SESSION_COOKIE } from './lib/auth';
+import { authRoutes } from './routes/auth';
+import { varietyRoutes } from './routes/varieties';
+
+declare module 'fastify' {
+  interface FastifyInstance {
+    db: Db;
+    secureCookies: boolean;
+    requireAuth: (req: FastifyRequest, reply: FastifyReply) => Promise<void>;
+  }
+  interface FastifyRequest {
+    auth: AuthContext;
+  }
+}
+
+export interface AppOptions {
+  db: Db;
+  secureCookies?: boolean;
+  logger?: boolean;
+}
+
+export async function buildApp(opts: AppOptions) {
+  const app = Fastify({ logger: opts.logger ?? false });
+  app.decorate('db', opts.db);
+  app.decorate('secureCookies', opts.secureCookies ?? false);
+  app.decorateRequest('auth', null as unknown as AuthContext);
+  await app.register(cookie);
+
+  app.decorate('requireAuth', async (req: FastifyRequest, reply: FastifyReply) => {
+    const token = req.cookies[SESSION_COOKIE];
+    const ctx = token ? await resolveSession(opts.db, token) : null;
+    if (!ctx) return reply.code(401).send({ error: 'unauthenticated' });
+    req.auth = ctx;
+  });
+
+  app.get('/health', async () => ({ ok: true }));
+  await app.register(
+    async (api) => {
+      await api.register(authRoutes);
+      await api.register(varietyRoutes);
+    },
+    { prefix: '/api' },
+  );
+  return app;
+}

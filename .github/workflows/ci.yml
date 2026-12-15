@@ -1,0 +1,25 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: pousse, POSTGRES_PASSWORD: pousse, POSTGRES_DB: pousse }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      DATABASE_OWNER_URL: postgres://pousse:pousse@localhost:5432/pousse
+      DATABASE_URL: postgres://pousse_app:pousse_app@localhost:5432/pousse
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: PGPASSWORD=pousse psql -h localhost -U pousse -c "create role pousse_app login password 'pousse_app'"
+      - run: pnpm --filter @pousse/api exec tsx src/db/migrate.ts
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm --filter @pousse/web build

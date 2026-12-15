@@ -1,0 +1,41 @@
+# Déploiement sur le VPS : `docker compose up -d --build`
+# Variables dans .env : DOMAIN, POSTGRES_PASSWORD, APP_DB_PASSWORD.
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pousse
+      POSTGRES_DB: pousse
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?}
+    volumes:
+      - db:/var/lib/postgresql/data
+      - ./deploy/init-db.sh:/docker-entrypoint-initdb.d/init-db.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "pousse"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: { context: ., target: api }
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      DATABASE_OWNER_URL: postgres://pousse:${POSTGRES_PASSWORD}@db:5432/pousse
+      DATABASE_URL: postgres://pousse_app:${APP_DB_PASSWORD}@db:5432/pousse
+      PORT: 3001
+
+  web:
+    build: { context: ., target: web }
+    restart: unless-stopped
+    depends_on: [api]
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - caddy:/data
+
+volumes:
+  db:
+  caddy:

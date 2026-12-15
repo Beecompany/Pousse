@@ -1,0 +1,14 @@
+{
+  "name": "pousse",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "db:generate": "pnpm --filter @pousse/api db:generate",
+    "db:migrate": "pnpm --filter @pousse/api db:migrate",
+    "db:seed": "pnpm --filter @pousse/api db:seed"
+  }
+}

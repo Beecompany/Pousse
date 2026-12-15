@@ -21,6 +21,13 @@ Row Level Security. L'API se connecte avec le rôle `pousse_app`, non propriéta
 tables, et n'accède aux données que via `withTenant()` (`apps/api/src/db/client.ts`).
 Toute nouvelle table métier doit recevoir sa politique dans une migration.
 
+## Avancement
+
+- Socle : producteurs isolés, connexion, rôles, PWA installable.
+- Variétés et paramètres de culture ; rétro-planning d'une récolte.
+- Semis et plateaux : étiquettes QR (PDF 62 × 29 mm), scan par étape (douchette ou caméra),
+  pertes avec cause, lot de récolte du jour, tâches du jour sur la tablette.
+
 ## Développement
 
 ```sh

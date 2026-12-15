@@ -4,6 +4,7 @@ import { Navigate, NavLink, Route, Routes } from 'react-router';
 import { useLogout, useMe } from './lib/auth';
 import { LoginPage } from './pages/LoginPage';
 import { PlannerPage } from './pages/PlannerPage';
+import { ScanPage } from './pages/ScanPage';
 import { TodayPage } from './pages/TodayPage';
 import { VarietiesPage } from './pages/VarietiesPage';
 
@@ -45,6 +46,7 @@ export function App() {
         <span className="tenant">{me.data.tenantName}</span>
         <nav>
           <NavLink to="/" end>{t('nav.today')}</NavLink>
+          <NavLink to="/scanner">{t('nav.scan')}</NavLink>
           <NavLink to="/varietes">{t('nav.varieties')}</NavLink>
           <NavLink to="/planificateur">{t('nav.planner')}</NavLink>
         </nav>
@@ -56,6 +58,7 @@ export function App() {
           <Route path="/" element={<TodayPage name={me.data.name} />} />
           <Route path="/varietes" element={<VarietiesPage canEdit={['owner', 'grower'].includes(me.data.role)} />} />
           <Route path="/planificateur" element={<PlannerPage />} />
+          <Route path="/scanner" element={<ScanPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

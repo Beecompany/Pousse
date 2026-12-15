@@ -39,6 +39,7 @@ async function login(email: string) {
 
 const radis = {
   name: 'Radis',
+  code: 'RAD',
   seedGramsPerTray: 30,
   soakHours: 0,
   blackoutDays: 3,
@@ -116,8 +117,8 @@ describe('isolation entre producteurs', () => {
     await expect(
       appDb.db.transaction(async (tx) => {
         await tx.execute(sql`select set_config('app.tenant_id', ${a.tenantId}, true)`);
-        await tx.execute(sql`insert into varieties (tenant_id, name, seed_grams_per_tray, blackout_days, light_days, expected_yield_grams_per_tray, shelf_life_days)
-          values (${b.tenantId}, 'Intrus', 1, 1, 1, 1, 1)`);
+        await tx.execute(sql`insert into varieties (tenant_id, name, code, seed_grams_per_tray, blackout_days, light_days, expected_yield_grams_per_tray, shelf_life_days)
+          values (${b.tenantId}, 'Intrus', 'INT', 1, 1, 1, 1, 1)`);
       }),
     ).rejects.toThrow();
   });
@@ -133,7 +134,7 @@ describe('rôles', () => {
     const h = await login(a.email);
     const bad = await app.inject({ method: 'POST', url: '/api/varieties', headers: h, payload: { ...radis, lightDays: -1 } });
     expect(bad.statusCode).toBe(400);
-    const dup = await app.inject({ method: 'POST', url: '/api/varieties', headers: h, payload: { ...radis, name: 'radis' } });
+    const dup = await app.inject({ method: 'POST', url: '/api/varieties', headers: h, payload: { ...radis, name: 'radis', code: 'RAD2' } });
     expect(dup.statusCode).toBe(409);
   });
 });

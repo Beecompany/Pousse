@@ -3,6 +3,7 @@ import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
 import type { Db } from './db/client';
 import { type AuthContext, resolveSession, SESSION_COOKIE } from './lib/auth';
 import { authRoutes } from './routes/auth';
+import { productionRoutes } from './routes/production';
 import { varietyRoutes } from './routes/varieties';
 
 declare module 'fastify' {
@@ -41,6 +42,7 @@ export async function buildApp(opts: AppOptions) {
     async (api) => {
       await api.register(authRoutes);
       await api.register(varietyRoutes);
+      await api.register(productionRoutes);
     },
     { prefix: '/api' },
   );

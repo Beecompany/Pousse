@@ -1,0 +1,129 @@
+/** Tests d'intégration du cycle des plateaux. Nécessitent PostgreSQL migré. */
+import { randomUUID } from 'node:crypto';
+import { sql } from 'drizzle-orm';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { buildApp } from './app';
+import { createDb } from './db/client';
+import { memberships, tenants, users } from './db/schema';
+import { hashPassword } from './lib/auth';
+import { todayIso } from './lib/dates';
+import { addDays } from '@pousse/shared';
+
+const owner = createDb(process.env.DATABASE_OWNER_URL!);
+const appDb = createDb(process.env.DATABASE_URL!);
+const app = await buildApp({ db: appDb.db });
+const run = randomUUID().slice(0, 8);
+const password = 'motdepasse-test';
+let headers: { cookie: string };
+let otherHeaders: { cookie: string };
+
+async function tenantWithUser(label: string) {
+  const [t] = await owner.db.insert(tenants).values({ name: label, slug: `${label}-${run}`, country: 'CH', currency: 'CHF' }).returning();
+  const email = `${label}-${run}@test.local`;
+  const [u] = await owner.db.insert(users).values({ email, name: label, passwordHash: await hashPassword(password) }).returning();
+  await owner.db.insert(memberships).values({ userId: u!.id, tenantId: t!.id, role: 'grower' });
+  const res = await app.inject({ method: 'POST', url: '/api/auth/login', payload: { email, password } });
+  return { cookie: `pousse_session=${res.cookies.find((c) => c.name === 'pousse_session')!.value}` };
+}
+
+const post = (url: string, payload: unknown, h = headers) => app.inject({ method: 'POST', url: `/api${url}`, headers: h, payload: payload as object });
+const get = (url: string, h = headers) => app.inject({ method: 'GET', url: `/api${url}`, headers: h });
+
+let pois: string; // avec trempage
+let radis: string; // sans trempage
+
+beforeAll(async () => {
+  headers = await tenantWithUser('prod');
+  otherHeaders = await tenantWithUser('autre');
+  const base = { seedGramsPerTray: 30, blackoutDays: 3, weightDays: 0, lightDays: 5, expectedYieldGramsPerTray: 350, shelfLifeDays: 7, reservePercent: 10, active: true };
+  pois = (await post('/varieties', { ...base, name: 'Pois', code: 'POI', soakHours: 10 })).json().id;
+  radis = (await post('/varieties', { ...base, name: 'Radis', code: 'RAD', soakHours: 0 })).json().id;
+});
+
+afterAll(async () => {
+  await owner.db.execute(sql`delete from tenants where slug like ${'%-' + run}`);
+  await owner.db.execute(sql`delete from users where email like ${'%-' + run + '@test.local'}`);
+  await app.close();
+  await owner.close();
+  await appDb.close();
+});
+
+describe('semis et plateaux', () => {
+  it('crée un semis avec ses dates et un code par plateau', async () => {
+    const res = await post('/sowings', { varietyId: pois, harvestDate: '2027-03-10', trayCount: 3 });
+    expect(res.statusCode).toBe(201);
+    const s = res.json();
+    expect(s).toMatchObject({ soakDate: '2027-03-01', sowDate: '2027-03-02', lightDate: '2027-03-05', trayCount: 3 });
+    expect(s.trays).toHaveLength(3);
+    expect(new Set(s.trays.map((t: { code: string }) => t.code)).size).toBe(3);
+  });
+
+  it('imprime les étiquettes en PDF', async () => {
+    const s = (await post('/sowings', { varietyId: radis, harvestDate: '2027-03-10', trayCount: 2 })).json();
+    const res = await get(`/sowings/${s.id}/labels.pdf`);
+    expect(res.statusCode).toBe(200);
+    expect(res.headers['content-type']).toBe('application/pdf');
+    expect(res.rawPayload.subarray(0, 5).toString()).toBe('%PDF-');
+    expect((await get(`/sowings/${s.id}/labels.pdf`, otherHeaders)).statusCode).toBe(404);
+  });
+
+  it('suit un plateau scanné étape par étape', async () => {
+    const s = (await post('/sowings', { varietyId: pois, harvestDate: '2027-04-10', trayCount: 1 })).json();
+    const code = s.trays[0].code;
+    expect((await post('/trays/scan', { code, step: 'sow' })).json()).toMatchObject({ error: 'needs_soak' });
+    expect((await post('/trays/scan', { code, step: 'soak' })).statusCode).toBe(200);
+    expect((await post('/trays/scan', { code, step: 'sow' })).statusCode).toBe(200);
+    expect((await post('/trays/scan', { code, step: 'harvest' })).json()).toMatchObject({ error: 'too_early' });
+    expect((await post('/trays/scan', { code, step: 'light' })).statusCode).toBe(200);
+    const h = await post('/trays/scan', { code: code.toLowerCase(), step: 'harvest', weightGrams: 420 });
+    expect(h.json().harvestLot).toBe(`POI-${todayIso().slice(2).replaceAll('-', '')}`);
+    expect((await post('/trays/scan', { code, step: 'harvest' })).json()).toMatchObject({ error: 'closed' });
+  });
+
+  it('un autre producteur ne peut pas scanner mes plateaux', async () => {
+    const s = (await post('/sowings', { varietyId: radis, harvestDate: '2027-04-10', trayCount: 1 })).json();
+    expect((await post('/trays/scan', { code: s.trays[0].code, step: 'sow' }, otherHeaders)).statusCode).toBe(404);
+  });
+
+  it('déclare une perte avec sa cause', async () => {
+    const s = (await post('/sowings', { varietyId: radis, harvestDate: '2027-04-10', trayCount: 1 })).json();
+    expect((await post('/trays/loss', { code: s.trays[0].code, cause: 'mold' })).statusCode).toBe(200);
+    expect((await post('/trays/scan', { code: s.trays[0].code, step: 'sow' })).json()).toMatchObject({ error: 'closed' });
+  });
+});
+
+describe('tâches du jour', () => {
+  it('liste les étapes du jour et les retards, puis les retire une fois faites', async () => {
+    const today = todayIso();
+    // Radis sans trempage : semis aujourd'hui (récolte dans 8 jours).
+    const a = (await post('/sowings', { varietyId: radis, harvestDate: addDays(today, 8), trayCount: 4 })).json();
+    // Pois : trempage prévu hier, pas fait => en retard.
+    const b = (await post('/sowings', { varietyId: pois, harvestDate: addDays(today, 8), trayCount: 2 })).json();
+    expect(b.soakDate).toBe(addDays(today, -1));
+
+    let tasks = (await get(`/tasks?date=${today}`)).json().tasks as Array<Record<string, unknown>>;
+    expect(tasks).toContainEqual(expect.objectContaining({ sowingId: a.id, step: 'sow', trays: 4, overdue: false }));
+    expect(tasks).toContainEqual(expect.objectContaining({ sowingId: b.id, step: 'soak', trays: 2, overdue: true }));
+    expect(tasks.find((t) => t.sowingId === b.id && t.step === 'sow')).toMatchObject({ trays: 0 + 2 });
+
+    // Un plateau perdu, puis validation groupée du semis.
+    await post('/trays/loss', { code: a.trays[0].code, cause: 'damage' });
+    const done = await post(`/sowings/${a.id}/complete`, { step: 'sow' });
+    expect(done.json()).toMatchObject({ updated: 3 });
+
+    tasks = (await get(`/tasks?date=${today}`)).json().tasks;
+    expect(tasks.find((t) => t.sowingId === a.id)).toBeUndefined();
+    expect((await get(`/tasks?date=${today}`, otherHeaders)).json().tasks).toEqual([]);
+  });
+
+  it('récolte groupée : poids réparti et lot du jour', async () => {
+    const today = todayIso();
+    const s = (await post('/sowings', { varietyId: radis, harvestDate: today, trayCount: 2 })).json();
+    await post(`/sowings/${s.id}/complete`, { step: 'sow' });
+    await post(`/sowings/${s.id}/complete`, { step: 'light' });
+    const res = (await post(`/sowings/${s.id}/complete`, { step: 'harvest', totalWeightGrams: 700 })).json();
+    expect(res).toMatchObject({ updated: 2, harvestLot: `RAD-${today.slice(2).replaceAll('-', '')}` });
+    const rows = await owner.db.execute(sql`select harvest_weight_grams::float as w from trays where sowing_id = ${s.id}`);
+    expect(rows.map((r) => r.w)).toEqual([350, 350]);
+  });
+});

@@ -123,9 +123,16 @@ const TOOLS: Tool[] = [
   {
     name: 'get_sowing_suggestions',
     title: 'Semis à prévoir',
-    description: 'Plateaux à semer pour couvrir les commandes fermes et récurrentes (réserve par variété comprise), moins ceux déjà semés. Par défaut : récoltes des 21 prochains jours.',
+    description: 'Plateaux à semer pour couvrir les commandes fermes et récurrentes (réserve par variété comprise), et sur demande les ventes prévues non commandées, moins les plateaux déjà semés. Par défaut : récoltes des 21 prochains jours.',
+    inputSchema: obj({ from: date, to: date, includeForecast: { type: 'boolean', description: 'Ajouter la part prévue mais pas encore commandée' } }),
+    run: (a, call) => call('GET', `/planning/suggestions${qs({ from: str(a.from), to: str(a.to), forecast: a.includeForecast ? '1' : undefined })}`),
+  },
+  {
+    name: 'get_sales_forecast',
+    title: 'Prévision des ventes',
+    description: 'Ventes prévues par jour de livraison et variété (moyenne pondérée des 8 dernières semaines, même jour de semaine, corrigée de la tendance), comparées aux commandes déjà reçues. Par défaut : les 14 prochains jours.',
     inputSchema: obj({ from: date, to: date }),
-    run: (a, call) => call('GET', `/planning/suggestions${qs({ from: str(a.from), to: str(a.to) })}`),
+    run: (a, call) => call('GET', `/forecast${qs({ from: str(a.from), to: str(a.to) })}`),
   },
   {
     name: 'schedule_sowings',

@@ -1,4 +1,4 @@
-import { addDays, demandByVariety, STAFF_ROLES, traysNeeded } from '@pousse/shared';
+import { addDays, demandByVariety, STAFF_ROLES, traysNeeded, uncoveredDemand } from '@pousse/shared';
 import { and, eq, gte, lte, ne, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
@@ -8,6 +8,7 @@ import { todayIso } from '../lib/dates';
 import { HttpError } from '../lib/errors';
 import { generateRecurringOrders } from '../lib/recurring';
 import { createSowing } from '../lib/sowings';
+import { datesBetween, FORECAST_WEEKS, forecastFor } from '../lib/forecast';
 
 const isIsoDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
 
@@ -26,7 +27,7 @@ export async function planningRoutes(app: FastifyInstance) {
     if (!STAFF_ROLES.includes(req.auth.role)) throw new HttpError(403, 'forbidden');
   });
 
-  app.get<{ Querystring: { from?: string; to?: string } }>('/planning/suggestions', async (req) => {
+  app.get<{ Querystring: { from?: string; to?: string; forecast?: string } }>('/planning/suggestions', async (req) => {
     const from = req.query.from ?? todayIso();
     const to = req.query.to ?? addDays(from, 21);
     if (!isIsoDate(from) || !isIsoDate(to)) throw new HttpError(400, 'invalid_input');
@@ -50,6 +51,27 @@ export async function planningRoutes(app: FastifyInstance) {
         lines.map((l) => ({ ...l, components: comps.filter((c) => c.productId === l.productId) })),
         lead,
       );
+      // Prévisions (facultatif) : la part non commandée s'ajoute à la demande.
+      const extra = new Map<string, Map<string, number>>();
+      if (req.query.forecast === '1') {
+        const today = todayIso();
+        const deliveryDates = datesBetween(addDays(from, lead), addDays(to, lead)).filter((d) => d > today);
+        const fc = await forecastFor(tx, deliveryDates, today);
+        for (const [delivery, byVariety] of fc) {
+          const harvest = addDays(delivery, -lead);
+          for (const [varietyId, grams] of byVariety) {
+            const ordered = demand.get(harvest)?.get(varietyId) ?? 0;
+            const add = uncoveredDemand(grams, ordered);
+            if (!add) continue;
+            const e = extra.get(harvest) ?? new Map<string, number>();
+            e.set(varietyId, add);
+            extra.set(harvest, e);
+            const d = demand.get(harvest) ?? new Map<string, number>();
+            d.set(varietyId, ordered + add);
+            demand.set(harvest, d);
+          }
+        }
+      }
       const vars = await tx.select().from(varieties);
 
       // Plateaux déjà prévus (non perdus) par récolte et variété.
@@ -81,6 +103,7 @@ export async function planningRoutes(app: FastifyInstance) {
             varietyId,
             variety: v.name,
             demandGrams: Math.round(grams),
+            forecastExtraGrams: extra.get(harvestDate)?.get(varietyId) ?? 0,
             neededTrays: needed,
             plannedTrays: already,
             missingTrays: Math.max(0, needed - already),
@@ -94,6 +117,50 @@ export async function planningRoutes(app: FastifyInstance) {
   });
 
   /** Crée les semis proposés (en un clic depuis l'écran de planification). */
+  /** Prévision des ventes par date de livraison et variété, comparée aux commandes. */
+  app.get<{ Querystring: { from?: string; to?: string } }>('/forecast', async (req) => {
+    const today = todayIso();
+    const from = req.query.from ?? addDays(today, 1);
+    const to = req.query.to ?? addDays(from, 13);
+    if (!isIsoDate(from) || !isIsoDate(to) || from > to || to > addDays(from, 92)) throw new HttpError(400, 'invalid_input');
+    return withTenant(app.db, req.auth.tenantId, async (tx) => {
+      await generateRecurringOrders(tx, req.auth.userId);
+      const fc = await forecastFor(tx, datesBetween(from, to), today);
+      const lines = await tx
+        .select({
+          deliveryDate: orders.deliveryDate,
+          quantity: sql<number>`coalesce(${orderLines.deliveredQuantity}, ${orderLines.quantity})::float`,
+          productId: orderLines.productId,
+          netGrams: products.netGrams,
+        })
+        .from(orderLines)
+        .innerJoin(orders, eq(orders.id, orderLines.orderId))
+        .innerJoin(products, eq(products.id, orderLines.productId))
+        .where(and(ne(orders.status, 'cancelled'), gte(orders.deliveryDate, from), lte(orders.deliveryDate, to)));
+      const comps = await tx.select().from(productComponents);
+      const ordered = demandByVariety(lines.map((l) => ({ ...l, components: comps.filter((c) => c.productId === l.productId) })), 0);
+      const vars = await tx.select({ id: varieties.id, name: varieties.name }).from(varieties);
+      const rows = [];
+      for (const date of datesBetween(from, to)) {
+        const ids = new Set([...(fc.get(date)?.keys() ?? []), ...(ordered.get(date)?.keys() ?? [])]);
+        for (const varietyId of ids) {
+          const forecastGrams = fc.get(date)?.get(varietyId) ?? 0;
+          const orderedGrams = Math.round(ordered.get(date)?.get(varietyId) ?? 0);
+          rows.push({
+            date,
+            varietyId,
+            variety: vars.find((v) => v.id === varietyId)?.name ?? '?',
+            forecastGrams,
+            orderedGrams,
+            uncoveredGrams: uncoveredDemand(forecastGrams, orderedGrams),
+          });
+        }
+      }
+      rows.sort((a, b) => a.date.localeCompare(b.date) || a.variety.localeCompare(b.variety, 'fr'));
+      return { from, to, weeks: FORECAST_WEEKS, rows };
+    });
+  });
+
   app.post('/planning/apply', async (req) => {
     if (req.auth.role === 'driver') throw new HttpError(403, 'forbidden');
     const body = applySchema.safeParse(req.body);

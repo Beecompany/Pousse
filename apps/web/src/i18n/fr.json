@@ -398,7 +398,7 @@
     "noLists": "Aucune grille."
   },
   "planning": {
-    "fromOrders": "Semis à prévoir d'après les commandes",
+    "fromOrders": "Semis à prévoir d'après les commandes et les prévisions",
     "harvest": "Récolte",
     "demand": "Demande",
     "needed": "Nécessaires",
@@ -409,7 +409,9 @@
     "createSelected": "Créer les semis sélectionnés",
     "created": "{{count}} semis créés.",
     "nothing": "Tous les plateaux nécessaires sont déjà prévus.",
-    "lead": "Récolte {{days}} jour(s) avant la livraison, réserve par variété incluse."
+    "lead": "Récolte {{days}} jour(s) avant la livraison, réserve par variété incluse.",
+    "withForecast": "Inclure les ventes prévues non encore commandées (8 dernières semaines, même jour de semaine)",
+    "ofWhichForecast": "dont {{grams}} g prévus"
   },
   "portal": {
     "title": "Commander",
@@ -725,5 +727,14 @@
     "revoke": "Révoquer",
     "allowWrite": "Autoriser les commandes et semis",
     "create": "Créer un jeton"
+  },
+  "forecast": {
+    "title": "Prévision des ventes (14 jours)",
+    "help": "Moyenne pondérée des {{weeks}} dernières semaines, même jour de semaine, corrigée de la tendance du dernier mois ; comparée aux commandes déjà reçues.",
+    "none": "Pas encore assez de livraisons pour prévoir.",
+    "delivery": "Livraison",
+    "forecast": "Prévu",
+    "ordered": "Commandé",
+    "uncovered": "Non commandé"
   }
 }

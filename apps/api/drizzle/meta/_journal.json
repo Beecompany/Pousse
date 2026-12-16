@@ -50,6 +50,13 @@
       "when": 1797380327006,
       "tag": "0006_tournees",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797380778059,
+      "tag": "0007_hygiene",
+      "breakpoints": true
     }
   ]
 }

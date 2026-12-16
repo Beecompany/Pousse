@@ -3,11 +3,13 @@ import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
 import type { Db } from './db/client';
 import { type AuthContext, resolveSession, SESSION_COOKIE } from './lib/auth';
 import { HttpError } from './lib/errors';
+import { type SmsSender, smsFromEnv } from './lib/sms';
 import { authRoutes } from './routes/auth';
 import { catalogRoutes } from './routes/catalog';
 import { customerRoutes } from './routes/customers';
 import { deliveryRouteRoutes } from './routes/deliveryRoutes';
 import { fulfillmentRoutes } from './routes/fulfillment';
+import { hygieneRoutes } from './routes/hygiene';
 import { invoiceRoutes } from './routes/invoices';
 import { orderRoutes } from './routes/orders';
 import { planningRoutes } from './routes/planning';
@@ -19,6 +21,7 @@ import { varietyRoutes } from './routes/varieties';
 declare module 'fastify' {
   interface FastifyInstance {
     db: Db;
+    sms: SmsSender;
     secureCookies: boolean;
     requireAuth: (req: FastifyRequest, reply: FastifyReply) => Promise<void>;
   }
@@ -31,11 +34,14 @@ export interface AppOptions {
   db: Db;
   secureCookies?: boolean;
   logger?: boolean;
+  /** Envoi des SMS d'alerte (par défaut : selon l'environnement). */
+  sms?: SmsSender;
 }
 
 export async function buildApp(opts: AppOptions) {
   const app = Fastify({ logger: opts.logger ?? false });
   app.decorate('db', opts.db);
+  app.decorate('sms', opts.sms ?? smsFromEnv());
   app.decorate('secureCookies', opts.secureCookies ?? false);
   app.decorateRequest('auth', null as unknown as AuthContext);
   await app.register(cookie);
@@ -72,6 +78,7 @@ export async function buildApp(opts: AppOptions) {
       await api.register(fulfillmentRoutes);
       await api.register(invoiceRoutes);
       await api.register(deliveryRouteRoutes);
+      await api.register(hygieneRoutes);
     },
     { prefix: '/api' },
   );

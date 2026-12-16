@@ -42,6 +42,9 @@ Toute nouvelle table métier doit recevoir sa politique dans une migration.
   d'arrivée et retard sur créneau, livreur attribué, itinéraire, localisation des adresses
   (geo.admin.ch, Base Adresse Nationale). Appli livreur : arrêts, navigation, refus,
   signature, photo, position GPS, envoi différé hors réseau.
+- Hygiène : listes de contrôle (jour, semaine, mois), non-conformités avec mesure
+  corrective, capteurs de température et d'humidité (envoi par jeton), alertes SMS
+  après un délai hors plage, capteur muet, registre CSV pour l'inspection.
 
 ## Développement
 

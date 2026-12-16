@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { LOSS_CAUSES, STEPS } from './production';
 import { BILLING_FREQUENCIES, PRODUCT_UNITS } from './sales';
 import { STOCK_KINDS, STOCK_UNITS } from './stock';
+import { CHECK_FREQUENCIES, SENSOR_KINDS } from './hygiene';
 
 export const loginSchema = z.object({
   email: z.email(),
@@ -269,3 +270,41 @@ export const proofInputSchema = z.object({
   note: z.string().max(500).optional(),
   lines: z.array(z.object({ lineId: z.uuid(), quantity: z.number().min(0) })).optional(),
 });
+
+// ---------------------------------------------------------------------------
+// Hygiène et capteurs
+// ---------------------------------------------------------------------------
+
+export const checklistInputSchema = z.object({
+  name: z.string().trim().min(1).max(120),
+  frequency: z.enum(CHECK_FREQUENCIES),
+  items: z.array(z.string().trim().min(1).max(200)).min(1).max(40),
+  active: z.boolean().default(true),
+});
+
+export const hygieneRecordSchema = z
+  .object({
+    checklistId: z.uuid(),
+    date: z.iso.date(),
+    results: z.array(z.object({ item: z.string().max(200), ok: z.boolean() })).min(1),
+    note: z.string().max(1000).optional(),
+    correctiveAction: z.string().trim().max(1000).optional(),
+  })
+  .refine((r) => r.results.every((x) => x.ok) || Boolean(r.correctiveAction), {
+    message: 'Mesure corrective obligatoire en cas de non-conformité',
+    path: ['correctiveAction'],
+  });
+
+export const sensorInputSchema = z.object({
+  name: z.string().trim().min(1).max(80),
+  kind: z.enum(SENSOR_KINDS),
+  location: z.string().max(120).nullable().default(null),
+  minValue: z.number().min(-50).max(100).nullable().default(null),
+  maxValue: z.number().min(-50).max(100).nullable().default(null),
+  delayMinutes: z.number().int().min(0).max(240).default(10),
+  alertPhones: z.array(z.string().trim().min(6).max(20)).max(5).default([]),
+  active: z.boolean().default(true),
+});
+
+const reading = z.object({ value: z.number().min(-60).max(120), at: z.iso.datetime({ offset: true }).optional() });
+export const sensorIngestSchema = z.union([reading, z.object({ readings: z.array(reading).min(1).max(500) })]);

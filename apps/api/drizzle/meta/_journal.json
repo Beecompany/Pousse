@@ -71,6 +71,13 @@
       "when": 1797381275156,
       "tag": "0009_finances",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797381807991,
+      "tag": "0010_api_tokens",
+      "breakpoints": true
     }
   ]
 }

@@ -52,6 +52,12 @@ Toute nouvelle table métier doit recevoir sa politique dans une migration.
   coût de revient par variété (semences au prix du lot, consommables, main-d'œuvre,
   frais fixes), pertes et rendement, marges par variété et par client, évolution
   mensuelle réel / objectifs du business plan.
+- Serveur MCP (`/api/mcp`, Streamable HTTP sans état) : Claude consulte le tableau de bord,
+  les commandes, les tâches, les semis à prévoir, les alertes de stock, l'hygiène et les
+  factures ouvertes ; avec un jeton « lecture et écriture », il crée des commandes et
+  planifie des semis. Jetons personnels créés dans Paramètres (révocables), passés en
+  en-tête `Authorization: Bearer pt_…` ou dans l'adresse `/api/mcp/<jeton>` pour les
+  connecteurs personnalisés de Claude. Les outils appellent l'API REST avec le même jeton.
 
 ## Développement
 

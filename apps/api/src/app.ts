@@ -19,6 +19,9 @@ import { portalRoutes } from './routes/portal';
 import { productionRoutes } from './routes/production';
 import { stockRoutes } from './routes/stock';
 import { varietyRoutes } from './routes/varieties';
+import { apiTokenRoutes } from './routes/apiTokens';
+import { mcpRoutes } from './routes/mcp';
+import { resolveApiToken } from './lib/apiTokens';
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -44,7 +47,19 @@ export interface AppOptions {
 }
 
 export async function buildApp(opts: AppOptions) {
-  const app = Fastify({ logger: opts.logger ?? false });
+  // Journal : le jeton éventuellement placé dans l'adresse MCP n'est jamais écrit.
+  const logger = opts.logger
+    ? {
+        serializers: {
+          req: (req: { method: string; url: string; hostname?: string }) => ({
+            method: req.method,
+            url: req.url.replace(/\/mcp\/[^/?#]+/, '/mcp/***'),
+            host: req.hostname,
+          }),
+        },
+      }
+    : false;
+  const app = Fastify({ logger, maxParamLength: 200 });
   app.decorate('db', opts.db);
   app.decorate('sms', opts.sms ?? smsFromEnv());
   app.decorate('fetchFn', opts.fetchFn ?? fetch);
@@ -53,6 +68,16 @@ export async function buildApp(opts: AppOptions) {
   await app.register(cookie);
 
   app.decorate('requireAuth', async (req: FastifyRequest, reply: FastifyReply) => {
+    // Jeton personnel (serveur MCP, scripts) : « Authorization: Bearer pt_… ».
+    const bearer = req.headers.authorization?.match(/^Bearer\s+(pt_\S+)$/i)?.[1];
+    if (bearer) {
+      const t = await resolveApiToken(opts.db, bearer);
+      if (!t) return reply.code(401).send({ error: 'unauthenticated' });
+      if (t.scope === 'read' && req.method !== 'GET' && req.method !== 'HEAD') return reply.code(403).send({ error: 'read_only_token' });
+      const { scope: _s, ...ctx } = t;
+      req.auth = ctx;
+      return;
+    }
     const token = req.cookies[SESSION_COOKIE];
     const ctx = token ? await resolveSession(opts.db, token) : null;
     if (!ctx) return reply.code(401).send({ error: 'unauthenticated' });
@@ -73,6 +98,8 @@ export async function buildApp(opts: AppOptions) {
   await app.register(
     async (api) => {
       await api.register(authRoutes);
+      await api.register(apiTokenRoutes);
+      await api.register(mcpRoutes);
       await api.register(varietyRoutes);
       await api.register(productionRoutes);
       await api.register(stockRoutes);

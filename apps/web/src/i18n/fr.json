@@ -704,5 +704,26 @@
     "uncosted": "Marge surestimée : aucun plateau récolté ces 90 derniers jours pour {{items}}, leur coût de revient est inconnu.",
     "estimated": "Coût de revient de {{items}} : moyenne des 90 derniers jours (pas de récolte sur la période).",
     "noProduction": "Aucun plateau semé ni récolté sur la période."
+  },
+  "claude": {
+    "title": "Accès de Claude (MCP)",
+    "help": "Claude peut consulter Pousse (tableau de bord, commandes, tâches, semis à prévoir, stocks, hygiène, factures ouvertes) et, si vous l'autorisez, créer des commandes et planifier des semis. Créez un jeton par appareil ou par usage ; il agit en votre nom et peut être révoqué à tout moment.",
+    "endpoint": "Adresse du serveur :",
+    "copyNow": "Jeton « {{name}} » créé : copiez-le maintenant, il ne sera plus affiché.",
+    "urlLabel": "Connecteur personnalisé de Claude (adresse secrète, à ne pas partager) :",
+    "headerLabel": "Claude Code (jeton dans l'en-tête) :",
+    "done": "J'ai copié le jeton",
+    "name": "Nom",
+    "namePlaceholder": "Claude de Jérôme",
+    "scope": "Droits",
+    "createdAt": "Créé le",
+    "lastUsed": "Dernière utilisation",
+    "scopes": {
+      "read": "Lecture seule",
+      "write": "Lecture et écriture"
+    },
+    "revoke": "Révoquer",
+    "allowWrite": "Autoriser les commandes et semis",
+    "create": "Créer un jeton"
   }
 }

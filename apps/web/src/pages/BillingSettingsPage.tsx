@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ClaudeAccessCard } from '../components/ClaudeAccessCard';
 import { IntegrationsCard } from '../components/IntegrationsCard';
 import { api } from '../lib/api';
 import { type BillingSettings, useBillingSettings } from '../lib/billing';
@@ -70,6 +71,7 @@ export function BillingSettingsPage() {
         </div>
       </form>
       <IntegrationsCard />
+      <ClaudeAccessCard />
     </section>
   );
 }

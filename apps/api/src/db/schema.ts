@@ -721,3 +721,22 @@ export const bpTargets = pgTable(
   },
   (t) => [uniqueIndex('bp_targets_tenant_month_idx').on(t.tenantId, t.month)],
 );
+
+// ---------------------------------------------------------------------------
+// Jetons d'accès personnels (serveur MCP, scripts) : agissent au nom d'un
+// utilisateur, avec son rôle ; « read » limite aux lectures.
+export const apiTokenScopeEnum = pgEnum('api_token_scope', ['read', 'write']);
+
+export const apiTokens = pgTable('api_tokens', {
+  id: id(),
+  tenantId: tenantId(),
+  userId: uuid('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  name: text('name').notNull(),
+  scope: apiTokenScopeEnum('scope').notNull().default('read'),
+  tokenHash: text('token_hash').notNull(),
+  lastUsedAt: timestamp('last_used_at', { withTimezone: true, mode: 'string' }),
+  revokedAt: timestamp('revoked_at', { withTimezone: true, mode: 'string' }),
+  createdAt: createdAt(),
+});

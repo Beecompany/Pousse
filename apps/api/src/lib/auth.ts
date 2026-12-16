@@ -11,7 +11,7 @@ export const SESSION_DAYS = 30;
 export const hashPassword = (password: string) => hash(password);
 export const verifyPassword = (passwordHash: string, password: string) => verify(passwordHash, password);
 
-const sha256 = (s: string) => createHash('sha256').update(s).digest('hex');
+export const sha256 = (s: string) => createHash('sha256').update(s).digest('hex');
 
 export async function createSession(db: Db, userId: string, tenantId: string) {
   const token = randomBytes(32).toString('base64url');

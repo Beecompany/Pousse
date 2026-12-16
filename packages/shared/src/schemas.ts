@@ -338,3 +338,10 @@ export const bpTargetsSchema = z.object({
     )
     .max(60),
 });
+
+/** Jeton personnel (serveur MCP, scripts). */
+export const API_TOKEN_SCOPES = ['read', 'write'] as const;
+export const apiTokenInputSchema = z.object({
+  name: z.string().trim().min(1).max(80),
+  scope: z.enum(API_TOKEN_SCOPES).default('read'),
+});

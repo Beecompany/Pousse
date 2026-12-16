@@ -58,6 +58,8 @@ Toute nouvelle table métier doit recevoir sa politique dans une migration.
   planifie des semis. Jetons personnels créés dans Paramètres (révocables), passés en
   en-tête `Authorization: Bearer pt_…` ou dans l'adresse `/api/mcp/<jeton>` pour les
   connecteurs personnalisés de Claude. Les outils appellent l'API REST avec le même jeton.
+- Équipe et comptes : le dirigeant crée les comptes (cultivateur, préparateur, livreur,
+  comptable) ; chacun change son mot de passe ; connexions limitées après 10 échecs.
 - Prévisions : ventes par variété et jour de livraison (moyenne pondérée des 8 dernières
   semaines, même jour de semaine, tendance du dernier mois bornée), comparées aux commandes ;
   option « inclure les prévisions » dans les semis à prévoir ; outil MCP `get_sales_forecast`.
@@ -82,5 +84,7 @@ Les textes de l'interface sont dans `apps/web/src/i18n/fr.json`.
 
 ## Déploiement
 
-Sur le VPS, avec Docker : créer `.env` (`DOMAIN`, `POSTGRES_PASSWORD`, `APP_DB_PASSWORD`),
-puis `docker compose up -d --build`. Les migrations s'appliquent au démarrage de l'API.
+Voir [docs/INSTALLATION.md](docs/INSTALLATION.md) : `sudo ./deploy/install.sh` installe Docker,
+génère les secrets, démarre PostgreSQL, l'API et Caddy (HTTPS), crée la ferme et son dirigeant
+(`src/db/create-farm.ts`) et programme la sauvegarde quotidienne. Mises à jour :
+`sudo ./deploy/update.sh`. Les migrations s'appliquent au démarrage de l'API.

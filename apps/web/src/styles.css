@@ -149,3 +149,6 @@ pre.token { white-space: pre-wrap; word-break: break-all; background: #f3f5f2; p
 .swatch.actual { background: #2f8a45; }
 .swatch.bp { height: 0; border-top: 2px dashed #5f6b61; border-radius: 0; }
 .tooltip { position: absolute; top: 0.75rem; right: 1rem; pointer-events: none; background: #fff; border: 1px solid #dfe5dc; border-radius: 8px; padding: 0.4rem 0.6rem; box-shadow: 0 2px 6px rgb(0 0 0 / 0.12); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.topbar .account-link { color: #fff; opacity: 0.9; font-size: 0.9rem; margin-left: auto; }
+.card .table-wrap + form { margin-top: 1rem; }
+form.inline label.check input, label.check input[type='checkbox'] { width: auto; min-height: auto; height: auto; }

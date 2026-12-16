@@ -82,10 +82,10 @@ export function ClaudeAccessCard() {
           </table>
         </div>
       )}
-      <form className="inline" onSubmit={onSubmit}>
+      <form className="grid-form" onSubmit={onSubmit}>
         <label>{t('claude.name')}<input name="name" required maxLength={80} placeholder={t('claude.namePlaceholder')} /></label>
         <label className="check"><input type="checkbox" name="write" /> {t('claude.allowWrite')}</label>
-        <button disabled={create.isPending}>{t('claude.create')}</button>
+        <div className="actions wide"><button disabled={create.isPending}>{t('claude.create')}</button></div>
       </form>
       {(create.isError || revoke.isError) && <p className="error">{errorText(t, create.error ?? revoke.error)}</p>}
     </section>

@@ -21,6 +21,7 @@ import { stockRoutes } from './routes/stock';
 import { varietyRoutes } from './routes/varieties';
 import { apiTokenRoutes } from './routes/apiTokens';
 import { mcpRoutes } from './routes/mcp';
+import { teamRoutes } from './routes/team';
 import { resolveApiToken } from './lib/apiTokens';
 
 declare module 'fastify' {
@@ -39,6 +40,8 @@ declare module 'fastify' {
 export interface AppOptions {
   db: Db;
   secureCookies?: boolean;
+  /** Derrière Caddy : l'adresse du client vient de X-Forwarded-For. */
+  trustProxy?: boolean;
   logger?: boolean;
   /** Envoi des SMS d'alerte (par défaut : selon l'environnement). */
   sms?: SmsSender;
@@ -59,7 +62,7 @@ export async function buildApp(opts: AppOptions) {
         },
       }
     : false;
-  const app = Fastify({ logger, maxParamLength: 200 });
+  const app = Fastify({ logger, maxParamLength: 200, trustProxy: opts.trustProxy ?? false });
   app.decorate('db', opts.db);
   app.decorate('sms', opts.sms ?? smsFromEnv());
   app.decorate('fetchFn', opts.fetchFn ?? fetch);
@@ -99,6 +102,7 @@ export async function buildApp(opts: AppOptions) {
     async (api) => {
       await api.register(authRoutes);
       await api.register(apiTokenRoutes);
+      await api.register(teamRoutes);
       await api.register(mcpRoutes);
       await api.register(varietyRoutes);
       await api.register(productionRoutes);

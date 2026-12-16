@@ -8,10 +8,17 @@
 {$DOMAIN:localhost} {
 	encode zstd gzip
 	handle /api/* {
+		# Données privées (PDF, exports…) : jamais en cache, ni chez Cloudflare ni ailleurs.
+		header ?Cache-Control "private, no-store"
 		reverse_proxy api:3001
 	}
 	handle {
 		root * /srv
+		# Fichiers au nom haché : cache long ; le reste (index.html, sw.js…) toujours revérifié.
+		@hashed path /assets/* /workbox-*.js
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		@other not path /assets/* /workbox-*.js
+		header @other ?Cache-Control "no-cache"
 		try_files {path} /index.html
 		file_server
 	}

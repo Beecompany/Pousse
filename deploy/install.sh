@@ -85,6 +85,7 @@ IP=$(curl -fsS https://api.ipify.org 2>/dev/null || true)
 DNS=$(getent hosts "$DOMAIN" | awk '{print $1}' | head -1 || true)
 if [ -n "$IP" ] && [ "$DNS" != "$IP" ]; then
   echo "Attention : ${DOMAIN} pointe vers « ${DNS:-rien} », ce serveur est ${IP}. Le certificat HTTPS ne sera obtenu qu'une fois le DNS corrigé."
+  echo "Avec Cloudflare : mettez l'enregistrement en « DNS only » (nuage gris) pendant l'installation, voir docs/INSTALLATION.md."
 fi
 
 say "3/6 Construction et démarrage (quelques minutes la première fois)"

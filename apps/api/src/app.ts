@@ -7,6 +7,7 @@ import { type SmsSender, smsFromEnv } from './lib/sms';
 import { authRoutes } from './routes/auth';
 import { catalogRoutes } from './routes/catalog';
 import { customerRoutes } from './routes/customers';
+import { dashboardRoutes } from './routes/dashboard';
 import { deliveryRouteRoutes } from './routes/deliveryRoutes';
 import { fulfillmentRoutes } from './routes/fulfillment';
 import { hygieneRoutes } from './routes/hygiene';
@@ -85,6 +86,7 @@ export async function buildApp(opts: AppOptions) {
       await api.register(deliveryRouteRoutes);
       await api.register(hygieneRoutes);
       await api.register(integrationRoutes);
+      await api.register(dashboardRoutes);
     },
     { prefix: '/api' },
   );

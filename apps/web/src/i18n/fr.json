@@ -19,7 +19,8 @@
     "settings": "Paramètres",
     "routes": "Tournées",
     "driver": "Livraisons",
-    "hygiene": "Hygiène"
+    "hygiene": "Hygiène",
+    "dashboard": "Tableau de bord"
   },
   "login": {
     "title": "Connexion",
@@ -171,7 +172,9 @@
       "received": "Reçu le",
       "expires": "Péremption",
       "germination": "Germination",
-      "remaining": "Reste (g)"
+      "remaining": "Reste (g)",
+      "unitCost": "Prix d'achat",
+      "costPerKg": "Prix (CHF/kg)"
     },
     "levels": {
       "ok": "OK",
@@ -212,14 +215,19 @@
       "receivedOn": "Reçu le",
       "expiresOn": "Périme le",
       "germinationPercent": "Germination (%)",
-      "quantityGrams": "Quantité (g)"
+      "quantityGrams": "Quantité (g)",
+      "unitCost": "Prix d'achat par unité (CHF)",
+      "costPerKg": "Prix d'achat (CHF/kg)"
     },
     "expired": "périmé",
     "noItems": "Aucun consommable. Ajoutez le substrat, les boîtes et les étiquettes.",
     "noLots": "Aucun lot de semences.",
     "duplicate": "Un article porte déjà ce nom.",
     "alertLine": "{{name}} : {{stock}} en stock, {{planned}} prévus, seuil {{threshold}} ({{level}})",
-    "expiredQty": "+ {{qty}} périmés"
+    "expiredQty": "+ {{qty}} périmés",
+    "cost": "Prix",
+    "editCost": "Modifier le prix",
+    "setCost": "Saisir"
   },
   "weekdays": {
     "1": "lundi",
@@ -644,5 +652,57 @@
     "last": "Dernière synchronisation : {{date}}",
     "hubspotReport": "HubSpot : {{companies}} entreprise(s), {{contacts}} contact(s) créé(s), {{deals}} affaire(s), {{imported}} client(s) importé(s).",
     "brevoReport": "Brevo : {{contacts}} contact(s) à jour."
+  },
+  "dashboard": {
+    "title": "Tableau de bord",
+    "range": {
+      "month": "Ce mois",
+      "last30": "30 derniers jours",
+      "year": "Cette année"
+    },
+    "vsBp": "{{pct}} % de l'objectif BP",
+    "orders_one": "{{count}} commande",
+    "orders_other": "{{count}} commandes",
+    "revenue": "Chiffre d'affaires",
+    "costs": "Coûts de production",
+    "margin": "Marge brute",
+    "trays": "Plateaux",
+    "receivables": "À encaisser",
+    "overdue": "dont {{amount}} en retard",
+    "losses": "Pertes",
+    "costPrice": "Coût de revient",
+    "sown": "Semés",
+    "harvested": "Récoltés",
+    "lossRate": "Taux de pertes",
+    "yield": "Rendement",
+    "seeds": "Semences",
+    "consumables": "Substrat et consommables",
+    "labour": "Main-d'œuvre",
+    "overhead": "Frais fixes",
+    "perTray": "Par plateau",
+    "costHelp": "Coût de revient = semences des lots utilisés + consommables déduits au semis + temps de travail par plateau + quote-part des frais fixes du mois.",
+    "byVariety": "Marge par variété",
+    "byCustomer": "Marge par client",
+    "noSales": "Aucune vente livrée sur la période.",
+    "cost": "Coût",
+    "monthly": "Évolution mensuelle",
+    "actual": "Réel",
+    "bpTarget": "Objectif BP",
+    "table": "Voir le tableau",
+    "month": "Mois",
+    "bpRevenue": "CA BP",
+    "bpCosts": "Coûts BP",
+    "bpTrays": "Plateaux BP",
+    "settings": "Paramètres de coût",
+    "rate": "Coût horaire (CHF)",
+    "minutes": "Minutes de travail par plateau",
+    "monthlyOverhead": "Frais fixes mensuels (CHF)",
+    "settingsHelp": "Utilisés pour calculer le coût de revient. Les prix des semences (par kg) se saisissent sur les lots, ceux des consommables sur les articles de stock.",
+    "bpTitle": "Objectifs du business plan",
+    "bpHelp": "Une ligne par mois : chiffre d'affaires, plateaux et coûts prévus au BP.",
+    "missingCosts": "Prix manquants (coût de revient sous-estimé) : {{items}}",
+    "uncosted": "Marge surestimée : aucun plateau récolté ces 90 derniers jours pour {{items}}, leur coût de revient est inconnu.",
+    "estimated": "Coût de revient de {{items}} : moyenne des 90 derniers jours (pas de récolte sur la période).",
+    "noProduction": "Aucun plateau semé ni récolté sur la période."
   }
 }

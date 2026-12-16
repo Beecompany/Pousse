@@ -5,6 +5,7 @@ import { useLogout, useMe } from './lib/auth';
 import { BillingSettingsPage } from './pages/BillingSettingsPage';
 import { CatalogPage } from './pages/CatalogPage';
 import { CustomersPage } from './pages/CustomersPage';
+import { DashboardPage } from './pages/DashboardPage';
 import { DriverPage } from './pages/DriverPage';
 import { HygienePage } from './pages/HygienePage';
 import { InvoicesPage } from './pages/InvoicesPage';
@@ -53,6 +54,7 @@ export function App() {
   if (me.data.role === 'customer') return <PortalApp name={me.data.name} />;
   const role = me.data.role;
   const isOwner = role === 'owner';
+  const canSeeFigures = isOwner || role === 'accountant';
 
   return (
     <div className="shell">
@@ -80,6 +82,7 @@ export function App() {
             <NavLink to="/livraisons">{t('nav.driver')}</NavLink>
             <NavLink to="/clients">{t('nav.customers')}</NavLink>
             <NavLink to="/catalogue">{t('nav.catalog')}</NavLink>
+            {canSeeFigures && <NavLink to="/tableau-de-bord">{t('nav.dashboard')}</NavLink>}
             {isOwner && <NavLink to="/factures">{t('nav.invoices')}</NavLink>}
             {isOwner && <NavLink to="/parametres">{t('nav.settings')}</NavLink>}
           </nav>
@@ -104,6 +107,7 @@ export function App() {
           <Route path="/tournees" element={<RoutesPage canEdit={isOwner} />} />
           <Route path="/livraisons" element={<DriverPage />} />
           <Route path="/hygiene" element={<HygienePage isOwner={isOwner} />} />
+          {canSeeFigures && <Route path="/tableau-de-bord" element={<DashboardPage canEdit={isOwner} />} />}
           {isOwner && <Route path="/factures" element={<InvoicesPage canEdit />} />}
           {isOwner && <Route path="/parametres" element={<BillingSettingsPage />} />}
           <Route path="*" element={<Navigate to="/" replace />} />

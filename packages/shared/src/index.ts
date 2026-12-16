@@ -7,3 +7,4 @@ export * from './sales';
 export * from './billing';
 export * from './routing';
 export * from './hygiene';
+export * from './finance';

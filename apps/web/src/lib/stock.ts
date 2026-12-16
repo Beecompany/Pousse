@@ -10,6 +10,7 @@ export interface StockItem {
   varietyId: string | null;
   perTray: number;
   alertThreshold: number;
+  unitCost: number | null;
   active: boolean;
   balance: number;
   usable: number;
@@ -27,6 +28,7 @@ export interface SeedLot {
   receivedOn: string;
   expiresOn: string | null;
   germinationPercent: number | null;
+  costPerKg: number | null;
   balance: number;
 }
 

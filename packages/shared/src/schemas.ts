@@ -45,6 +45,8 @@ export const seedLotInputSchema = z.object({
   receivedOn: z.iso.date(),
   expiresOn: z.iso.date().nullable().default(null),
   germinationPercent: z.number().min(0).max(100).nullable().default(null),
+  /** Prix d'achat, CHF par kg (coût de revient). */
+  costPerKg: z.number().min(0).max(100_000).nullable().default(null),
   /** Quantité reçue en grammes (crée l'entrée en stock). */
   quantityGrams: z.number().positive().max(10_000_000),
 });
@@ -84,6 +86,8 @@ export const stockItemInputSchema = z.object({
   /** Consommation automatique par plateau semé. */
   perTray: z.number().min(0).max(100_000).default(0),
   alertThreshold: z.number().min(0).max(10_000_000).default(0),
+  /** Coût d'achat par unité de stock (CHF). */
+  unitCost: z.number().min(0).max(100_000).nullable().optional(),
   active: z.boolean().default(true),
 });
 export type StockItemInput = z.infer<typeof stockItemInputSchema>;
@@ -103,6 +107,9 @@ export const inventoryInputSchema = z.object({
 });
 
 export const seedThresholdSchema = z.object({ alertThreshold: z.number().min(0).max(10_000_000) });
+
+/** Prix d'achat d'un article (par unité) ou d'un lot de semences (par kg) ; null = inconnu. */
+export const costInputSchema = z.object({ cost: z.number().min(0).max(100_000).nullable() });
 
 // ---------------------------------------------------------------------------
 // Ventes (lot 2)
@@ -308,3 +315,26 @@ export const sensorInputSchema = z.object({
 
 const reading = z.object({ value: z.number().min(-60).max(120), at: z.iso.datetime({ offset: true }).optional() });
 export const sensorIngestSchema = z.union([reading, z.object({ readings: z.array(reading).min(1).max(500) })]);
+
+// ---------------------------------------------------------------------------
+// Finances
+// ---------------------------------------------------------------------------
+
+export const costSettingsSchema = z.object({
+  labourHourlyRate: z.number().min(0).max(500),
+  labourMinutesPerTray: z.number().min(0).max(240),
+  monthlyOverhead: z.number().min(0).max(1_000_000),
+});
+
+export const bpTargetsSchema = z.object({
+  targets: z
+    .array(
+      z.object({
+        month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
+        revenue: z.number().min(0).max(10_000_000),
+        trays: z.number().int().min(0).max(1_000_000),
+        costs: z.number().min(0).max(10_000_000),
+      }),
+    )
+    .max(60),
+});

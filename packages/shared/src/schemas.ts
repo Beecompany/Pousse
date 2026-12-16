@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { LOSS_CAUSES, STEPS } from './production';
+import { BILLING_FREQUENCIES, PRODUCT_UNITS } from './sales';
 import { STOCK_KINDS, STOCK_UNITS } from './stock';
 
 export const loginSchema = z.object({
@@ -101,3 +102,95 @@ export const inventoryInputSchema = z.object({
 });
 
 export const seedThresholdSchema = z.object({ alertThreshold: z.number().min(0).max(10_000_000) });
+
+// ---------------------------------------------------------------------------
+// Ventes (lot 2)
+// ---------------------------------------------------------------------------
+
+const money = z.number().min(0).max(1_000_000);
+const optDate = z.iso.date().nullable().default(null);
+
+/** Produit vendable : variété ou mélange × conditionnement (M2). */
+export const productInputSchema = z.object({
+  name: z.string().trim().min(1).max(120),
+  sku: z.string().trim().toUpperCase().regex(/^[A-Z0-9-]{2,20}$/),
+  unit: z.enum(PRODUCT_UNITS),
+  netGrams: z.number().positive().max(100_000),
+  /** Taux de TVA en % (2,6 % alimentaire en Suisse dès 2024 ; 5,5 % en France). */
+  vatRate: z.number().min(0).max(30),
+  /** Article d'emballage consommé à chaque unité préparée (boîte…). */
+  packagingItemId: z.uuid().nullable().default(null),
+  description: z.string().max(2000).optional(),
+  active: z.boolean().default(true),
+  components: z
+    .array(z.object({ varietyId: z.uuid(), sharePercent: z.number().positive().max(100) }))
+    .min(1)
+    .refine((c) => Math.abs(c.reduce((s, x) => s + x.sharePercent, 0) - 100) < 0.01, 'La somme des parts doit faire 100 %'),
+});
+export type ProductInput = z.infer<typeof productInputSchema>;
+
+export const priceListInputSchema = z.object({
+  name: z.string().trim().min(1).max(80),
+  prices: z.array(z.object({ productId: z.uuid(), unitPrice: money })),
+  discounts: z.array(z.object({ productId: z.uuid().nullable(), minQuantity: z.number().positive(), percent: z.number().min(0).max(100) })),
+});
+export type PriceListInput = z.infer<typeof priceListInputSchema>;
+
+export const customerInputSchema = z.object({
+  name: z.string().trim().min(1).max(160),
+  kind: z.enum(['b2b', 'b2c']).default('b2b'),
+  priceListId: z.uuid().nullable().default(null),
+  email: z.email().nullable().default(null),
+  phone: z.string().max(40).nullable().default(null),
+  billingAddress: z.string().max(500),
+  deliveryAddress: z.string().max(500).nullable().default(null),
+  postalCode: z.string().max(12),
+  city: z.string().max(80),
+  country: z.enum(['CH', 'FR']).default('CH'),
+  vatNumber: z.string().max(40).nullable().default(null),
+  /** Jours de livraison ISO (1 = lundi). */
+  deliveryDays: z.array(z.number().int().min(1).max(7)).default([]),
+  deliveryWindow: z.string().max(80).nullable().default(null),
+  zone: z.string().max(80).nullable().default(null),
+  billingFrequency: z.enum(BILLING_FREQUENCIES).default('monthly'),
+  paymentTermsDays: z.number().int().min(0).max(120).default(30),
+  notes: z.string().max(2000).nullable().default(null),
+  active: z.boolean().default(true),
+});
+export type CustomerInput = z.infer<typeof customerInputSchema>;
+
+export const negotiatedPriceInputSchema = z.object({
+  productId: z.uuid(),
+  unitPrice: money,
+  validFrom: optDate,
+  validTo: optDate,
+});
+
+const orderLines = z.array(z.object({ productId: z.uuid(), quantity: z.number().positive().max(100_000) })).min(1);
+
+export const orderInputSchema = z.object({
+  customerId: z.uuid(),
+  deliveryDate: z.iso.date(),
+  lines: orderLines,
+  note: z.string().max(1000).nullable().default(null),
+});
+export type OrderInput = z.infer<typeof orderInputSchema>;
+
+/** Commande depuis le portail : le client est celui de la session. */
+export const portalOrderInputSchema = orderInputSchema.omit({ customerId: true });
+
+export const recurringInputSchema = z.object({
+  customerId: z.uuid(),
+  weekday: z.number().int().min(1).max(7),
+  startDate: z.iso.date(),
+  endDate: optDate,
+  lines: orderLines,
+});
+export type RecurringInput = z.infer<typeof recurringInputSchema>;
+
+export const portalInviteSchema = z.object({
+  customerId: z.uuid(),
+  name: z.string().trim().min(1).max(120),
+  email: z.email(),
+  password: z.string().min(10).max(200),
+});

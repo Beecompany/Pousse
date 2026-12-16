@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
+  type AnyPgColumn,
   boolean,
   char,
   date,
@@ -14,7 +15,19 @@ import {
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
-import { LOSS_CAUSES, MOVEMENT_REASONS, ROLES, STEPS, STOCK_KINDS, STOCK_UNITS, TRAY_STATUSES } from '@pousse/shared';
+import {
+  BILLING_FREQUENCIES,
+  LOSS_CAUSES,
+  MOVEMENT_REASONS,
+  ORDER_SOURCES,
+  ORDER_STATUSES,
+  PRODUCT_UNITS,
+  ROLES,
+  STEPS,
+  STOCK_KINDS,
+  STOCK_UNITS,
+  TRAY_STATUSES,
+} from '@pousse/shared';
 
 export const roleEnum = pgEnum('role', ROLES);
 export const countryEnum = pgEnum('country', ['CH', 'FR']);
@@ -24,6 +37,11 @@ export const lossCauseEnum = pgEnum('loss_cause', LOSS_CAUSES);
 export const stockKindEnum = pgEnum('stock_kind', STOCK_KINDS);
 export const stockUnitEnum = pgEnum('stock_unit', STOCK_UNITS);
 export const movementReasonEnum = pgEnum('movement_reason', MOVEMENT_REASONS);
+export const productUnitEnum = pgEnum('product_unit', PRODUCT_UNITS);
+export const billingFrequencyEnum = pgEnum('billing_frequency', BILLING_FREQUENCIES);
+export const orderStatusEnum = pgEnum('order_status', ORDER_STATUSES);
+export const orderSourceEnum = pgEnum('order_source', ORDER_SOURCES);
+export const customerKindEnum = pgEnum('customer_kind', ['b2b', 'b2c']);
 
 const id = () => uuid('id').primaryKey().default(sql`gen_random_uuid()`);
 const createdAt = () => timestamp('created_at', { withTimezone: true }).notNull().defaultNow();
@@ -39,6 +57,11 @@ export const tenants = pgTable('tenants', {
   slug: text('slug').notNull().unique(),
   country: countryEnum('country').notNull(),
   currency: char('currency', { length: 3 }).notNull(),
+  /** Heure limite du portail : N jours avant la livraison, à H heures. */
+  orderCutoffDaysBefore: integer('order_cutoff_days_before').notNull().default(1),
+  orderCutoffHour: integer('order_cutoff_hour').notNull().default(12),
+  /** Jours entre la récolte et la livraison (0 = récolte le matin même). */
+  harvestLeadDays: integer('harvest_lead_days').notNull().default(0),
   createdAt: createdAt(),
 });
 
@@ -61,6 +84,8 @@ export const memberships = pgTable(
     userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
     tenantId: uuid('tenant_id').notNull().references(() => tenants.id, { onDelete: 'cascade' }),
     role: roleEnum('role').notNull(),
+    /** Pour le rôle « customer » : le client du portail. */
+    customerId: uuid('customer_id').references((): AnyPgColumn => customers.id, { onDelete: 'cascade' }),
     createdAt: createdAt(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.tenantId] })],
@@ -227,4 +252,183 @@ export const stockMovements = pgTable(
     at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index('stock_movements_item_idx').on(t.itemId), index('stock_movements_lot_idx').on(t.seedLotId)],
+);
+
+// ---------------------------------------------------------------------------
+// Ventes (lot 2)
+// ---------------------------------------------------------------------------
+
+const money = (name: string) => numeric(name, { precision: 12, scale: 2, mode: 'number' });
+const qty = (name: string) => numeric(name, { precision: 12, scale: 3, mode: 'number' });
+
+/** Produit vendable : variété ou mélange × conditionnement. */
+export const products = pgTable(
+  'products',
+  {
+    id: id(),
+    tenantId: tenantId(),
+    name: text('name').notNull(),
+    sku: text('sku').notNull(),
+    unit: productUnitEnum('unit').notNull(),
+    netGrams: qty('net_grams').notNull(),
+    vatRate: numeric('vat_rate', { precision: 5, scale: 2, mode: 'number' }).notNull(),
+    packagingItemId: uuid('packaging_item_id').references(() => stockItems.id),
+    description: text('description'),
+    active: boolean('active').notNull().default(true),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex('products_tenant_sku_idx').on(t.tenantId, t.sku)],
+);
+
+export const productComponents = pgTable(
+  'product_components',
+  {
+    tenantId: tenantId(),
+    productId: uuid('product_id').notNull().references(() => products.id, { onDelete: 'cascade' }),
+    varietyId: uuid('variety_id').notNull().references(() => varieties.id),
+    sharePercent: numeric('share_percent', { precision: 5, scale: 2, mode: 'number' }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.productId, t.varietyId] })],
+);
+
+/** Grille de prix par type de client (restaurants, épiceries…). */
+export const priceLists = pgTable('price_lists', {
+  id: id(),
+  tenantId: tenantId(),
+  name: text('name').notNull(),
+  createdAt: createdAt(),
+});
+
+export const priceListItems = pgTable(
+  'price_list_items',
+  {
+    tenantId: tenantId(),
+    priceListId: uuid('price_list_id').notNull().references(() => priceLists.id, { onDelete: 'cascade' }),
+    productId: uuid('product_id').notNull().references(() => products.id, { onDelete: 'cascade' }),
+    unitPrice: money('unit_price').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.priceListId, t.productId] })],
+);
+
+export const volumeDiscounts = pgTable('volume_discounts', {
+  id: id(),
+  tenantId: tenantId(),
+  priceListId: uuid('price_list_id').notNull().references(() => priceLists.id, { onDelete: 'cascade' }),
+  productId: uuid('product_id').references(() => products.id, { onDelete: 'cascade' }),
+  minQuantity: qty('min_quantity').notNull(),
+  percent: numeric('percent', { precision: 5, scale: 2, mode: 'number' }).notNull(),
+});
+
+export const customers = pgTable(
+  'customers',
+  {
+    id: id(),
+    tenantId: tenantId(),
+    name: text('name').notNull(),
+    kind: customerKindEnum('kind').notNull().default('b2b'),
+    priceListId: uuid('price_list_id').references(() => priceLists.id),
+    email: text('email'),
+    phone: text('phone'),
+    billingAddress: text('billing_address').notNull(),
+    deliveryAddress: text('delivery_address'),
+    postalCode: text('postal_code').notNull(),
+    city: text('city').notNull(),
+    country: countryEnum('country').notNull().default('CH'),
+    vatNumber: text('vat_number'),
+    deliveryDays: integer('delivery_days').array().notNull().default(sql`'{}'::int[]`),
+    deliveryWindow: text('delivery_window'),
+    zone: text('zone'),
+    billingFrequency: billingFrequencyEnum('billing_frequency').notNull().default('monthly'),
+    paymentTermsDays: integer('payment_terms_days').notNull().default(30),
+    notes: text('notes'),
+    hubspotId: text('hubspot_id'),
+    brevoId: text('brevo_id'),
+    active: boolean('active').notNull().default(true),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex('customers_tenant_name_idx').on(t.tenantId, sql`lower(${t.name})`)],
+);
+
+/** Prix négocié pour un client et un produit, avec période de validité. */
+export const customerPrices = pgTable('customer_prices', {
+  id: id(),
+  tenantId: tenantId(),
+  customerId: uuid('customer_id').notNull().references(() => customers.id, { onDelete: 'cascade' }),
+  productId: uuid('product_id').notNull().references(() => products.id, { onDelete: 'cascade' }),
+  unitPrice: money('unit_price').notNull(),
+  validFrom: date('valid_from'),
+  validTo: date('valid_to'),
+});
+
+export const recurringOrders = pgTable('recurring_orders', {
+  id: id(),
+  tenantId: tenantId(),
+  customerId: uuid('customer_id').notNull().references(() => customers.id, { onDelete: 'cascade' }),
+  weekday: integer('weekday').notNull(),
+  startDate: date('start_date').notNull(),
+  endDate: date('end_date'),
+  paused: boolean('paused').notNull().default(false),
+  skipDates: date('skip_dates').array().notNull().default(sql`'{}'::date[]`),
+  createdAt: createdAt(),
+});
+
+export const recurringOrderLines = pgTable(
+  'recurring_order_lines',
+  {
+    tenantId: tenantId(),
+    recurringId: uuid('recurring_id').notNull().references(() => recurringOrders.id, { onDelete: 'cascade' }),
+    productId: uuid('product_id').notNull().references(() => products.id),
+    quantity: qty('quantity').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.recurringId, t.productId] })],
+);
+
+export const orders = pgTable(
+  'orders',
+  {
+    id: id(),
+    tenantId: tenantId(),
+    number: text('number').notNull(),
+    customerId: uuid('customer_id').notNull().references(() => customers.id),
+    deliveryDate: date('delivery_date').notNull(),
+    status: orderStatusEnum('status').notNull().default('confirmed'),
+    source: orderSourceEnum('source').notNull().default('internal'),
+    recurringId: uuid('recurring_id').references(() => recurringOrders.id, { onDelete: 'set null' }),
+    note: text('note'),
+    totalExclVat: money('total_excl_vat').notNull().default(0),
+    createdBy: uuid('created_by').references(() => users.id),
+    createdAt: createdAt(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('orders_tenant_number_idx').on(t.tenantId, t.number),
+    // Un récurrent ne génère qu'une commande par date.
+    uniqueIndex('orders_recurring_date_idx').on(t.recurringId, t.deliveryDate),
+    index('orders_tenant_delivery_idx').on(t.tenantId, t.deliveryDate),
+  ],
+);
+
+export const orderLines = pgTable('order_lines', {
+  id: id(),
+  tenantId: tenantId(),
+  orderId: uuid('order_id').notNull().references(() => orders.id, { onDelete: 'cascade' }),
+  productId: uuid('product_id').notNull().references(() => products.id),
+  quantity: qty('quantity').notNull(),
+  unitPrice: money('unit_price').notNull(),
+  discountPercent: numeric('discount_percent', { precision: 5, scale: 2, mode: 'number' }).notNull().default(0),
+  vatRate: numeric('vat_rate', { precision: 5, scale: 2, mode: 'number' }).notNull(),
+  lineTotal: money('line_total').notNull(),
+  /** Quantité réellement livrée (préparation, refus à la livraison). */
+  deliveredQuantity: qty('delivered_quantity'),
+});
+
+/** Compteurs de numérotation par producteur (commandes, BL, factures). */
+export const counters = pgTable(
+  'counters',
+  {
+    tenantId: tenantId(),
+    name: text('name').notNull(),
+    value: integer('value').notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.tenantId, t.name] })],
 );

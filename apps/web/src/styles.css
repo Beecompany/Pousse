@@ -32,7 +32,7 @@ label.check input { width: auto; min-height: auto; }
 .shell { min-height: 100vh; }
 .topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: 0.6rem 1.25rem; background: var(--green); color: #fff; }
 .topbar .tenant { opacity: 0.8; font-size: 0.9rem; }
-.topbar nav { display: flex; gap: 0.25rem; flex: 1; }
+.topbar nav { display: flex; flex-wrap: wrap; gap: 0.25rem; flex: 1; }
 .topbar nav a { color: #fff; text-decoration: none; padding: 0.55rem 0.9rem; border-radius: 8px; }
 .topbar nav a.active { background: rgb(255 255 255 / 0.18); }
 .topbar button.link { color: #fff; }
@@ -83,3 +83,20 @@ form.inline button { min-height: 38px; padding: 0.4rem 0.8rem; }
 main h2 { margin-top: 1.5rem; }
 th.num { text-align: right; }
 .pending { background: #fff4d6; border-left: 6px solid #e0a800; }
+td.wrap { white-space: normal; min-width: 14rem; }
+.lines { display: grid; gap: 0.5rem; }
+.line { display: grid; grid-template-columns: 1fr 8rem auto; gap: 0.5rem; align-items: center; }
+h2 small { font-weight: 400; font-size: 0.85rem; margin-left: 0.5rem; }
+button.link.strong { font-weight: 600; text-decoration: none; color: var(--text); padding: 0; }
+.wrap-form { flex-wrap: wrap; }
+.wrap-form input, .wrap-form select { width: auto; min-width: 9rem; }
+fieldset.days { border: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.75rem; }
+fieldset.days legend { font-size: 0.9rem; color: var(--muted); margin-bottom: 0.3rem; }
+h3 { font-size: 1rem; margin: 1rem 0 0.4rem; }
+.small { font-size: 0.85rem; }
+.line.three { grid-template-columns: 1fr 7rem 7rem auto; }
+.table-wrap.flat { box-shadow: none; border: 1px solid #eef1ec; }
+.catalog { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
+.catalog .product { display: flex; flex-direction: column; gap: 0.4rem; margin: 0; }
+.card.dim { opacity: 0.55; }
+.nav-sep { width: 1px; background: rgb(255 255 255 / 0.3); margin: 0.3rem 0.4rem; }

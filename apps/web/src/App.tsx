@@ -2,7 +2,11 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, NavLink, Route, Routes } from 'react-router';
 import { useLogout, useMe } from './lib/auth';
+import { CatalogPage } from './pages/CatalogPage';
+import { CustomersPage } from './pages/CustomersPage';
 import { LoginPage } from './pages/LoginPage';
+import { OrdersPage } from './pages/OrdersPage';
+import { PortalApp } from './pages/PortalApp';
 import { PlannerPage } from './pages/PlannerPage';
 import { ScanPage } from './pages/ScanPage';
 import { StockPage } from './pages/StockPage';
@@ -40,6 +44,10 @@ export function App() {
     );
   }
 
+  if (me.data.role === 'customer') return <PortalApp name={me.data.name} />;
+  const role = me.data.role;
+  const isOwner = role === 'owner';
+
   return (
     <div className="shell">
       <header className="topbar">
@@ -51,6 +59,10 @@ export function App() {
           <NavLink to="/stocks">{t('nav.stock')}</NavLink>
           <NavLink to="/varietes">{t('nav.varieties')}</NavLink>
           <NavLink to="/planificateur">{t('nav.planner')}</NavLink>
+          <span className="nav-sep" />
+          <NavLink to="/commandes">{t('nav.orders')}</NavLink>
+          <NavLink to="/clients">{t('nav.customers')}</NavLink>
+          <NavLink to="/catalogue">{t('nav.catalog')}</NavLink>
         </nav>
         <button className="link" onClick={() => void logout()}>{t('nav.logout')}</button>
       </header>
@@ -65,6 +77,9 @@ export function App() {
             path="/stocks"
             element={<StockPage canEdit={['owner', 'grower'].includes(me.data.role)} canMove={['owner', 'grower', 'packer'].includes(me.data.role)} />}
           />
+          <Route path="/commandes" element={<OrdersPage canEdit={role !== 'driver'} />} />
+          <Route path="/clients" element={<CustomersPage canEdit={isOwner} />} />
+          <Route path="/catalogue" element={<CatalogPage canEdit={isOwner} />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

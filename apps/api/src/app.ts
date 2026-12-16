@@ -6,6 +6,7 @@ import { HttpError } from './lib/errors';
 import { authRoutes } from './routes/auth';
 import { catalogRoutes } from './routes/catalog';
 import { customerRoutes } from './routes/customers';
+import { deliveryRouteRoutes } from './routes/deliveryRoutes';
 import { fulfillmentRoutes } from './routes/fulfillment';
 import { invoiceRoutes } from './routes/invoices';
 import { orderRoutes } from './routes/orders';
@@ -70,6 +71,7 @@ export async function buildApp(opts: AppOptions) {
       await api.register(portalRoutes);
       await api.register(fulfillmentRoutes);
       await api.register(invoiceRoutes);
+      await api.register(deliveryRouteRoutes);
     },
     { prefix: '/api' },
   );

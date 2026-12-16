@@ -5,12 +5,14 @@ import { useLogout, useMe } from './lib/auth';
 import { BillingSettingsPage } from './pages/BillingSettingsPage';
 import { CatalogPage } from './pages/CatalogPage';
 import { CustomersPage } from './pages/CustomersPage';
+import { DriverPage } from './pages/DriverPage';
 import { InvoicesPage } from './pages/InvoicesPage';
 import { LoginPage } from './pages/LoginPage';
 import { OrdersPage } from './pages/OrdersPage';
 import { PortalApp } from './pages/PortalApp';
 import { PlannerPage } from './pages/PlannerPage';
 import { PreparationPage } from './pages/PreparationPage';
+import { RoutesPage } from './pages/RoutesPage';
 import { ScanPage } from './pages/ScanPage';
 import { StockPage } from './pages/StockPage';
 import { TodayPage } from './pages/TodayPage';
@@ -56,26 +58,36 @@ export function App() {
       <header className="topbar">
         <strong>{t('app.name')}</strong>
         <span className="tenant">{me.data.tenantName}</span>
-        <nav>
-          <NavLink to="/" end>{t('nav.today')}</NavLink>
-          <NavLink to="/scanner">{t('nav.scan')}</NavLink>
-          <NavLink to="/stocks">{t('nav.stock')}</NavLink>
-          <NavLink to="/varietes">{t('nav.varieties')}</NavLink>
-          <NavLink to="/planificateur">{t('nav.planner')}</NavLink>
-          <span className="nav-sep" />
-          <NavLink to="/commandes">{t('nav.orders')}</NavLink>
-          <NavLink to="/preparation">{t('nav.preparation')}</NavLink>
-          <NavLink to="/clients">{t('nav.customers')}</NavLink>
-          <NavLink to="/catalogue">{t('nav.catalog')}</NavLink>
-          {isOwner && <NavLink to="/factures">{t('nav.invoices')}</NavLink>}
-          {isOwner && <NavLink to="/parametres">{t('nav.settings')}</NavLink>}
-        </nav>
+        {role === 'driver' ? (
+          <nav>
+            <NavLink to="/" end>{t('nav.driver')}</NavLink>
+            <NavLink to="/preparation">{t('nav.preparation')}</NavLink>
+            <NavLink to="/scanner">{t('nav.scan')}</NavLink>
+          </nav>
+        ) : (
+          <nav>
+            <NavLink to="/" end>{t('nav.today')}</NavLink>
+            <NavLink to="/scanner">{t('nav.scan')}</NavLink>
+            <NavLink to="/stocks">{t('nav.stock')}</NavLink>
+            <NavLink to="/varietes">{t('nav.varieties')}</NavLink>
+            <NavLink to="/planificateur">{t('nav.planner')}</NavLink>
+            <span className="nav-sep" />
+            <NavLink to="/commandes">{t('nav.orders')}</NavLink>
+            <NavLink to="/preparation">{t('nav.preparation')}</NavLink>
+            <NavLink to="/tournees">{t('nav.routes')}</NavLink>
+            <NavLink to="/livraisons">{t('nav.driver')}</NavLink>
+            <NavLink to="/clients">{t('nav.customers')}</NavLink>
+            <NavLink to="/catalogue">{t('nav.catalog')}</NavLink>
+            {isOwner && <NavLink to="/factures">{t('nav.invoices')}</NavLink>}
+            {isOwner && <NavLink to="/parametres">{t('nav.settings')}</NavLink>}
+          </nav>
+        )}
         <button className="link" onClick={() => void logout()}>{t('nav.logout')}</button>
       </header>
       {!online && <div className="banner">{t('common.offline')}</div>}
       <main>
         <Routes>
-          <Route path="/" element={<TodayPage name={me.data.name} />} />
+          <Route path="/" element={role === 'driver' ? <DriverPage /> : <TodayPage name={me.data.name} />} />
           <Route path="/varietes" element={<VarietiesPage canEdit={['owner', 'grower'].includes(me.data.role)} />} />
           <Route path="/planificateur" element={<PlannerPage />} />
           <Route path="/scanner" element={<ScanPage />} />
@@ -87,6 +99,8 @@ export function App() {
           <Route path="/clients" element={<CustomersPage canEdit={isOwner} />} />
           <Route path="/catalogue" element={<CatalogPage canEdit={isOwner} />} />
           <Route path="/preparation" element={<PreparationPage canEdit />} />
+          <Route path="/tournees" element={<RoutesPage canEdit={isOwner} />} />
+          <Route path="/livraisons" element={<DriverPage />} />
           {isOwner && <Route path="/factures" element={<InvoicesPage canEdit />} />}
           {isOwner && <Route path="/parametres" element={<BillingSettingsPage />} />}
           <Route path="*" element={<Navigate to="/" replace />} />

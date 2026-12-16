@@ -18,6 +18,7 @@ import {
 import { todayIso } from '../lib/dates';
 import { boxLabelsPdf, deliveryNotePdf, type Party } from '../lib/documents';
 import { HttpError } from '../lib/errors';
+import { deliverOrder } from '../lib/delivery';
 import { farmOf } from '../lib/farm';
 import { nextNumber } from '../lib/numbering';
 import { getOrder } from '../lib/orders';
@@ -207,22 +208,7 @@ export async function fulfillmentRoutes(app: FastifyInstance) {
   app.post<{ Params: { id: string } }>('/orders/:id/deliver', async (req) => {
     const body = quantitiesSchema.safeParse(req.body ?? {});
     if (!body.success) throw new HttpError(400, 'invalid_input', { issues: body.error.issues });
-    return withTenant(app.db, req.auth.tenantId, async (tx) => {
-      const [o] = await tx.select().from(orders).where(eq(orders.id, req.params.id)).for('update');
-      if (!o) throw new HttpError(404, 'not_found');
-      if (o.status !== 'prepared') throw new HttpError(409, 'invalid_status');
-      for (const l of body.data.lines ?? []) {
-        const [line] = await tx.select().from(orderLines).where(and(eq(orderLines.id, l.lineId), eq(orderLines.orderId, o.id)));
-        if (!line) throw new HttpError(400, 'invalid_input');
-        if (l.quantity > (line.deliveredQuantity ?? line.quantity)) throw new HttpError(400, 'quantity_above_prepared');
-        await tx.update(orderLines).set({ deliveredQuantity: l.quantity }).where(eq(orderLines.id, line.id));
-      }
-      await tx
-        .update(orders)
-        .set({ status: 'delivered', deliveredAt: new Date(), note: body.data.note ?? o.note, updatedAt: new Date() })
-        .where(eq(orders.id, o.id));
-      return getOrder(tx, o.id);
-    });
+    return withTenant(app.db, req.auth.tenantId, (tx) => deliverOrder(tx, req.params.id, body.data.lines, body.data.note));
   });
 
   app.get<{ Params: { id: string } }>('/orders/:id/delivery-note.pdf', async (req, reply) => {

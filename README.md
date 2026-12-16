@@ -38,6 +38,10 @@ Toute nouvelle table métier doit recevoir sa politique dans une migration.
 - Facturation : factures avec QR-facture suisse (référence QR ou RF), par livraison ou
   mensuelle, avoirs, paiements manuels et import camt.054, relances à 3 niveaux, journal
   des ventes CSV pour la fiduciaire.
+- Tournées : une tournée par zone, ordre optimisé (plus proche voisin + 2-opt), heures
+  d'arrivée et retard sur créneau, livreur attribué, itinéraire, localisation des adresses
+  (geo.admin.ch, Base Adresse Nationale). Appli livreur : arrêts, navigation, refus,
+  signature, photo, position GPS, envoi différé hors réseau.
 
 ## Développement
 

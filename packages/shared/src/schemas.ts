@@ -154,6 +154,8 @@ export const customerInputSchema = z.object({
   zone: z.string().max(80).nullable().default(null),
   billingFrequency: z.enum(BILLING_FREQUENCIES).default('monthly'),
   paymentTermsDays: z.number().int().min(0).max(120).default(30),
+  latitude: z.number().min(-90).max(90).nullable().default(null),
+  longitude: z.number().min(-180).max(180).nullable().default(null),
   notes: z.string().max(2000).nullable().default(null),
   active: z.boolean().default(true),
 });
@@ -231,4 +233,39 @@ export const paymentInputSchema = z.object({
 export const creditNoteSchema = z.object({
   reason: z.string().trim().min(3).max(300),
   issueDate: z.iso.date().optional(),
+});
+
+// ---------------------------------------------------------------------------
+// Tournées
+// ---------------------------------------------------------------------------
+
+const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+
+export const routeSettingsSchema = z.object({
+  depotLat: z.number().min(-90).max(90).nullable(),
+  depotLng: z.number().min(-180).max(180).nullable(),
+  routeStartTime: hhmm,
+});
+
+export const routeInputSchema = z.object({
+  date: z.iso.date(),
+  name: z.string().trim().min(1).max(80),
+  driverId: z.uuid().nullable().default(null),
+  startTime: hhmm.optional(),
+  orderIds: z.array(z.uuid()).min(1),
+  /** true : calculer l'ordre ; false : garder l'ordre donné. */
+  optimize: z.boolean().default(true),
+});
+
+export const routeUpdateSchema = routeInputSchema.omit({ date: true }).partial();
+
+export const proofInputSchema = z.object({
+  recipient: z.string().trim().max(120).optional(),
+  /** Images en data URL (PNG pour la signature, JPEG pour la photo). */
+  signature: z.string().startsWith('data:image/png;base64,').max(700_000).optional(),
+  photo: z.string().regex(/^data:image\/(jpeg|png|webp);base64,/).max(6_000_000).optional(),
+  latitude: z.number().min(-90).max(90).optional(),
+  longitude: z.number().min(-180).max(180).optional(),
+  note: z.string().max(500).optional(),
+  lines: z.array(z.object({ lineId: z.uuid(), quantity: z.number().min(0) })).optional(),
 });

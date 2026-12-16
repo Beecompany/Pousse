@@ -39,6 +39,8 @@ export interface Customer {
   deliveryDays: number[];
   deliveryWindow: string | null;
   zone: string | null;
+  latitude: number | null;
+  longitude: number | null;
   billingFrequency: BillingFrequency;
   paymentTermsDays: number;
   notes: string | null;

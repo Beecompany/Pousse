@@ -5,3 +5,4 @@ export * from './production';
 export * from './stock';
 export * from './sales';
 export * from './billing';
+export * from './routing';

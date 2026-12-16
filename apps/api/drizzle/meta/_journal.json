@@ -43,6 +43,13 @@
       "when": 1797379621748,
       "tag": "0005_facturation",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797380327006,
+      "tag": "0006_tournees",
+      "breakpoints": true
     }
   ]
 }

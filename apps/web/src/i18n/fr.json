@@ -16,7 +16,9 @@
     "sales": "Ventes",
     "preparation": "Préparation",
     "invoices": "Factures",
-    "settings": "Paramètres"
+    "settings": "Paramètres",
+    "routes": "Tournées",
+    "driver": "Livraisons"
   },
   "login": {
     "title": "Connexion",
@@ -269,7 +271,11 @@
     "invalid_camt": "Fichier non reconnu : il faut un avis camt.054 (XML) de la banque.",
     "reminder_not_due": "Aucune relance due pour cette facture.",
     "no_reminder": "Aucun rappel envoyé.",
-    "not_found": "Introuvable."
+    "not_found": "Introuvable.",
+    "order_not_routable": "Cette commande ne peut pas être ajoutée à la tournée (date ou état).",
+    "order_in_other_route": "Cette commande est déjà dans une autre tournée.",
+    "geocode_failed": "Adresse introuvable : saisissez les coordonnées à la main.",
+    "proof_required": "Une signature ou une photo est nécessaire."
   },
   "orders": {
     "title": "Commandes",
@@ -325,7 +331,9 @@
       "billingFrequency": "Facturation",
       "paymentTermsDays": "Délai de paiement (jours)",
       "notes": "Remarques",
-      "active": "Actif"
+      "active": "Actif",
+      "latitude": "Latitude",
+      "longitude": "Longitude"
     },
     "kinds": {
       "b2b": "Professionnel",
@@ -345,7 +353,10 @@
     "portalInvite": "Créer un accès",
     "portalName": "Nom du contact",
     "portalPassword": "Mot de passe initial (10 caractères min.)",
-    "portalHint": "Communiquez ce mot de passe au client ; l'envoi automatique par e-mail viendra avec Brevo."
+    "portalHint": "Communiquez ce mot de passe au client ; l'envoi automatique par e-mail viendra avec Brevo.",
+    "located": "Localisé : {{lat}}, {{lng}}",
+    "notLocated": "Pas encore localisé (nécessaire pour les tournées).",
+    "locate": "Localiser l'adresse"
   },
   "catalog": {
     "title": "Catalogue et prix",
@@ -503,5 +514,59 @@
     },
     "ibanHelp": "Avec un QR-IBAN, les factures portent une référence QR et les paiements sont attribués automatiquement à l'import camt.054. Avec un IBAN ordinaire, une référence créancier (RF) est utilisée.",
     "saved": "Enregistré."
+  },
+  "routes": {
+    "title": "Tournées",
+    "unrouted": "{{count}} livraison(s) sans tournée",
+    "auto": "Créer les tournées par zone",
+    "noCoords": "adresse non localisée",
+    "addTo": "Ajouter à…",
+    "empty": "Aucune livraison ce jour-là.",
+    "status": {
+      "planned": "prévue",
+      "in_progress": "en cours",
+      "done": "terminée"
+    },
+    "map": "Itinéraire",
+    "optimize": "Recalculer l'ordre",
+    "summary": "Départ {{start}}, retour vers {{end}} · {{km}} km · {{count}} arrêt(s)",
+    "driver": "Livreur",
+    "start": "Départ",
+    "eta": "Arrivée",
+    "address": "Adresse",
+    "window": "Créneau",
+    "signed": "signé",
+    "up": "Monter",
+    "down": "Descendre",
+    "remove": "Retirer de la tournée",
+    "noDepot": "Dépôt non renseigné : les distances et l'heure de retour ne sont pas calculées.",
+    "depot": "Dépôt : {{lat}}, {{lng}} · départ par défaut {{start}}",
+    "lat": "Latitude du dépôt",
+    "lng": "Longitude du dépôt",
+    "defaultStart": "Heure de départ par défaut",
+    "depotHelp": "Coordonnées de la ferme (clic droit sur la carte dans map.geo.admin.ch ou Google Maps). Les distances sont estimées (vol d'oiseau × 1,35, 45 km/h, 6 min par arrêt)."
+  },
+  "driver": {
+    "title": "Mes livraisons",
+    "none": "Aucune tournée pour vous aujourd'hui.",
+    "pending": "{{count}} livraison(s) enregistrée(s) hors ligne, envoi au retour du réseau.",
+    "flushed": "{{count}} livraison(s) envoyée(s).",
+    "savedOffline": "Pas de réseau : livraison enregistrée sur le téléphone, envoi automatique plus tard.",
+    "navigate": "Y aller",
+    "call": "Appeler",
+    "deliver": "Livrer",
+    "notPrepared": "pas encore préparée",
+    "queued": "en attente d'envoi",
+    "refusalHelp": "Corrigez une quantité si le client refuse une partie de la livraison.",
+    "recipient": "Nom de la personne qui réceptionne",
+    "signature": "Signature",
+    "clear": "Effacer",
+    "photo": "Photo",
+    "takePhoto": "📷 Prendre une photo (facultatif si signé)",
+    "confirm": "Confirmer la livraison",
+    "err": {
+      "proof_required": "Une signature ou une photo est nécessaire.",
+      "storage_full": "Mémoire du téléphone pleine : reconnectez-vous au réseau."
+    }
   }
 }

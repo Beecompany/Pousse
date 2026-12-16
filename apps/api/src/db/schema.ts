@@ -3,7 +3,9 @@ import {
   type AnyPgColumn,
   boolean,
   char,
+  customType,
   date,
+  doublePrecision,
   index,
   integer,
   numeric,
@@ -76,6 +78,10 @@ export const tenants = pgTable('tenants', {
   /** Relance : jours de grâce après l'échéance, puis intervalle entre niveaux. */
   reminderGraceDays: integer('reminder_grace_days').notNull().default(5),
   reminderIntervalDays: integer('reminder_interval_days').notNull().default(14),
+  // Tournées : dépôt (départ et retour) et heure de départ par défaut.
+  depotLat: doublePrecision('depot_lat'),
+  depotLng: doublePrecision('depot_lng'),
+  routeStartTime: text('route_start_time').notNull().default('07:00'),
   createdAt: createdAt(),
 });
 
@@ -352,6 +358,9 @@ export const customers = pgTable(
     deliveryDays: integer('delivery_days').array().notNull().default(sql`'{}'::int[]`),
     deliveryWindow: text('delivery_window'),
     zone: text('zone'),
+    /** Coordonnées de l'adresse de livraison (WGS84), pour les tournées. */
+    latitude: doublePrecision('latitude'),
+    longitude: doublePrecision('longitude'),
     billingFrequency: billingFrequencyEnum('billing_frequency').notNull().default('monthly'),
     paymentTermsDays: integer('payment_terms_days').notNull().default(30),
     notes: text('notes'),
@@ -415,6 +424,10 @@ export const orders = pgTable(
     preparedAt: timestamp('prepared_at', { withTimezone: true }),
     deliveredAt: timestamp('delivered_at', { withTimezone: true }),
     invoiceId: uuid('invoice_id').references((): AnyPgColumn => invoices.id, { onDelete: 'set null' }),
+    /** Tournée, rang de l'arrêt et heure d'arrivée estimée. */
+    routeId: uuid('route_id').references((): AnyPgColumn => deliveryRoutes.id, { onDelete: 'set null' }),
+    stopPosition: integer('stop_position'),
+    eta: text('eta'),
     createdBy: uuid('created_by').references(() => users.id),
     createdAt: createdAt(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
@@ -537,3 +550,48 @@ export const payments = pgTable(
   },
   (t) => [uniqueIndex('payments_tenant_bankref_idx').on(t.tenantId, t.bankRef)],
 );
+
+// ---------------------------------------------------------------------------
+// Tournées et preuves de livraison (lot 3)
+// ---------------------------------------------------------------------------
+
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => 'bytea' });
+
+export const routeStatusEnum = pgEnum('route_status', ['planned', 'in_progress', 'done']);
+
+/** Tournée d'un jour : un livreur, des arrêts (commandes) ordonnés. */
+export const deliveryRoutes = pgTable(
+  'delivery_routes',
+  {
+    id: id(),
+    tenantId: tenantId(),
+    date: date('date').notNull(),
+    name: text('name').notNull(),
+    driverId: uuid('driver_id').references(() => users.id),
+    startTime: text('start_time').notNull(),
+    status: routeStatusEnum('status').notNull().default('planned'),
+    distanceKm: numeric('distance_km', { precision: 8, scale: 1, mode: 'number' }),
+    endTime: text('end_time'),
+    createdAt: createdAt(),
+  },
+  (t) => [index('delivery_routes_tenant_date_idx').on(t.tenantId, t.date)],
+);
+
+/** Preuve de livraison : signature, photo, nom de la personne, position. */
+export const deliveryProofs = pgTable('delivery_proofs', {
+  id: id(),
+  tenantId: tenantId(),
+  orderId: uuid('order_id')
+    .notNull()
+    .unique()
+    .references(() => orders.id, { onDelete: 'cascade' }),
+  recipient: text('recipient'),
+  signaturePng: bytea('signature_png'),
+  photo: bytea('photo'),
+  photoType: text('photo_type'),
+  latitude: doublePrecision('latitude'),
+  longitude: doublePrecision('longitude'),
+  note: text('note'),
+  userId: uuid('user_id').notNull().references(() => users.id),
+  at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
+});

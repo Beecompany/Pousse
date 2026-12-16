@@ -95,6 +95,8 @@ function CustomerForm({ customer, onDone }: { customer: Customer | null; onDone:
       zone: n('zone'),
       billingFrequency: s('billingFrequency'),
       paymentTermsDays: Number(s('paymentTermsDays') || 30),
+      latitude: n('latitude') === null ? null : Number(n('latitude')),
+      longitude: n('longitude') === null ? null : Number(n('longitude')),
       notes: n('notes'),
       active: f.get('active') === 'on',
     });
@@ -128,6 +130,8 @@ function CustomerForm({ customer, onDone }: { customer: Customer | null; onDone:
       </fieldset>
       <label>{t('customers.f.deliveryWindow')}<input name="deliveryWindow" defaultValue={c?.deliveryWindow ?? ''} placeholder="7h-10h" /></label>
       <label>{t('customers.f.zone')}<input name="zone" defaultValue={c?.zone ?? ''} /></label>
+      <label>{t('customers.f.latitude')}<input name="latitude" type="number" step="any" defaultValue={c?.latitude ?? ''} /></label>
+      <label>{t('customers.f.longitude')}<input name="longitude" type="number" step="any" defaultValue={c?.longitude ?? ''} /></label>
       <label>{t('customers.f.billingFrequency')}
         <select name="billingFrequency" defaultValue={c?.billingFrequency ?? 'monthly'}>
           {(['monthly', 'per_delivery'] as const).map((k) => <option key={k} value={k}>{t(`customers.billing.${k}`)}</option>)}
@@ -154,6 +158,13 @@ function CustomerDetailCard({ id, canEdit }: { id: string; canEdit: boolean }) {
   const addPrice = useMutation({ mutationFn: (json: unknown) => api(`/customers/${id}/prices`, { method: 'POST', json }), onSuccess: refresh });
   const delPrice = useMutation({ mutationFn: (pid: string) => api(`/customers/${id}/prices/${pid}`, { method: 'DELETE' }), onSuccess: refresh });
   const invite = useMutation({ mutationFn: (json: unknown) => api('/portal-users', { method: 'POST', json }), onSuccess: refresh });
+  const locate = useMutation({
+    mutationFn: () => api(`/customers/${id}/geocode`, { method: 'POST' }),
+    onSuccess: async () => {
+      await refresh();
+      await qc.invalidateQueries({ queryKey: ['customers'] });
+    },
+  });
   const d = detail.data;
   if (!d) return null;
   const name = (pid: string) => products.data?.find((p) => p.id === pid)?.name ?? '?';
@@ -162,6 +173,11 @@ function CustomerDetailCard({ id, canEdit }: { id: string; canEdit: boolean }) {
     <div className="card">
       <h2>{d.name}</h2>
       <p className="muted">{d.billingAddress}, {d.postalCode} {d.city} · {d.email ?? ''} {d.phone ?? ''}</p>
+      <p className="muted">
+        {d.latitude !== null && d.longitude !== null ? t('customers.located', { lat: d.latitude.toFixed(4), lng: d.longitude.toFixed(4) }) : t('customers.notLocated')}{' '}
+        {canEdit && <button className="link" onClick={() => locate.mutate()} disabled={locate.isPending}>{t('customers.locate')}</button>}
+        {locate.isError && <span className="error"> {errorText(t, locate.error)}</span>}
+      </p>
       <h3>{t('customers.negotiated')}</h3>
       {d.prices.length === 0 && <p className="muted">{t('customers.noNegotiated')}</p>}
       <ul>

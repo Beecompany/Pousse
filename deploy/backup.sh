@@ -3,7 +3,7 @@
 # Restauration : voir docs/INSTALLATION.md.
 set -euo pipefail
 DIR=${POUSSE_DIR:-/opt/pousse}
-DEST=${POUSSE_BACKUP_DIR:-/var/backups/pousse}
+DEST=${POUSSE_BACKUP_DIR:-/var/backups/$(basename "$DIR")}
 KEEP_DAYS=${POUSSE_BACKUP_DAYS:-30}
 mkdir -p "$DEST"
 chmod 700 "$DEST"

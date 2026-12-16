@@ -1,0 +1,7 @@
+# Serveur avec HestiaCP : Hestia garde les ports 80/443 et le HTTPS (Let's Encrypt).
+# Pousse n'écoute que sur 127.0.0.1:WEB_PORT ; le nginx de Hestia lui transmet les requêtes.
+# Activé par install.sh via COMPOSE_FILE dans .env.
+services:
+  web:
+    ports: !override
+      - "127.0.0.1:${WEB_PORT:-3080}:80"

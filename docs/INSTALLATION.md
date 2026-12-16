@@ -4,6 +4,9 @@ Cible : un VPS Debian 12 ou Ubuntu 22.04/24.04, 2 Go de RAM au moins, 20 Go de d
 ports 80 et 443 ouverts, et un nom de domaine (ex. `pousse.example.ch`) dont l'enregistrement
 DNS A pointe vers le serveur. Le HTTPS est obtenu automatiquement (Caddy, Let's Encrypt).
 
+Si le serveur a déjà **HestiaCP** (cas de TGW2027), voir aussi « Serveur avec HestiaCP » :
+le script le détecte et s'y adapte tout seul.
+
 ## 1. Récupérer le code
 
 Le dépôt est privé : sur le serveur, connectez-vous avec un compte GitHub qui y a accès
@@ -28,10 +31,58 @@ Le script :
 3. construit et démarre les trois services (PostgreSQL, API, interface + HTTPS) ; les migrations
    de la base sont appliquées au démarrage de l'API ;
 4. crée la ferme et le compte dirigeant (mot de passe initial affiché une seule fois) ;
-5. installe la sauvegarde quotidienne (2 h 30, 30 jours gardés dans `/var/backups/pousse`).
+5. avec HestiaCP : crée le domaine dans Hestia, le relie à Pousse et obtient le certificat ;
+6. installe la sauvegarde quotidienne (2 h 30, 30 jours gardés dans `/var/backups/pousse`).
 
 Ensuite : connectez-vous sur `https://<domaine>`, changez le mot de passe (« Mon compte »),
 remplissez Paramètres (coordonnées, IBAN, TVA), ajoutez l'équipe, les variétés et le catalogue.
+
+## Serveur avec HestiaCP
+
+HestiaCP occupe déjà les ports 80 et 443 avec son nginx. Pousse ne les prend donc pas :
+
+```
+navigateur ──HTTPS──> nginx de Hestia (certificat Let's Encrypt géré par Hestia)
+                         └──> 127.0.0.1:3080  Pousse (Docker : interface, API, base)
+```
+
+- **Aucun dossier à créer dans Hestia.** Le code et les données restent dans `/opt/pousse`
+  (hors de `/home/<utilisateur>/web`). Le dossier `public_html` que Hestia crée pour le
+  domaine n'est pas utilisé.
+- Le script crée le domaine (ex. `soft.micropousses.ch`) chez l'utilisateur Hestia indiqué
+  (par défaut `admin`), sans alias `www`, installe un modèle nginx `pousse-3080` qui renvoie
+  vers Pousse, demande le certificat Let's Encrypt et force le HTTPS. Le domaine apparaît
+  ensuite dans l'onglet Web de Hestia ; n'y changez pas le modèle nginx.
+- Avant de lancer le script : créer l'enregistrement DNS A du sous-domaine vers le serveur
+  (dans la zone DNS de Hestia si elle gère `micropousses.ch`, sinon chez le registraire).
+  Si le DNS n'est pas prêt, le script donne la commande pour obtenir le certificat plus tard.
+- Pare-feu : rien à ouvrir, Pousse n'écoute que sur 127.0.0.1. Si un redémarrage du pare-feu
+  de Hestia coupe le réseau des conteneurs (Pousse inaccessible, erreur 502), lancer
+  `sudo systemctl restart docker`.
+- Docker Compose 2.24 au moins est demandé (le script vérifie).
+
+À la main, sans le script : ajouter le domaine dans Hestia, copier `deploy/hestia/pousse.tpl`
+et `pousse.stpl` dans `/usr/local/hestia/data/templates/web/nginx/` en remplaçant
+`__POUSSE_PORT__` par `3080`, choisir ce modèle comme « Proxy Template » du domaine, activer
+SSL + Let's Encrypt, puis dans `.env` : `COMPOSE_FILE=docker-compose.yml:docker-compose.hestia.yml`,
+`DOMAIN=:80`, `WEB_PORT=3080`.
+
+## Deux instances : production et essais
+
+Chaque dossier cloné est une instance complète et séparée (sa base, ses secrets, ses
+sauvegardes `/var/backups/<dossier>`, son port). Conseillé : une instance d'essais pour
+vérifier chaque nouvelle version avant la production.
+
+```sh
+sudo mkdir -p /opt/pousse-dev && sudo chown "$USER" /opt/pousse-dev
+git clone https://github.com/Beecompany/pousse.git /opt/pousse-dev
+cd /opt/pousse-dev && sudo ./deploy/install.sh     # domaine : dev.micropousses.ch
+```
+
+Avec Hestia, le script prend le port libre suivant (3081). Les deux instances partagent
+seulement le serveur : environ 300 Mo de mémoire en plus. Sur l'instance d'essais, ne pas
+saisir les clés HubSpot, Brevo ni SMS de production. Pour essayer une version précise :
+`git switch <branche>` puis `sudo ./deploy/update.sh` dans `/opt/pousse-dev`.
 
 ## Réglages facultatifs (`.env`)
 
@@ -75,8 +126,9 @@ sudo docker compose logs web      # certificat HTTPS, accès
 
 ## Sécurité
 
-- Seuls les ports 80 et 443 sont publiés ; la base et l'API restent dans le réseau Docker.
-- Conseillé : pare-feu (`ufw allow OpenSSH && ufw allow 80,443/tcp && ufw enable`), connexion SSH
+- Seuls les ports 80 et 443 sont publiés (avec Hestia : aucun, Pousse écoute sur 127.0.0.1) ;
+  la base et l'API restent dans le réseau Docker.
+- Sans Hestia, conseillé : pare-feu (`ufw allow OpenSSH && ufw allow 80,443/tcp && ufw enable`), connexion SSH
   par clé uniquement, mises à jour automatiques du système (`unattended-upgrades`).
 - `APP_SECRET` chiffre les clés HubSpot et Brevo : le perdre oblige à les ressaisir ; ne pas le
   changer une fois en service.

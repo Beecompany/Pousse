@@ -90,6 +90,10 @@ export const tenants = pgTable('tenants', {
   brevoListId: integer('brevo_list_id'),
   lastSyncAt: timestamp('last_sync_at', { withTimezone: true }),
   lastSyncReport: text('last_sync_report'),
+  // Coût de revient (décision Q20).
+  labourHourlyRate: numeric('labour_hourly_rate', { precision: 8, scale: 2, mode: 'number' }).notNull().default(0),
+  labourMinutesPerTray: numeric('labour_minutes_per_tray', { precision: 6, scale: 2, mode: 'number' }).notNull().default(0),
+  monthlyOverhead: numeric('monthly_overhead', { precision: 10, scale: 2, mode: 'number' }).notNull().default(0),
   createdAt: createdAt(),
 });
 
@@ -182,6 +186,8 @@ export const seedLots = pgTable('seed_lots', {
   receivedOn: date('received_on').notNull(),
   expiresOn: date('expires_on'),
   germinationPercent: numeric('germination_percent', { precision: 5, scale: 2, mode: 'number' }),
+  /** Prix d'achat du lot, CHF par kg (prime sur le coût de l'article). */
+  costPerKg: numeric('cost_per_kg', { precision: 10, scale: 2, mode: 'number' }),
   createdAt: createdAt(),
 });
 
@@ -255,6 +261,8 @@ export const stockItems = pgTable(
     varietyId: uuid('variety_id').references(() => varieties.id),
     perTray: numeric('per_tray', { precision: 12, scale: 3, mode: 'number' }).notNull().default(0),
     alertThreshold: numeric('alert_threshold', { precision: 12, scale: 3, mode: 'number' }).notNull().default(0),
+    /** Coût d'achat par unité (CHF/g pour les semences, CHF/pce…). */
+    unitCost: numeric('unit_cost', { precision: 12, scale: 5, mode: 'number' }),
     active: boolean('active').notNull().default(true),
     createdAt: createdAt(),
   },
@@ -694,4 +702,22 @@ export const sensorAlerts = pgTable(
     correctiveAction: text('corrective_action'),
   },
   (t) => [index('sensor_alerts_sensor_idx').on(t.sensorId, t.startedAt)],
+);
+
+// ---------------------------------------------------------------------------
+// Objectifs du business plan (lot 4)
+// ---------------------------------------------------------------------------
+
+/** Objectif mensuel du BP, pour le suivi réel / prévu. */
+export const bpTargets = pgTable(
+  'bp_targets',
+  {
+    id: id(),
+    tenantId: tenantId(),
+    month: text('month').notNull(),
+    revenue: numeric('revenue', { precision: 12, scale: 2, mode: 'number' }).notNull().default(0),
+    trays: integer('trays').notNull().default(0),
+    costs: numeric('costs', { precision: 12, scale: 2, mode: 'number' }).notNull().default(0),
+  },
+  (t) => [uniqueIndex('bp_targets_tenant_month_idx').on(t.tenantId, t.month)],
 );

@@ -48,6 +48,10 @@ Toute nouvelle table métier doit recevoir sa politique dans une migration.
 - HubSpot et Brevo : clients → entreprises et contacts, commandes livrées → affaires,
   import des entreprises converties en clients ; contacts Brevo avec attributs de vente.
   Clés chiffrées (APP_SECRET), synchronisation la nuit ou à la demande.
+- Tableau de bord (dirigeant, comptable) : CA, coûts, marge, plateaux, encours ;
+  coût de revient par variété (semences au prix du lot, consommables, main-d'œuvre,
+  frais fixes), pertes et rendement, marges par variété et par client, évolution
+  mensuelle réel / objectifs du business plan.
 
 ## Développement
 

@@ -129,3 +129,23 @@ svg.spark path { fill: none; stroke: var(--green); stroke-width: 1.6; vector-eff
 svg.spark line.limit { stroke: var(--danger); stroke-dasharray: 4 3; stroke-width: 1; vector-effect: non-scaling-stroke; }
 ul.checklist { list-style: none; padding: 0; display: grid; gap: 0.4rem; }
 pre.token { white-space: pre-wrap; word-break: break-all; background: #f3f5f2; padding: 0.7rem; border-radius: 6px; font-size: 0.8rem; }
+
+/* Tableau de bord */
+.segmented { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
+.tiles .tile { margin-bottom: 0; padding: 1rem; }
+.tile .big-value { font-size: 1.6rem; font-weight: 600; margin: 0.25rem 0; font-variant-numeric: tabular-nums; }
+.two-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; }
+.chart { position: relative; }
+.chart svg { width: 100%; height: auto; display: block; }
+.chart .grid { stroke: #eef1ec; stroke-width: 1; }
+.chart .axis { fill: var(--muted); font-size: 11px; }
+.chart .bar { fill: #2f8a45; }
+.chart .bar:hover, .chart .bar.active { fill: #24703a; }
+.chart .bp { stroke: #5f6b61; stroke-width: 2; stroke-dasharray: 4 3; fill: none; }
+.legend { display: flex; gap: 1rem; align-items: center; margin: 0.25rem 0 0.5rem; }
+.legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+.swatch.actual { background: #2f8a45; }
+.swatch.bp { height: 0; border-top: 2px dashed #5f6b61; border-radius: 0; }
+.tooltip { position: absolute; top: 0.75rem; right: 1rem; pointer-events: none; background: #fff; border: 1px solid #dfe5dc; border-radius: 8px; padding: 0.4rem 0.6rem; box-shadow: 0 2px 6px rgb(0 0 0 / 0.12); white-space: nowrap; font-variant-numeric: tabular-nums; }

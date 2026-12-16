@@ -64,6 +64,13 @@
       "when": 1797381078838,
       "tag": "0008_crm",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797381275156,
+      "tag": "0009_finances",
+      "breakpoints": true
     }
   ]
 }

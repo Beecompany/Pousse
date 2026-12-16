@@ -64,6 +64,7 @@ export function StockPage({ canEdit, canMove }: { canEdit: boolean; canMove: boo
                 <th className="num">{t('stock.cols.balance')}</th>
                 <th className="num">{t('stock.cols.planned', { days })}</th>
                 <th className="num">{t('stock.cols.perTray')}</th>
+                <th className="num">{t('stock.cols.unitCost')}</th>
                 <th className="num">{t('stock.cols.threshold')}</th>
                 <th>{t('stock.cols.level')}</th>
                 {canMove && <th />}
@@ -71,7 +72,7 @@ export function StockPage({ canEdit, canMove }: { canEdit: boolean; canMove: boo
             </thead>
             <tbody>
               {consumables.map((i) => (
-                <ItemRow key={i.id} item={i} canMove={canMove} details />
+                <ItemRow key={i.id} item={i} canMove={canMove} canEdit={canEdit} details />
               ))}
             </tbody>
           </table>
@@ -91,13 +92,14 @@ export function StockPage({ canEdit, canMove }: { canEdit: boolean; canMove: boo
                 <th>{t('stock.cols.received')}</th>
                 <th>{t('stock.cols.expires')}</th>
                 <th className="num">{t('stock.cols.germination')}</th>
+                <th className="num">{t('stock.cols.costPerKg')}</th>
                 <th className="num">{t('stock.cols.remaining')}</th>
                 {canMove && <th />}
               </tr>
             </thead>
             <tbody>
               {lots.data.map((l) => (
-                <LotRow key={l.id} lot={l} seedItem={seeds.find((s) => s.varietyId === l.varietyId)} canMove={canMove} />
+                <LotRow key={l.id} lot={l} seedItem={seeds.find((s) => s.varietyId === l.varietyId)} canMove={canMove} canEdit={canEdit} />
               ))}
             </tbody>
           </table>
@@ -131,7 +133,7 @@ function useRefresh() {
 }
 
 /** Ligne d'article ; « details » ajoute le type et la consommation par plateau. */
-function ItemRow({ item, canMove, details = false }: { item: StockItem; canMove: boolean; details?: boolean }) {
+function ItemRow({ item, canMove, canEdit = false, details = false }: { item: StockItem; canMove: boolean; canEdit?: boolean; details?: boolean }) {
   const { t } = useTranslation();
   const refresh = useRefresh();
   const [action, setAction] = useState<'receive' | 'count' | null>(null);
@@ -158,6 +160,7 @@ function ItemRow({ item, canMove, details = false }: { item: StockItem; canMove:
       </td>
       <td className="num">{qty(item.plannedConsumption)} {unit}</td>
       {details && <td className="num">{qty(item.perTray)} {unit}</td>}
+      {details && <CostCell value={item.unitCost} path={`/stock/items/${item.id}/cost`} canEdit={canEdit} suffix={`/ ${unit}`} />}
       <td className="num">{qty(item.alertThreshold)} {unit}</td>
       <td><span className={`level level-${item.level}`}>{t(`stock.levels.${item.level}`)}</span></td>
       {canMove && (
@@ -181,7 +184,7 @@ function ItemRow({ item, canMove, details = false }: { item: StockItem; canMove:
   );
 }
 
-function LotRow({ lot, seedItem, canMove }: { lot: SeedLot; seedItem?: StockItem; canMove: boolean }) {
+function LotRow({ lot, seedItem, canMove, canEdit }: { lot: SeedLot; seedItem?: StockItem; canMove: boolean; canEdit: boolean }) {
   const { t } = useTranslation();
   const refresh = useRefresh();
   const [counting, setCounting] = useState(false);
@@ -203,6 +206,7 @@ function LotRow({ lot, seedItem, canMove }: { lot: SeedLot; seedItem?: StockItem
       <td>{dateWithYear(lot.receivedOn)}</td>
       <td className={expired ? 'error' : ''}>{lot.expiresOn ? dateWithYear(lot.expiresOn) : '–'}{expired && ` (${t('stock.expired')})`}</td>
       <td className="num">{lot.germinationPercent !== null ? `${lot.germinationPercent} %` : '–'}</td>
+      <CostCell value={lot.costPerKg} path={`/stock/seed-lots/${lot.id}/cost`} canEdit={canEdit} suffix="/ kg" />
       <td className="num">{qty(lot.balance)}</td>
       {canMove && (
         <td>
@@ -242,6 +246,7 @@ function ItemForm({ onDone }: { onDone: () => void }) {
       unit: f.get('unit'),
       perTray: Number(f.get('perTray') || 0),
       alertThreshold: Number(f.get('alertThreshold') || 0),
+      unitCost: f.get('unitCost') ? Number(f.get('unitCost')) : null,
     });
   }
   const kinds = STOCK_KINDS.filter((k): k is Exclude<StockKind, 'seed'> => k !== 'seed');
@@ -252,6 +257,7 @@ function ItemForm({ onDone }: { onDone: () => void }) {
       <label>{t('stock.f.unit')}<select name="unit">{STOCK_UNITS.map((u) => <option key={u} value={u}>{t(`stock.units.${u}`)}</option>)}</select></label>
       <label>{t('stock.f.perTray')}<input name="perTray" type="number" step="any" min={0} defaultValue={0} /></label>
       <label>{t('stock.f.alertThreshold')}<input name="alertThreshold" type="number" step="any" min={0} defaultValue={0} /></label>
+      <label>{t('stock.f.unitCost')}<input name="unitCost" type="number" step="any" min={0} /></label>
       {error && <p className="error wide">{error}</p>}
       <div className="actions wide">
         <button type="button" className="secondary" onClick={onDone}>{t('stock.cancel')}</button>
@@ -284,6 +290,7 @@ function SeedLotForm({ onDone }: { onDone: () => void }) {
       expiresOn: opt('expiresOn'),
       germinationPercent: opt('germinationPercent') !== null ? Number(f.get('germinationPercent')) : null,
       quantityGrams: Number(f.get('quantityGrams')),
+      costPerKg: f.get('costPerKg') ? Number(f.get('costPerKg')) : null,
     });
   }
   return (
@@ -297,11 +304,43 @@ function SeedLotForm({ onDone }: { onDone: () => void }) {
       <label>{t('stock.f.expiresOn')}<input name="expiresOn" type="date" /></label>
       <label>{t('stock.f.germinationPercent')}<input name="germinationPercent" type="number" min={0} max={100} step="any" /></label>
       <label>{t('stock.f.quantityGrams')}<input name="quantityGrams" type="number" min={1} step="any" required /></label>
+      <label>{t('stock.f.costPerKg')}<input name="costPerKg" type="number" min={0} step="any" /></label>
       {save.isError && <p className="error wide">{t('common.error')}</p>}
       <div className="actions wide">
         <button type="button" className="secondary" onClick={onDone}>{t('stock.cancel')}</button>
         <button disabled={save.isPending}>{t('stock.save')}</button>
       </div>
     </form>
+  );
+}
+
+/** Prix d'achat, modifiable en ligne (coût de revient du tableau de bord). */
+function CostCell({ value, path, canEdit, suffix }: { value: number | null; path: string; canEdit: boolean; suffix: string }) {
+  const { t } = useTranslation();
+  const refresh = useRefresh();
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState('');
+  const save = useMutation({
+    mutationFn: () => api(path, { method: 'PATCH', json: { cost: draft === '' ? null : Number(draft) } }),
+    onSuccess: async () => {
+      setEditing(false);
+      await refresh();
+    },
+  });
+  const shown = value === null ? '–' : `${value.toLocaleString('fr-CH', { minimumFractionDigits: 2, maximumFractionDigits: 5 })} ${suffix}`;
+  if (!canEdit) return <td className="num">{shown}</td>;
+  return (
+    <td className="num">
+      {editing ? (
+        <form className="inline" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
+          <input type="number" step="any" min={0} inputMode="decimal" autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} aria-label={t('stock.cost')} />
+          <button disabled={save.isPending}>{t('stock.ok')}</button>
+        </form>
+      ) : (
+        <button className="link" title={t('stock.editCost')} onClick={() => { setDraft(value === null ? '' : String(value)); setEditing(true); }}>
+          {value === null ? t('stock.setCost') : shown}
+        </button>
+      )}
+    </td>
   );
 }

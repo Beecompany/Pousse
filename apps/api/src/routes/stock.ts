@@ -1,6 +1,7 @@
 import {
   addDays,
   canManageCatalog,
+  costInputSchema,
   inventoryInputSchema,
   receiptInputSchema,
   type Role,
@@ -44,6 +45,7 @@ export async function stockRoutes(app: FastifyInstance) {
           varietyId: stockItems.varietyId,
           perTray: stockItems.perTray,
           alertThreshold: stockItems.alertThreshold,
+          unitCost: stockItems.unitCost,
           active: stockItems.active,
           balance: sql<number>`coalesce(sum(${stockMovements.quantity}), 0)::float`,
         })
@@ -109,6 +111,7 @@ export async function stockRoutes(app: FastifyInstance) {
           receivedOn: seedLots.receivedOn,
           expiresOn: seedLots.expiresOn,
           germinationPercent: seedLots.germinationPercent,
+          costPerKg: seedLots.costPerKg,
           balance: sql<number>`coalesce(sum(${stockMovements.quantity}), 0)::float`,
         })
         .from(seedLots)
@@ -154,6 +157,30 @@ export async function stockRoutes(app: FastifyInstance) {
     if (!body.success) throw new HttpError(400, 'invalid_input');
     const [row] = await withTenant(app.db, req.auth.tenantId, (tx) =>
       tx.update(stockItems).set(body.data).where(eq(stockItems.id, req.params.id)).returning(),
+    );
+    if (!row) throw new HttpError(404, 'not_found');
+    return row;
+  });
+
+  /** Prix d'achat d'un article (coût de revient). */
+  app.patch<{ Params: { id: string } }>('/stock/items/:id/cost', async (req) => {
+    if (!canManageCatalog(req.auth.role)) throw new HttpError(403, 'forbidden');
+    const body = costInputSchema.safeParse(req.body);
+    if (!body.success) throw new HttpError(400, 'invalid_input');
+    const [row] = await withTenant(app.db, req.auth.tenantId, (tx) =>
+      tx.update(stockItems).set({ unitCost: body.data.cost }).where(eq(stockItems.id, req.params.id)).returning(),
+    );
+    if (!row) throw new HttpError(404, 'not_found');
+    return row;
+  });
+
+  /** Prix d'achat d'un lot de semences, CHF par kg. */
+  app.patch<{ Params: { id: string } }>('/stock/seed-lots/:id/cost', async (req) => {
+    if (!canManageCatalog(req.auth.role)) throw new HttpError(403, 'forbidden');
+    const body = costInputSchema.safeParse(req.body);
+    if (!body.success) throw new HttpError(400, 'invalid_input');
+    const [row] = await withTenant(app.db, req.auth.tenantId, (tx) =>
+      tx.update(seedLots).set({ costPerKg: body.data.cost }).where(eq(seedLots.id, req.params.id)).returning(),
     );
     if (!row) throw new HttpError(404, 'not_found');
     return row;

@@ -6,6 +6,7 @@ import { BillingSettingsPage } from './pages/BillingSettingsPage';
 import { CatalogPage } from './pages/CatalogPage';
 import { CustomersPage } from './pages/CustomersPage';
 import { DriverPage } from './pages/DriverPage';
+import { HygienePage } from './pages/HygienePage';
 import { InvoicesPage } from './pages/InvoicesPage';
 import { LoginPage } from './pages/LoginPage';
 import { OrdersPage } from './pages/OrdersPage';
@@ -71,6 +72,7 @@ export function App() {
             <NavLink to="/stocks">{t('nav.stock')}</NavLink>
             <NavLink to="/varietes">{t('nav.varieties')}</NavLink>
             <NavLink to="/planificateur">{t('nav.planner')}</NavLink>
+            <NavLink to="/hygiene">{t('nav.hygiene')}</NavLink>
             <span className="nav-sep" />
             <NavLink to="/commandes">{t('nav.orders')}</NavLink>
             <NavLink to="/preparation">{t('nav.preparation')}</NavLink>
@@ -101,6 +103,7 @@ export function App() {
           <Route path="/preparation" element={<PreparationPage canEdit />} />
           <Route path="/tournees" element={<RoutesPage canEdit={isOwner} />} />
           <Route path="/livraisons" element={<DriverPage />} />
+          <Route path="/hygiene" element={<HygienePage isOwner={isOwner} />} />
           {isOwner && <Route path="/factures" element={<InvoicesPage canEdit />} />}
           {isOwner && <Route path="/parametres" element={<BillingSettingsPage />} />}
           <Route path="*" element={<Navigate to="/" replace />} />

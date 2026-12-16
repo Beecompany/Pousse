@@ -18,7 +18,8 @@
     "invoices": "Factures",
     "settings": "Paramètres",
     "routes": "Tournées",
-    "driver": "Livraisons"
+    "driver": "Livraisons",
+    "hygiene": "Hygiène"
   },
   "login": {
     "title": "Connexion",
@@ -568,5 +569,63 @@
       "proof_required": "Une signature ou une photo est nécessaire.",
       "storage_full": "Mémoire du téléphone pleine : reconnectez-vous au réseau."
     }
+  },
+  "hygiene": {
+    "title": "Hygiène et autocontrôle",
+    "sensors": "Capteurs",
+    "noSensors": "Aucun capteur.",
+    "checks": "Contrôles à faire",
+    "noChecks": "Aucune liste de contrôle.",
+    "register": "Registre d'autocontrôle",
+    "export": "Télécharger le registre (CSV)",
+    "registerHelp": "Contrôles, non-conformités, mesures correctives et alertes des capteurs, à présenter lors d'une inspection.",
+    "alertKind": {
+      "high": "Trop haut",
+      "low": "Trop bas",
+      "offline": "Capteur muet"
+    },
+    "alertSince": "depuis {{start}}",
+    "alertEnded": "terminée à {{end}}",
+    "alertOngoing": "en cours",
+    "sms": "{{count}} SMS",
+    "correctiveAction": "Mesure corrective",
+    "acknowledge": "Valider",
+    "note": "Remarque (facultatif)",
+    "state": {
+      "ok": "normal",
+      "alert": "alerte",
+      "offline": "hors ligne"
+    },
+    "range": "plage {{min}} à {{max}} {{unit}}",
+    "addSensor": "Ajouter un capteur",
+    "newToken": "Nouveau jeton",
+    "tokenTitle": "Jeton du capteur (affiché une seule fois)",
+    "tokenHelp": "Configurez le capteur ou sa passerelle pour envoyer chaque mesure à cette adresse, avec ce jeton. Exemple :",
+    "kinds": {
+      "temperature": "Température (°C)",
+      "humidity": "Humidité (%)"
+    },
+    "freq": {
+      "daily": "chaque jour",
+      "weekly": "chaque lundi",
+      "monthly": "chaque mois"
+    },
+    "f": {
+      "name": "Nom",
+      "kind": "Mesure",
+      "location": "Emplacement",
+      "min": "Minimum",
+      "max": "Maximum",
+      "delay": "Délai avant alerte (min)",
+      "phones": "SMS d'alerte (numéros)",
+      "active": "Actif",
+      "frequency": "Fréquence",
+      "items": "Points à contrôler (un par ligne)"
+    },
+    "nonConform": "Non conforme",
+    "allOk": "Tout est conforme",
+    "saveWithIssue": "Enregistrer avec non-conformité",
+    "addChecklist": "Ajouter une liste de contrôle",
+    "itemsPlaceholder": "Lavage des mains\nPlans de travail désinfectés\nTempérature chambre froide relevée"
   }
 }

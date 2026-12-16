@@ -29,6 +29,8 @@ import {
   STOCK_KINDS,
   STOCK_UNITS,
   TRAY_STATUSES,
+  CHECK_FREQUENCIES,
+  SENSOR_KINDS,
 } from '@pousse/shared';
 
 export const roleEnum = pgEnum('role', ROLES);
@@ -595,3 +597,93 @@ export const deliveryProofs = pgTable('delivery_proofs', {
   userId: uuid('user_id').notNull().references(() => users.id),
   at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
 });
+
+// ---------------------------------------------------------------------------
+// Hygiène et capteurs (lot 3)
+// ---------------------------------------------------------------------------
+
+export const checkFrequencyEnum = pgEnum('check_frequency', CHECK_FREQUENCIES);
+export const sensorKindEnum = pgEnum('sensor_kind', SENSOR_KINDS);
+export const sensorStateEnum = pgEnum('sensor_state', ['ok', 'alert', 'offline']);
+
+/** Liste de contrôle d'autocontrôle (nettoyage, réception, cuves…). */
+export const hygieneChecklists = pgTable('hygiene_checklists', {
+  id: id(),
+  tenantId: tenantId(),
+  name: text('name').notNull(),
+  frequency: checkFrequencyEnum('frequency').notNull(),
+  items: text('items').array().notNull(),
+  active: boolean('active').notNull().default(true),
+  createdAt: createdAt(),
+});
+
+/** Contrôle effectué pour une période (jour, semaine, mois). */
+export const hygieneRecords = pgTable(
+  'hygiene_records',
+  {
+    id: id(),
+    tenantId: tenantId(),
+    checklistId: uuid('checklist_id').notNull().references(() => hygieneChecklists.id, { onDelete: 'cascade' }),
+    periodStart: date('period_start').notNull(),
+    date: date('date').notNull(),
+    /** JSON : [{ item, ok }] dans l'ordre de la liste au moment du contrôle. */
+    results: text('results').notNull(),
+    allOk: boolean('all_ok').notNull(),
+    note: text('note'),
+    correctiveAction: text('corrective_action'),
+    userId: uuid('user_id').notNull().references(() => users.id),
+    at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex('hygiene_records_period_idx').on(t.checklistId, t.periodStart)],
+);
+
+/** Capteur connecté : envoie ses mesures avec un jeton propre. */
+export const sensors = pgTable('sensors', {
+  id: id(),
+  tenantId: tenantId(),
+  name: text('name').notNull(),
+  kind: sensorKindEnum('kind').notNull(),
+  location: text('location'),
+  tokenHash: text('token_hash').notNull(),
+  minValue: numeric('min_value', { precision: 6, scale: 2, mode: 'number' }),
+  maxValue: numeric('max_value', { precision: 6, scale: 2, mode: 'number' }),
+  delayMinutes: integer('delay_minutes').notNull().default(10),
+  alertPhones: text('alert_phones').array().notNull().default(sql`'{}'::text[]`),
+  active: boolean('active').notNull().default(true),
+  lastValue: numeric('last_value', { precision: 6, scale: 2, mode: 'number' }),
+  lastAt: timestamp('last_at', { withTimezone: true, mode: 'string' }),
+  state: sensorStateEnum('state').notNull().default('ok'),
+  outSince: timestamp('out_since', { withTimezone: true, mode: 'string' }),
+  createdAt: createdAt(),
+});
+
+export const sensorReadings = pgTable(
+  'sensor_readings',
+  {
+    id: id(),
+    tenantId: tenantId(),
+    sensorId: uuid('sensor_id').notNull().references(() => sensors.id, { onDelete: 'cascade' }),
+    value: numeric('value', { precision: 6, scale: 2, mode: 'number' }).notNull(),
+    at: timestamp('at', { withTimezone: true, mode: 'string' }).notNull(),
+  },
+  (t) => [index('sensor_readings_sensor_at_idx').on(t.sensorId, t.at)],
+);
+
+/** Alerte d'un capteur, de son début à son retour à la normale. */
+export const sensorAlerts = pgTable(
+  'sensor_alerts',
+  {
+    id: id(),
+    tenantId: tenantId(),
+    sensorId: uuid('sensor_id').notNull().references(() => sensors.id, { onDelete: 'cascade' }),
+    kind: text('kind').notNull(),
+    value: numeric('value', { precision: 6, scale: 2, mode: 'number' }),
+    startedAt: timestamp('started_at', { withTimezone: true, mode: 'string' }).notNull(),
+    endedAt: timestamp('ended_at', { withTimezone: true, mode: 'string' }),
+    smsSent: integer('sms_sent').notNull().default(0),
+    acknowledgedBy: uuid('acknowledged_by').references(() => users.id),
+    acknowledgedAt: timestamp('acknowledged_at', { withTimezone: true }),
+    correctiveAction: text('corrective_action'),
+  },
+  (t) => [index('sensor_alerts_sensor_idx').on(t.sensorId, t.startedAt)],
+);

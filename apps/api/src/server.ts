@@ -1,6 +1,7 @@
 import { buildApp } from './app';
 import { createDb, withTenant } from './db/client';
 import { tenants } from './db/schema';
+import { runSync } from './lib/crm';
 import { checkSilentSensors } from './lib/sensors';
 
 const url = process.env.DATABASE_URL;
@@ -19,3 +20,16 @@ setInterval(async () => {
     app.log.error(e, 'contrôle des capteurs');
   }
 }, 5 * 60_000).unref();
+
+// Chaque nuit vers 2 h : synchronisation HubSpot / Brevo des producteurs configurés.
+let lastSyncDay = '';
+setInterval(async () => {
+  const now = new Date();
+  const day = now.toISOString().slice(0, 10);
+  if (now.getUTCHours() !== 1 || day === lastSyncDay) return;
+  lastSyncDay = day;
+  for (const t of await db.select({ id: tenants.id, hubspot: tenants.hubspotTokenEnc, brevo: tenants.brevoKeyEnc }).from(tenants)) {
+    if (!t.hubspot && !t.brevo) continue;
+    await withTenant(db, t.id, (tx) => runSync(tx)).catch((e) => app.log.error(e, 'synchronisation CRM'));
+  }
+}, 10 * 60_000).unref();

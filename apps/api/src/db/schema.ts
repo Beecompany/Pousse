@@ -84,6 +84,12 @@ export const tenants = pgTable('tenants', {
   depotLat: doublePrecision('depot_lat'),
   depotLng: doublePrecision('depot_lng'),
   routeStartTime: text('route_start_time').notNull().default('07:00'),
+  // Intégrations (décision Q18) : clés chiffrées (AES-256-GCM, APP_SECRET).
+  hubspotTokenEnc: text('hubspot_token_enc'),
+  brevoKeyEnc: text('brevo_key_enc'),
+  brevoListId: integer('brevo_list_id'),
+  lastSyncAt: timestamp('last_sync_at', { withTimezone: true }),
+  lastSyncReport: text('last_sync_report'),
   createdAt: createdAt(),
 });
 
@@ -429,6 +435,8 @@ export const orders = pgTable(
     /** Tournée, rang de l'arrêt et heure d'arrivée estimée. */
     routeId: uuid('route_id').references((): AnyPgColumn => deliveryRoutes.id, { onDelete: 'set null' }),
     stopPosition: integer('stop_position'),
+    /** Affaire HubSpot correspondante (synchronisation). */
+    hubspotDealId: text('hubspot_deal_id'),
     eta: text('eta'),
     createdBy: uuid('created_by').references(() => users.id),
     createdAt: createdAt(),

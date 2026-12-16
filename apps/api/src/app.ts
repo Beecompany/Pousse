@@ -10,6 +10,7 @@ import { customerRoutes } from './routes/customers';
 import { deliveryRouteRoutes } from './routes/deliveryRoutes';
 import { fulfillmentRoutes } from './routes/fulfillment';
 import { hygieneRoutes } from './routes/hygiene';
+import { integrationRoutes } from './routes/integrations';
 import { invoiceRoutes } from './routes/invoices';
 import { orderRoutes } from './routes/orders';
 import { planningRoutes } from './routes/planning';
@@ -22,6 +23,7 @@ declare module 'fastify' {
   interface FastifyInstance {
     db: Db;
     sms: SmsSender;
+    fetchFn: typeof fetch;
     secureCookies: boolean;
     requireAuth: (req: FastifyRequest, reply: FastifyReply) => Promise<void>;
   }
@@ -36,12 +38,15 @@ export interface AppOptions {
   logger?: boolean;
   /** Envoi des SMS d'alerte (par défaut : selon l'environnement). */
   sms?: SmsSender;
+  /** Appels aux services externes (HubSpot, Brevo) ; remplaçable en test. */
+  fetchFn?: typeof fetch;
 }
 
 export async function buildApp(opts: AppOptions) {
   const app = Fastify({ logger: opts.logger ?? false });
   app.decorate('db', opts.db);
   app.decorate('sms', opts.sms ?? smsFromEnv());
+  app.decorate('fetchFn', opts.fetchFn ?? fetch);
   app.decorate('secureCookies', opts.secureCookies ?? false);
   app.decorateRequest('auth', null as unknown as AuthContext);
   await app.register(cookie);
@@ -79,6 +84,7 @@ export async function buildApp(opts: AppOptions) {
       await api.register(invoiceRoutes);
       await api.register(deliveryRouteRoutes);
       await api.register(hygieneRoutes);
+      await api.register(integrationRoutes);
     },
     { prefix: '/api' },
   );

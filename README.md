@@ -45,6 +45,9 @@ Toute nouvelle table métier doit recevoir sa politique dans une migration.
 - Hygiène : listes de contrôle (jour, semaine, mois), non-conformités avec mesure
   corrective, capteurs de température et d'humidité (envoi par jeton), alertes SMS
   après un délai hors plage, capteur muet, registre CSV pour l'inspection.
+- HubSpot et Brevo : clients → entreprises et contacts, commandes livrées → affaires,
+  import des entreprises converties en clients ; contacts Brevo avec attributs de vente.
+  Clés chiffrées (APP_SECRET), synchronisation la nuit ou à la demande.
 
 ## Développement
 

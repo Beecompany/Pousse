@@ -276,7 +276,8 @@
     "order_not_routable": "Cette commande ne peut pas être ajoutée à la tournée (date ou état).",
     "order_in_other_route": "Cette commande est déjà dans une autre tournée.",
     "geocode_failed": "Adresse introuvable : saisissez les coordonnées à la main.",
-    "proof_required": "Une signature ou une photo est nécessaire."
+    "proof_required": "Une signature ou une photo est nécessaire.",
+    "app_secret_missing": "Le serveur n'a pas de clé de chiffrement (APP_SECRET) : impossible d'enregistrer la clé."
   },
   "orders": {
     "title": "Commandes",
@@ -499,7 +500,7 @@
     "exportHelp": "Factures et avoirs par taux de TVA, puis paiements reçus. S'ouvre dans Excel ; à transmettre à la fiduciaire ou à importer dans la comptabilité."
   },
   "settings": {
-    "title": "Paramètres de facturation",
+    "title": "Paramètres",
     "f": {
       "legalName": "Raison sociale",
       "address": "Adresse",
@@ -514,7 +515,8 @@
       "reminderIntervalDays": "Intervalle entre rappels (jours)"
     },
     "ibanHelp": "Avec un QR-IBAN, les factures portent une référence QR et les paiements sont attribués automatiquement à l'import camt.054. Avec un IBAN ordinaire, une référence créancier (RF) est utilisée.",
-    "saved": "Enregistré."
+    "saved": "Enregistré.",
+    "billing": "Facturation"
   },
   "routes": {
     "title": "Tournées",
@@ -627,5 +629,20 @@
     "saveWithIssue": "Enregistrer avec non-conformité",
     "addChecklist": "Ajouter une liste de contrôle",
     "itemsPlaceholder": "Lavage des mains\nPlans de travail désinfectés\nTempérature chambre froide relevée"
+  },
+  "integrations": {
+    "title": "HubSpot et Brevo",
+    "help": "Les clients deviennent des entreprises HubSpot (avec leur contact) et chaque commande livrée une affaire gagnée ; une entreprise passée au stade « client » dans HubSpot est importée ici. Les clients avec e-mail sont ajoutés à la liste Brevo (ville, zone, dernière commande, CA sur 12 mois). Synchronisation automatique chaque nuit.",
+    "hubspot": "Jeton d'application privée HubSpot",
+    "brevo": "Clé d'API Brevo",
+    "brevoList": "N° de la liste Brevo",
+    "keep": "laisser vide pour garder la clé",
+    "removeHubspot": "Retirer HubSpot",
+    "removeBrevo": "Retirer Brevo",
+    "sync": "Synchroniser maintenant",
+    "syncing": "Synchronisation…",
+    "last": "Dernière synchronisation : {{date}}",
+    "hubspotReport": "HubSpot : {{companies}} entreprise(s), {{contacts}} contact(s) créé(s), {{deals}} affaire(s), {{imported}} client(s) importé(s).",
+    "brevoReport": "Brevo : {{contacts}} contact(s) à jour."
   }
 }

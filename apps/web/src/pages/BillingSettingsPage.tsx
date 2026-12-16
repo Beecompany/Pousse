@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { IntegrationsCard } from '../components/IntegrationsCard';
 import { api } from '../lib/api';
 import { type BillingSettings, useBillingSettings } from '../lib/billing';
 import { errorText } from '../lib/sales';
@@ -46,6 +47,7 @@ export function BillingSettingsPage() {
     <section>
       <h1>{t('settings.title')}</h1>
       <form className="card grid-form" onSubmit={onSubmit}>
+        <h2 className="wide">{t('settings.billing')}</h2>
         {field('legalName')}
         {field('address')}
         {field('postalCode')}
@@ -67,6 +69,7 @@ export function BillingSettingsPage() {
           {save.isError && <span className="error">{errorText(t, save.error)}</span>}
         </div>
       </form>
+      <IntegrationsCard />
     </section>
   );
 }

@@ -57,6 +57,13 @@
       "when": 1797380778059,
       "tag": "0007_hygiene",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797381078838,
+      "tag": "0008_crm",
+      "breakpoints": true
     }
   ]
 }

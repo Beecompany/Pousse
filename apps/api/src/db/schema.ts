@@ -62,6 +62,20 @@ export const tenants = pgTable('tenants', {
   orderCutoffHour: integer('order_cutoff_hour').notNull().default(12),
   /** Jours entre la récolte et la livraison (0 = récolte le matin même). */
   harvestLeadDays: integer('harvest_lead_days').notNull().default(0),
+  // Coordonnées de facturation (en-tête des documents, QR-facture).
+  legalName: text('legal_name'),
+  address: text('address'),
+  postalCode: text('postal_code'),
+  city: text('city'),
+  email: text('email'),
+  phone: text('phone'),
+  /** N° IDE/TVA (CHE-123.456.789 TVA) ou TVA intracommunautaire (FR). */
+  vatNumber: text('vat_number'),
+  vatRegistered: boolean('vat_registered').notNull().default(true),
+  iban: text('iban'),
+  /** Relance : jours de grâce après l'échéance, puis intervalle entre niveaux. */
+  reminderGraceDays: integer('reminder_grace_days').notNull().default(5),
+  reminderIntervalDays: integer('reminder_interval_days').notNull().default(14),
   createdAt: createdAt(),
 });
 
@@ -396,6 +410,11 @@ export const orders = pgTable(
     recurringId: uuid('recurring_id').references(() => recurringOrders.id, { onDelete: 'set null' }),
     note: text('note'),
     totalExclVat: money('total_excl_vat').notNull().default(0),
+    /** Bon de livraison, attribué à la préparation. */
+    deliveryNoteNumber: text('delivery_note_number'),
+    preparedAt: timestamp('prepared_at', { withTimezone: true }),
+    deliveredAt: timestamp('delivered_at', { withTimezone: true }),
+    invoiceId: uuid('invoice_id').references((): AnyPgColumn => invoices.id, { onDelete: 'set null' }),
     createdBy: uuid('created_by').references(() => users.id),
     createdAt: createdAt(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
@@ -420,6 +439,10 @@ export const orderLines = pgTable('order_lines', {
   lineTotal: money('line_total').notNull(),
   /** Quantité réellement livrée (préparation, refus à la livraison). */
   deliveredQuantity: qty('delivered_quantity'),
+  /** Lots de récolte du jour imprimés sur les boîtes (traçabilité, Q6). */
+  harvestLots: text('harvest_lots').array().notNull().default(sql`'{}'::text[]`),
+  /** Date limite de consommation imprimée sur les boîtes. */
+  bestBefore: date('best_before'),
 });
 
 /** Compteurs de numérotation par producteur (commandes, BL, factures). */
@@ -431,4 +454,86 @@ export const counters = pgTable(
     value: integer('value').notNull().default(0),
   },
   (t) => [primaryKey({ columns: [t.tenantId, t.name] })],
+);
+
+// ---------------------------------------------------------------------------
+// Facturation (lot 2)
+// ---------------------------------------------------------------------------
+
+export const invoiceKindEnum = pgEnum('invoice_kind', ['invoice', 'credit_note']);
+export const invoiceStatusEnum = pgEnum('invoice_status', ['issued', 'partially_paid', 'paid', 'cancelled']);
+
+/**
+ * Facture ou avoir. Les montants sont figés à l'émission ; une facture émise ne
+ * se modifie pas, elle s'annule par un avoir.
+ */
+export const invoices = pgTable(
+  'invoices',
+  {
+    id: id(),
+    tenantId: tenantId(),
+    kind: invoiceKindEnum('kind').notNull().default('invoice'),
+    number: text('number').notNull(),
+    customerId: uuid('customer_id').notNull().references(() => customers.id),
+    /** Pour un avoir : la facture corrigée. */
+    creditedInvoiceId: uuid('credited_invoice_id').references((): AnyPgColumn => invoices.id),
+    issueDate: date('issue_date').notNull(),
+    dueDate: date('due_date').notNull(),
+    periodFrom: date('period_from'),
+    periodTo: date('period_to'),
+    currency: char('currency', { length: 3 }).notNull(),
+    totalExclVat: money('total_excl_vat').notNull(),
+    totalVat: money('total_vat').notNull(),
+    rounding: money('rounding').notNull().default(0),
+    totalInclVat: money('total_incl_vat').notNull(),
+    vatBreakdown: text('vat_breakdown').notNull().default('[]'),
+    paymentReference: text('payment_reference'),
+    status: invoiceStatusEnum('status').notNull().default('issued'),
+    paidAmount: money('paid_amount').notNull().default(0),
+    reminderLevel: integer('reminder_level').notNull().default(0),
+    lastReminderOn: date('last_reminder_on'),
+    /** Copie de l'adresse du client à l'émission. */
+    customerSnapshot: text('customer_snapshot').notNull(),
+    note: text('note'),
+    createdBy: uuid('created_by').references(() => users.id),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex('invoices_tenant_number_idx').on(t.tenantId, t.number),
+    index('invoices_tenant_reference_idx').on(t.tenantId, t.paymentReference),
+  ],
+);
+
+export const invoiceLines = pgTable('invoice_lines', {
+  id: id(),
+  tenantId: tenantId(),
+  invoiceId: uuid('invoice_id').notNull().references(() => invoices.id, { onDelete: 'cascade' }),
+  orderId: uuid('order_id').references(() => orders.id),
+  position: integer('position').notNull(),
+  description: text('description').notNull(),
+  quantity: qty('quantity').notNull(),
+  unitPrice: money('unit_price').notNull(),
+  discountPercent: numeric('discount_percent', { precision: 5, scale: 2, mode: 'number' }).notNull().default(0),
+  vatRate: numeric('vat_rate', { precision: 5, scale: 2, mode: 'number' }).notNull(),
+  lineTotal: money('line_total').notNull(),
+});
+
+export const paymentSourceEnum = pgEnum('payment_source', ['manual', 'camt054']);
+
+export const payments = pgTable(
+  'payments',
+  {
+    id: id(),
+    tenantId: tenantId(),
+    invoiceId: uuid('invoice_id').references(() => invoices.id),
+    amount: money('amount').notNull(),
+    paidOn: date('paid_on').notNull(),
+    reference: text('reference'),
+    source: paymentSourceEnum('source').notNull(),
+    /** Identifiant bancaire de l'écriture (évite de l'importer deux fois). */
+    bankRef: text('bank_ref'),
+    note: text('note'),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex('payments_tenant_bankref_idx').on(t.tenantId, t.bankRef)],
 );

@@ -13,7 +13,10 @@
     "customers": "Clients",
     "catalog": "Catalogue",
     "production": "Production",
-    "sales": "Ventes"
+    "sales": "Ventes",
+    "preparation": "Préparation",
+    "invoices": "Factures",
+    "settings": "Paramètres"
   },
   "login": {
     "title": "Connexion",
@@ -254,7 +257,19 @@
     "already_member": "Cette personne a déjà un accès.",
     "invalid_input": "Vérifiez les valeurs saisies.",
     "forbidden": "Action non autorisée.",
-    "unknown": "Une erreur est survenue."
+    "unknown": "Une erreur est survenue.",
+    "invalid_status": "Cette action n'est pas possible dans l'état actuel.",
+    "not_prepared": "La commande n'est pas encore préparée.",
+    "quantity_above_prepared": "La quantité livrée dépasse la quantité préparée.",
+    "no_boxes": "Aucune boîte à étiqueter.",
+    "nothing_to_invoice": "Rien à facturer.",
+    "already_cancelled": "Cette facture est déjà annulée.",
+    "already_paid": "Un paiement est enregistré : impossible de faire un avoir total.",
+    "invalid_iban": "IBAN invalide.",
+    "invalid_camt": "Fichier non reconnu : il faut un avis camt.054 (XML) de la banque.",
+    "reminder_not_due": "Aucune relance due pour cette facture.",
+    "no_reminder": "Aucun rappel envoyé.",
+    "not_found": "Introuvable."
   },
   "orders": {
     "title": "Commandes",
@@ -393,5 +408,100 @@
     "cancel": "Annuler la commande",
     "perUnit": "/ {{unit}}",
     "discount": "dès {{qty}} : -{{pct}} %"
+  },
+  "prep": {
+    "title": "Préparation",
+    "subtitle": "Livraisons du {{date}}",
+    "harvest": "À récolter le {{date}}",
+    "nothing": "Rien à récolter pour cette livraison.",
+    "variety": "Variété",
+    "lot": "Lot",
+    "grams": "Quantité",
+    "trays": "Plateaux prêts",
+    "orders": "Commandes ({{count}})",
+    "ordered": "Commandé",
+    "prepared": "À préparer",
+    "delivered": "Livré",
+    "prepare": "Marquer préparée (BL)",
+    "updatePrepared": "Corriger la préparation",
+    "deliver": "Marquer livrée",
+    "deliveryNote": "Bon de livraison {{number}}",
+    "labels": "Étiquettes des boîtes"
+  },
+  "billing": {
+    "title": "Factures",
+    "tabs": {
+      "open": "À encaisser",
+      "all": "Toutes",
+      "reminders": "Relances",
+      "bank": "Banque et export"
+    },
+    "until": "Livraisons jusqu'au",
+    "issueDate": "Date des factures",
+    "run": "Lancer la facturation",
+    "created": "{{count}} facture(s) créée(s).",
+    "runHelp": "Facture les commandes livrées : une facture par livraison pour les clients « par livraison », une facture groupée pour les clients « mensuelle ».",
+    "empty": "Aucune facture.",
+    "outstanding": "Reste à encaisser : {{amount}}",
+    "number": "N°",
+    "date": "Date",
+    "due": "Échéance",
+    "total": "Total TTC",
+    "balance": "Reste dû",
+    "status": {
+      "issued": "émise",
+      "partially_paid": "payée en partie",
+      "paid": "payée",
+      "cancelled": "annulée",
+      "credit_note": "avoir"
+    },
+    "reminderBadge": "rappel {{level}}",
+    "invoice": "Facture",
+    "creditNote": "Avoir",
+    "pdf": "PDF avec QR-facture",
+    "credits": "Corrige la facture {{number}}",
+    "totalExcl": "Total hors TVA",
+    "vatLine": "TVA {{rate}} % sur {{base}}",
+    "rounding": "Arrondi",
+    "payments": "Paiements",
+    "source": {
+      "manual": "saisie manuelle",
+      "camt054": "banque (camt.054)"
+    },
+    "amount": "Montant",
+    "paidOn": "Payé le",
+    "addPayment": "Enregistrer le paiement",
+    "creditReason": "Motif de l'avoir",
+    "makeCredit": "Annuler par un avoir",
+    "noOverdue": "Aucune facture échue.",
+    "remindersHelp": "1er rappel après le délai de grâce, puis un rappel par intervalle, au plus 3. Le PDF du rappel contient une QR-facture pour le solde.",
+    "lastReminder": "Dernier rappel",
+    "sendReminder": "Envoyer le rappel {{level}}",
+    "camtTitle": "Importer les paiements de la banque",
+    "camtHelp": "Téléchargez l'avis de crédit camt.054 (XML) depuis l'e-banking. Chaque paiement est attribué à sa facture par la référence QR ; un fichier importé deux fois n'est compté qu'une fois.",
+    "camtResult": "{{matched}} paiement(s) attribué(s), {{unmatched}} sans facture, {{duplicates}} déjà importé(s).",
+    "unmatched": "Sans facture",
+    "noReference": "sans référence",
+    "exportTitle": "Export pour la fiduciaire",
+    "exportCsv": "Télécharger le journal des ventes (CSV)",
+    "exportHelp": "Factures et avoirs par taux de TVA, puis paiements reçus. S'ouvre dans Excel ; à transmettre à la fiduciaire ou à importer dans la comptabilité."
+  },
+  "settings": {
+    "title": "Paramètres de facturation",
+    "f": {
+      "legalName": "Raison sociale",
+      "address": "Adresse",
+      "postalCode": "NPA",
+      "city": "Localité",
+      "email": "E-mail",
+      "phone": "Téléphone",
+      "vatNumber": "N° IDE / TVA",
+      "vatRegistered": "Assujetti à la TVA",
+      "iban": "IBAN ou QR-IBAN",
+      "reminderGraceDays": "Délai de grâce avant le 1er rappel (jours)",
+      "reminderIntervalDays": "Intervalle entre rappels (jours)"
+    },
+    "ibanHelp": "Avec un QR-IBAN, les factures portent une référence QR et les paiements sont attribués automatiquement à l'import camt.054. Avec un IBAN ordinaire, une référence créancier (RF) est utilisée.",
+    "saved": "Enregistré."
   }
 }

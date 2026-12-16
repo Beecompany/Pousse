@@ -100,3 +100,10 @@ h3 { font-size: 1rem; margin: 1rem 0 0.4rem; }
 .catalog .product { display: flex; flex-direction: column; gap: 0.4rem; margin: 0; }
 .card.dim { opacity: 0.55; }
 .nav-sep { width: 1px; background: rgb(255 255 255 / 0.3); margin: 0.3rem 0.4rem; }
+.card > table { width: 100%; margin: 0.5rem 0; }
+input.qty { width: 6rem; text-align: right; }
+.badge { margin-left: 0.4rem; }
+.status-prepared { background: #fff4d6; }
+.status-delivered, .status-invoiced { background: var(--green-light); }
+tr.dim { opacity: 0.55; }
+.card form.inline { margin-top: 0.75rem; align-items: flex-end; }

@@ -58,6 +58,9 @@ Toute nouvelle table métier doit recevoir sa politique dans une migration.
   planifie des semis. Jetons personnels créés dans Paramètres (révocables), passés en
   en-tête `Authorization: Bearer pt_…` ou dans l'adresse `/api/mcp/<jeton>` pour les
   connecteurs personnalisés de Claude. Les outils appellent l'API REST avec le même jeton.
+- Prévisions : ventes par variété et jour de livraison (moyenne pondérée des 8 dernières
+  semaines, même jour de semaine, tendance du dernier mois bornée), comparées aux commandes ;
+  option « inclure les prévisions » dans les semis à prévoir ; outil MCP `get_sales_forecast`.
 
 ## Développement
 

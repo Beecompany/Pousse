@@ -10,6 +10,7 @@ interface Suggestion {
   varietyId: string;
   variety: string;
   demandGrams: number;
+  forecastExtraGrams: number;
   neededTrays: number;
   plannedTrays: number;
   missingTrays: number;
@@ -23,9 +24,11 @@ export function PlanningSuggestions() {
   const qc = useQueryClient();
   const from = todayIso();
   const to = addDays(from, 21);
+  const [withForecast, setWithForecast] = useState(() => localStorage.getItem('pousse.planning.forecast') === '1');
   const data = useQuery({
-    queryKey: ['planning', from, to],
-    queryFn: () => api<{ harvestLeadDays: number; suggestions: Suggestion[] }>(`/planning/suggestions?from=${from}&to=${to}`),
+    queryKey: ['planning', from, to, withForecast],
+    queryFn: () =>
+      api<{ harvestLeadDays: number; suggestions: Suggestion[] }>(`/planning/suggestions?from=${from}&to=${to}${withForecast ? '&forecast=1' : ''}`),
   });
   const [unchecked, setUnchecked] = useState<Set<string>>(new Set());
   const key = (s: Suggestion) => `${s.varietyId}|${s.harvestDate}`;
@@ -45,6 +48,17 @@ export function PlanningSuggestions() {
     <div className="card">
       <h2>{t('planning.fromOrders')}</h2>
       <p className="muted small">{t('planning.lead', { days: data.data.harvestLeadDays })}</p>
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={withForecast}
+          onChange={(e) => {
+            setWithForecast(e.target.checked);
+            localStorage.setItem('pousse.planning.forecast', e.target.checked ? '1' : '0');
+          }}
+        />
+        {t('planning.withForecast')}
+      </label>
       {data.data.suggestions.length > 0 && (
         <div className="table-wrap flat">
           <table>
@@ -76,7 +90,10 @@ export function PlanningSuggestions() {
                   </td>
                   <td>{shortDate(s.harvestDate)}</td>
                   <td>{s.variety}</td>
-                  <td className="num">{s.demandGrams} g</td>
+                  <td className="num">
+                    {s.demandGrams} g
+                    {s.forecastExtraGrams > 0 && <small className="muted"> {t('planning.ofWhichForecast', { grams: s.forecastExtraGrams })}</small>}
+                  </td>
                   <td className="num">{s.neededTrays}</td>
                   <td className="num">{s.plannedTrays}</td>
                   <td className="num"><strong>{s.missingTrays}</strong></td>

@@ -61,6 +61,11 @@ Toute nouvelle table métier doit recevoir sa politique dans une migration.
 - Prévisions : ventes par variété et jour de livraison (moyenne pondérée des 8 dernières
   semaines, même jour de semaine, tendance du dernier mois bornée), comparées aux commandes ;
   option « inclure les prévisions » dans les semis à prévoir ; outil MCP `get_sales_forecast`.
+- France : producteur FR en euros, TVA 5,5 %, mentions obligatoires (SIREN, forme et capital,
+  RCS, catégorie d'opération, pénalités et indemnité de 40 €, franchise 293 B, option débits),
+  SIREN des clients ; factures et avoirs au format Factur-X EN 16931 (PDF/A-3 avec XML
+  embarqué, polices DejaVu incluses) validés par Mustang (veraPDF + schematron), XML seul
+  pour la plateforme agréée ; export des écritures au format FEC.
 
 ## Développement
 

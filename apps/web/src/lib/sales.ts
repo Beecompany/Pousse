@@ -36,6 +36,7 @@ export interface Customer {
   city: string;
   country: 'CH' | 'FR';
   vatNumber: string | null;
+  siren: string | null;
   deliveryDays: number[];
   deliveryWindow: string | null;
   zone: string | null;

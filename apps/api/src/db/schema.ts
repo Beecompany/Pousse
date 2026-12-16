@@ -77,6 +77,16 @@ export const tenants = pgTable('tenants', {
   vatNumber: text('vat_number'),
   vatRegistered: boolean('vat_registered').notNull().default(true),
   iban: text('iban'),
+  // France (décision Q13) : mentions légales et facture électronique.
+  /** SIREN (9 chiffres), obligatoire sur les factures françaises. */
+  siren: text('siren'),
+  bic: text('bic'),
+  /** Forme et capital, ex. « SAS au capital de 5 000 € ». */
+  legalForm: text('legal_form'),
+  /** Immatriculation, ex. « RCS Annecy 123 456 789 ». */
+  registration: text('registration'),
+  /** Option pour le paiement de la TVA d'après les débits (mention obligatoire). */
+  vatOnDebits: boolean('vat_on_debits').notNull().default(false),
   /** Relance : jours de grâce après l'échéance, puis intervalle entre niveaux. */
   reminderGraceDays: integer('reminder_grace_days').notNull().default(5),
   reminderIntervalDays: integer('reminder_interval_days').notNull().default(14),
@@ -371,6 +381,8 @@ export const customers = pgTable(
     city: text('city').notNull(),
     country: countryEnum('country').notNull().default('CH'),
     vatNumber: text('vat_number'),
+    /** SIREN du client français (mention obligatoire des factures électroniques). */
+    siren: text('siren'),
     deliveryDays: integer('delivery_days').array().notNull().default(sql`'{}'::int[]`),
     deliveryWindow: text('delivery_window'),
     zone: text('zone'),

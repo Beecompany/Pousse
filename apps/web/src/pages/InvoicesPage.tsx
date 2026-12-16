@@ -135,6 +135,7 @@ function InvoiceCard({ id, canEdit, onClose }: { id: string; canEdit: boolean; o
         </h2>
         <div className="actions">
           <button className="secondary" onClick={() => openPdf(`/invoices/${id}/pdf`)}>{t('billing.pdf')}</button>
+          {inv.data?.currency === 'EUR' && <a className="button secondary" href={`/api/invoices/${id}/facturx.xml`}>{t('billing.facturx')}</a>}
           <button className="link" onClick={onClose}>{t('common.close')}</button>
         </div>
       </div>
@@ -334,6 +335,7 @@ function Bank({ canEdit }: { canEdit: boolean }) {
           <input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
         </label>
         <a className="button secondary" href={`/api/exports/accounting.csv?from=${from}&to=${to}`}>{t('billing.exportCsv')}</a>
+        <a className="button secondary" href={`/api/exports/fec.txt?from=${from}&to=${to}`}>{t('billing.exportFec')}</a>
         <p className="muted wide">{t('billing.exportHelp')}</p>
       </div>
     </>

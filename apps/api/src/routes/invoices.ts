@@ -1,6 +1,8 @@
 import {
   billingSettingsSchema,
   creditNoteSchema,
+  facturXml,
+  fecLines,
   invoiceRunSchema,
   isValidIban,
   paymentInputSchema,
@@ -30,7 +32,7 @@ async function invoiceDoc(tx: Tx, id: string): Promise<{ doc: InvoiceDoc; row: t
   if (!row) throw new HttpError(404, 'not_found');
   const lines = await tx.select().from(invoiceLines).where(eq(invoiceLines.invoiceId, id)).orderBy(asc(invoiceLines.position));
   const { tenant, party } = await farmOf(tx);
-  const snap = JSON.parse(row.customerSnapshot) as { name: string; address: string; postalCode: string; city: string; country: 'CH' | 'FR'; vatNumber: string | null };
+  const snap = JSON.parse(row.customerSnapshot) as { name: string; address: string; postalCode: string; city: string; country: 'CH' | 'FR'; vatNumber: string | null; siren?: string | null; email?: string | null };
   let creditedNumber: string | null = null;
   if (row.creditedInvoiceId) {
     const [c] = await tx.select({ number: invoices.number }).from(invoices).where(eq(invoices.id, row.creditedInvoiceId));
@@ -57,6 +59,8 @@ async function invoiceDoc(tx: Tx, id: string): Promise<{ doc: InvoiceDoc; row: t
       totalInclVat: row.totalInclVat,
       vatRegistered: tenant.vatRegistered,
       iban: tenant.iban,
+      bic: tenant.bic,
+      vatOnDebits: tenant.vatOnDebits,
       paymentReference: row.paymentReference,
       creditedNumber,
       note: row.note,
@@ -99,6 +103,11 @@ export async function invoiceRoutes(app: FastifyInstance) {
         vatNumber: t.vatNumber,
         vatRegistered: t.vatRegistered,
         iban: t.iban,
+        siren: t.siren,
+        bic: t.bic,
+        legalForm: t.legalForm,
+        registration: t.registration,
+        vatOnDebits: t.vatOnDebits,
         reminderGraceDays: t.reminderGraceDays,
         reminderIntervalDays: t.reminderIntervalDays,
       };
@@ -113,7 +122,7 @@ export async function invoiceRoutes(app: FastifyInstance) {
     await withTenant(app.db, req.auth.tenantId, (tx) =>
       tx
         .update(tenants)
-        .set({ ...body.data, iban })
+        .set({ ...body.data, iban, ...(body.data.siren ? { siren: body.data.siren.replace(/\s/g, '') } : {}) })
         .where(eq(tenants.id, req.auth.tenantId)),
     );
     return { ok: true };
@@ -176,6 +185,14 @@ export async function invoiceRoutes(app: FastifyInstance) {
     const { doc } = await withTenant(app.db, req.auth.tenantId, (tx) => invoiceDoc(tx, req.params.id));
     const pdf = await invoicePdf(doc);
     return reply.type('application/pdf').header('content-disposition', `inline; filename="${doc.number}.pdf"`).send(pdf);
+  });
+
+  /** XML Factur-X (EN 16931) seul, pour une plateforme agréée qui le demande. */
+  app.get<{ Params: { id: string } }>('/invoices/:id/facturx.xml', async (req, reply) => {
+    const { doc } = await withTenant(app.db, req.auth.tenantId, (tx) => invoiceDoc(tx, req.params.id));
+    if (doc.farm.country !== 'FR') throw new HttpError(404, 'not_found');
+    const xml = facturXml({ ...doc, seller: doc.farm, buyer: doc.customer, vatOnDebits: Boolean(doc.vatOnDebits) });
+    return reply.type('application/xml; charset=utf-8').header('content-disposition', `attachment; filename="${doc.number}.xml"`).send(xml);
   });
 
   app.post<{ Params: { id: string } }>('/invoices/:id/credit-note', async (req, reply) => {
@@ -308,6 +325,54 @@ export async function invoiceRoutes(app: FastifyInstance) {
   // --- Export pour la fiduciaire -------------------------------------------
 
   /** Journal des ventes CSV (séparateur « ; »), une ligne par taux de TVA. */
+  /** Écritures de ventes et d'encaissements au format FEC (France), pour l'expert-comptable. */
+  app.get<{ Querystring: { from?: string; to?: string } }>('/exports/fec.txt', async (req, reply) => {
+    const { from, to } = req.query;
+    if (!isIsoDate(from) || !isIsoDate(to) || from > to) throw new HttpError(400, 'invalid_input');
+    const data = await withTenant(app.db, req.auth.tenantId, async (tx) => {
+      const { tenant } = await farmOf(tx);
+      const list = await tx
+        .select({ inv: invoices, customer: customers.name })
+        .from(invoices)
+        .innerJoin(customers, eq(customers.id, invoices.customerId))
+        .where(and(gte(invoices.issueDate, from), lte(invoices.issueDate, to)));
+      const pays = await tx
+        .select({ pay: payments, number: invoices.number, customerId: invoices.customerId, customer: customers.name })
+        .from(payments)
+        .leftJoin(invoices, eq(invoices.id, payments.invoiceId))
+        .leftJoin(customers, eq(customers.id, invoices.customerId))
+        .where(and(gte(payments.paidOn, from), lte(payments.paidOn, to)));
+      return { tenant, list, pays };
+    });
+    const code = (id: string) => `C${id.slice(0, 8).toUpperCase()}`;
+    const lines = fecLines(
+      data.list.map(({ inv, customer }) => ({
+        kind: inv.kind,
+        number: inv.number,
+        issueDate: inv.issueDate,
+        customerCode: code(inv.customerId),
+        customerName: customer,
+        vat: JSON.parse(inv.vatBreakdown) as VatRow[],
+        totalInclVat: inv.totalInclVat,
+        rounding: inv.rounding,
+      })),
+      data.pays.map(({ pay, number, customerId, customer }) => ({
+        id: pay.id,
+        paidOn: pay.paidOn,
+        amount: pay.amount,
+        invoiceNumber: number,
+        customerCode: customerId ? code(customerId) : null,
+        customerName: customer,
+      })),
+      to,
+    );
+    const siren = data.tenant.siren ?? 'SIREN';
+    return reply
+      .type('text/plain; charset=utf-8')
+      .header('content-disposition', `attachment; filename="${siren}FEC${to.replace(/-/g, '')}.txt"`)
+      .send(lines.join('\r\n') + '\r\n');
+  });
+
   app.get<{ Querystring: { from?: string; to?: string } }>('/exports/accounting.csv', async (req, reply) => {
     const { from, to } = req.query;
     if (!isIsoDate(from) || !isIsoDate(to)) throw new HttpError(400, 'invalid_input');

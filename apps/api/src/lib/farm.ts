@@ -23,6 +23,9 @@ export async function farmOf(tx: Tx) {
     vatNumber: t.vatNumber,
     email: t.email,
     phone: t.phone,
+    siren: t.siren,
+    legalForm: t.legalForm,
+    registration: t.registration,
   };
   return { tenant: t, party };
 }

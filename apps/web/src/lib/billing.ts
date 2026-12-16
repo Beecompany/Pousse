@@ -72,6 +72,11 @@ export interface BillingSettings {
   vatNumber: string | null;
   vatRegistered: boolean;
   iban: string | null;
+  siren: string | null;
+  bic: string | null;
+  legalForm: string | null;
+  registration: string | null;
+  vatOnDebits: boolean;
   reminderGraceDays: number;
   reminderIntervalDays: number;
 }

@@ -25,6 +25,12 @@ services:
       DATABASE_OWNER_URL: postgres://pousse:${POSTGRES_PASSWORD}@db:5432/pousse
       DATABASE_URL: postgres://pousse_app:${APP_DB_PASSWORD}@db:5432/pousse
       PORT: 3001
+      NODE_ENV: production
+      APP_SECRET: ${APP_SECRET:?}
+      SMS_PROVIDER: ${SMS_PROVIDER:-}
+      BREVO_API_KEY: ${BREVO_API_KEY:-}
+      SMS_SENDER: ${SMS_SENDER:-Pousse}
+      TZ: Europe/Zurich
 
   web:
     build: { context: ., target: web }

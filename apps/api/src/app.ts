@@ -4,6 +4,11 @@ import type { Db } from './db/client';
 import { type AuthContext, resolveSession, SESSION_COOKIE } from './lib/auth';
 import { HttpError } from './lib/errors';
 import { authRoutes } from './routes/auth';
+import { catalogRoutes } from './routes/catalog';
+import { customerRoutes } from './routes/customers';
+import { orderRoutes } from './routes/orders';
+import { planningRoutes } from './routes/planning';
+import { portalRoutes } from './routes/portal';
 import { productionRoutes } from './routes/production';
 import { stockRoutes } from './routes/stock';
 import { varietyRoutes } from './routes/varieties';
@@ -56,6 +61,11 @@ export async function buildApp(opts: AppOptions) {
       await api.register(varietyRoutes);
       await api.register(productionRoutes);
       await api.register(stockRoutes);
+      await api.register(catalogRoutes);
+      await api.register(customerRoutes);
+      await api.register(orderRoutes);
+      await api.register(planningRoutes);
+      await api.register(portalRoutes);
     },
     { prefix: '/api' },
   );

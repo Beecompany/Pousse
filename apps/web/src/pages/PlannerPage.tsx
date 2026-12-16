@@ -2,6 +2,7 @@ import { addDays, planHarvest } from '@pousse/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PlanningSuggestions } from '../components/PlanningSuggestions';
 import { api } from '../lib/api';
 import { longDate as fmt, todayIso } from '../lib/format';
 import { useSeedLots } from '../lib/stock';
@@ -40,6 +41,7 @@ export function PlannerPage() {
 
   return (
     <section>
+      <PlanningSuggestions />
       <h1>{t('planner.title')}</h1>
       <p className="muted">{t('planner.intro')}</p>
       <div className="card grid-form">

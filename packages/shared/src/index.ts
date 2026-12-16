@@ -3,3 +3,4 @@ export * from './schemas';
 export * from './planning';
 export * from './production';
 export * from './stock';
+export * from './sales';

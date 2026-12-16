@@ -30,6 +30,10 @@ Toute nouvelle table métier doit recevoir sa politique dans une migration.
 - Stocks : lots de semences (premier périmé premier sorti), consommables déduits au semis,
   réceptions, inventaires, alertes sur la consommation prévue à 14 jours.
 
+- Ventes : produits et mélanges, grilles de prix, remises volume, prix négociés, clients,
+  commandes internes et récurrentes, planification des semis depuis les commandes,
+  portail B2B (prix du client, heure limite, modification et annulation).
+
 ## Développement
 
 ```sh

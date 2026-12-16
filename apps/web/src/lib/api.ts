@@ -2,6 +2,7 @@ export class ApiError extends Error {
   constructor(
     public status: number,
     public code: string,
+    public body?: unknown,
   ) {
     super(code);
   }
@@ -17,7 +18,7 @@ export async function api<T>(path: string, init?: RequestInit & { json?: unknown
   });
   if (!res.ok) {
     const body = (await res.json().catch(() => ({}))) as { error?: string };
-    throw new ApiError(res.status, body.error ?? 'unknown');
+    throw new ApiError(res.status, body.error ?? 'unknown', body);
   }
   return res.json() as Promise<T>;
 }
@@ -31,4 +32,5 @@ export interface Me {
   country: 'CH' | 'FR';
   currency: string;
   role: string;
+  customerId: string | null;
 }

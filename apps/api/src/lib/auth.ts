@@ -33,6 +33,8 @@ export interface AuthContext {
   country: 'CH' | 'FR';
   currency: string;
   role: Role;
+  /** Client lié, pour un utilisateur du portail. */
+  customerId: string | null;
 }
 
 export async function resolveSession(db: Db, token: string): Promise<AuthContext | null> {
@@ -46,6 +48,7 @@ export async function resolveSession(db: Db, token: string): Promise<AuthContext
       country: tenants.country,
       currency: tenants.currency,
       role: memberships.role,
+      customerId: memberships.customerId,
     })
     .from(sessions)
     .innerJoin(users, eq(users.id, sessions.userId))

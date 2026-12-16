@@ -4,7 +4,6 @@ import {
   harvestLotCode,
   isPendingFor,
   lossInputSchema,
-  planHarvest,
   plannedDate,
   scanInputSchema,
   seedLotInputSchema,
@@ -12,7 +11,6 @@ import {
   STAFF_ROLES,
   type Step,
   STEPS,
-  trayCode,
   type TrayStatus,
 } from '@pousse/shared';
 import { and, asc, desc, eq, gte, inArray, lte, sql } from 'drizzle-orm';
@@ -21,6 +19,7 @@ import { type Tx, withTenant } from '../db/client';
 import { seedLots, sowings, stockMovements, trayEvents, trays, varieties } from '../db/schema';
 import { todayIso } from '../lib/dates';
 import { HttpError } from '../lib/errors';
+import { createSowing } from '../lib/sowings';
 import { consumeAtSowing, ensureSeedItem } from '../lib/stock';
 import { trayLabelsPdf } from '../lib/labels';
 
@@ -112,42 +111,7 @@ export async function productionRoutes(app: FastifyInstance) {
   app.post('/sowings', async (req, reply) => {
     const body = sowingInputSchema.safeParse(req.body);
     if (!body.success) return invalid(reply, body.error.issues);
-    const { varietyId, harvestDate, trayCount, seedLotId, note } = body.data;
-    const result = await withTenant(app.db, req.auth.tenantId, async (tx) => {
-      const [v] = await tx.select().from(varieties).where(eq(varieties.id, varietyId));
-      if (!v) throw new HttpError(404, 'variety_not_found');
-      if (seedLotId) {
-        const [lot] = await tx.select().from(seedLots).where(eq(seedLots.id, seedLotId));
-        if (!lot || lot.varietyId !== varietyId) throw new HttpError(400, 'seed_lot_mismatch');
-      }
-      const plan = planHarvest(harvestDate, 0, {
-        soakHours: v.soakHours,
-        blackoutDays: v.blackoutDays,
-        weightDays: v.weightDays,
-        lightDays: v.lightDays,
-        yieldGramsPerTray: v.expectedYieldGramsPerTray,
-        reservePercent: 0,
-      });
-      const [sowing] = await tx
-        .insert(sowings)
-        .values({
-          varietyId,
-          seedLotId,
-          soakDate: plan.soakDate,
-          sowDate: plan.sowDate,
-          lightDate: plan.lightDate,
-          harvestDate,
-          trayCount,
-          note,
-          createdBy: req.auth.userId,
-        })
-        .returning();
-      const created = await tx
-        .insert(trays)
-        .values(Array.from({ length: trayCount }, () => ({ sowingId: sowing!.id, code: trayCode() })))
-        .returning({ id: trays.id, code: trays.code });
-      return { ...sowing, trays: created };
-    });
+    const result = await withTenant(app.db, req.auth.tenantId, (tx) => createSowing(tx, body.data, req.auth.userId));
     return reply.code(201).send(result);
   });
 

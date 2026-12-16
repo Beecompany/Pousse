@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { LOSS_CAUSES, STEPS } from './production';
+import { STOCK_KINDS, STOCK_UNITS } from './stock';
 
 export const loginSchema = z.object({
   email: z.email(),
@@ -42,6 +43,8 @@ export const seedLotInputSchema = z.object({
   receivedOn: z.iso.date(),
   expiresOn: z.iso.date().nullable().default(null),
   germinationPercent: z.number().min(0).max(100).nullable().default(null),
+  /** Quantité reçue en grammes (crée l'entrée en stock). */
+  quantityGrams: z.number().positive().max(10_000_000),
 });
 export type SeedLotInput = z.infer<typeof seedLotInputSchema>;
 
@@ -67,3 +70,31 @@ export const completeStepSchema = z.object({
   /** Récolte groupée : poids total, réparti également entre les plateaux. */
   totalWeightGrams: z.number().positive().max(1_000_000).optional(),
 });
+
+/** Article de stock (substrat, emballage, étiquettes…). Les semences sont créées avec leurs lots. */
+export const stockItemInputSchema = z.object({
+  kind: z.enum(STOCK_KINDS).exclude(['seed']),
+  name: z.string().trim().min(1).max(120),
+  unit: z.enum(STOCK_UNITS),
+  /** Consommation automatique par plateau semé. */
+  perTray: z.number().min(0).max(100_000).default(0),
+  alertThreshold: z.number().min(0).max(10_000_000).default(0),
+  active: z.boolean().default(true),
+});
+export type StockItemInput = z.infer<typeof stockItemInputSchema>;
+
+export const receiptInputSchema = z.object({
+  itemId: z.uuid(),
+  quantity: z.number().positive().max(10_000_000),
+  note: z.string().max(500).optional(),
+});
+
+/** Inventaire : quantité comptée ; l'écart est enregistré comme mouvement. */
+export const inventoryInputSchema = z.object({
+  itemId: z.uuid(),
+  seedLotId: z.uuid().nullable().default(null),
+  counted: z.number().min(0).max(10_000_000),
+  note: z.string().max(500).optional(),
+});
+
+export const seedThresholdSchema = z.object({ alertThreshold: z.number().min(0).max(10_000_000) });

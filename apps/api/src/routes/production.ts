@@ -18,9 +18,10 @@ import {
 import { and, asc, desc, eq, gte, inArray, lte, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import { type Tx, withTenant } from '../db/client';
-import { seedLots, sowings, trayEvents, trays, varieties } from '../db/schema';
+import { seedLots, sowings, stockMovements, trayEvents, trays, varieties } from '../db/schema';
 import { todayIso } from '../lib/dates';
 import { HttpError } from '../lib/errors';
+import { consumeAtSowing, ensureSeedItem } from '../lib/stock';
 import { trayLabelsPdf } from '../lib/labels';
 
 const isIsoDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
@@ -34,7 +35,13 @@ async function applyStep(
   tx: Tx,
   tray: { id: string; status: TrayStatus },
   step: Step,
-  opts: { needsSoak: boolean; userId: string; weightGrams?: number; harvestLot?: string },
+  opts: {
+    needsSoak: boolean;
+    userId: string;
+    weightGrams?: number;
+    harvestLot?: string;
+    sowing: { varietyId: string; varietyName: string; seedGramsPerTray: number; seedLotId: string | null };
+  },
 ) {
   const check = checkStep(tray.status, step, opts.needsSoak);
   if (!check.ok) return check.reason;
@@ -47,6 +54,9 @@ async function applyStep(
     })
     .where(eq(trays.id, tray.id));
   await tx.insert(trayEvents).values({ trayId: tray.id, step, weightGrams: opts.weightGrams ?? null, userId: opts.userId });
+  if (step === 'sow') {
+    await consumeAtSowing(tx, { trayId: tray.id, ...opts.sowing, userId: opts.userId, today: todayIso() });
+  }
   return null;
 }
 
@@ -65,7 +75,21 @@ export async function productionRoutes(app: FastifyInstance) {
   app.post('/seed-lots', async (req, reply) => {
     const body = seedLotInputSchema.safeParse(req.body);
     if (!body.success) return invalid(reply, body.error.issues);
-    const [row] = await withTenant(app.db, req.auth.tenantId, (tx) => tx.insert(seedLots).values(body.data).returning());
+    const { quantityGrams, ...lot } = body.data;
+    const row = await withTenant(app.db, req.auth.tenantId, async (tx) => {
+      const [v] = await tx.select().from(varieties).where(eq(varieties.id, lot.varietyId));
+      if (!v) throw new HttpError(404, 'variety_not_found');
+      const [created] = await tx.insert(seedLots).values(lot).returning();
+      const itemId = await ensureSeedItem(tx, v);
+      await tx.insert(stockMovements).values({
+        itemId,
+        seedLotId: created!.id,
+        quantity: quantityGrams,
+        reason: 'receipt',
+        userId: req.auth.userId,
+      });
+      return created;
+    });
     return reply.code(201).send(row);
   });
 
@@ -170,7 +194,17 @@ export async function productionRoutes(app: FastifyInstance) {
     const { step, totalWeightGrams } = body.data;
     return withTenant(app.db, req.auth.tenantId, async (tx) => {
       const [s] = await tx
-        .select({ id: sowings.id, soakHours: varieties.soakHours, code: varieties.code })
+        .select({
+          id: sowings.id,
+          soakHours: varieties.soakHours,
+          code: varieties.code,
+          sowing: {
+            varietyId: varieties.id,
+            varietyName: varieties.name,
+            seedGramsPerTray: varieties.seedGramsPerTray,
+            seedLotId: sowings.seedLotId,
+          },
+        })
         .from(sowings)
         .innerJoin(varieties, eq(varieties.id, sowings.varietyId))
         .where(eq(sowings.id, req.params.id));
@@ -184,7 +218,13 @@ export async function productionRoutes(app: FastifyInstance) {
       const weight = totalWeightGrams && eligible.length ? Math.round((totalWeightGrams / eligible.length) * 10) / 10 : undefined;
       const harvestLot = step === 'harvest' ? harvestLotCode(s.code, todayIso()) : undefined;
       for (const t of eligible) {
-        await applyStep(tx, t, step, { needsSoak: s.soakHours > 0, userId: req.auth.userId, weightGrams: weight, harvestLot });
+        await applyStep(tx, t, step, {
+          needsSoak: s.soakHours > 0,
+          userId: req.auth.userId,
+          weightGrams: weight,
+          harvestLot,
+          sowing: s.sowing,
+        });
       }
       return { updated: eligible.length, skipped: list.length - eligible.length, harvestLot };
     });
@@ -198,7 +238,19 @@ export async function productionRoutes(app: FastifyInstance) {
     const { code, step, weightGrams } = body.data;
     return withTenant(app.db, req.auth.tenantId, async (tx) => {
       const [t] = await tx
-        .select({ id: trays.id, status: trays.status, soakHours: varieties.soakHours, varietyCode: varieties.code, variety: varieties.name })
+        .select({
+          id: trays.id,
+          status: trays.status,
+          soakHours: varieties.soakHours,
+          varietyCode: varieties.code,
+          variety: varieties.name,
+          sowing: {
+            varietyId: varieties.id,
+            varietyName: varieties.name,
+            seedGramsPerTray: varieties.seedGramsPerTray,
+            seedLotId: sowings.seedLotId,
+          },
+        })
         .from(trays)
         .innerJoin(sowings, eq(sowings.id, trays.sowingId))
         .innerJoin(varieties, eq(varieties.id, sowings.varietyId))
@@ -206,7 +258,13 @@ export async function productionRoutes(app: FastifyInstance) {
         .for('update', { of: trays });
       if (!t) throw new HttpError(404, 'tray_not_found');
       const harvestLot = step === 'harvest' ? harvestLotCode(t.varietyCode, todayIso()) : undefined;
-      const refused = await applyStep(tx, t, step, { needsSoak: t.soakHours > 0, userId: req.auth.userId, weightGrams, harvestLot });
+      const refused = await applyStep(tx, t, step, {
+        needsSoak: t.soakHours > 0,
+        userId: req.auth.userId,
+        weightGrams,
+        harvestLot,
+        sowing: t.sowing,
+      });
       if (refused) throw new HttpError(409, refused, { status: t.status, variety: t.variety });
       return { code, variety: t.variety, step, harvestLot };
     });

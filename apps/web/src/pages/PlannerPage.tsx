@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../lib/api';
 import { longDate as fmt, todayIso } from '../lib/format';
+import { useSeedLots } from '../lib/stock';
 import { useVarieties } from '../lib/varieties';
 
 export function PlannerPage() {
@@ -13,15 +14,18 @@ export function PlannerPage() {
   const [varietyId, setVarietyId] = useState('');
   const [harvestDate, setHarvestDate] = useState(addDays(new Date().toISOString().slice(0, 10), 14));
   const [demand, setDemand] = useState(1000);
+  const [seedLotId, setSeedLotId] = useState('');
+  const lots = useSeedLots();
 
   const qc = useQueryClient();
   const create = useMutation({
-    mutationFn: (input: { varietyId: string; harvestDate: string; trayCount: number }) =>
+    mutationFn: (input: { varietyId: string; harvestDate: string; trayCount: number; seedLotId: string | null }) =>
       api<{ id: string; trayCount: number }>('/sowings', { method: 'POST', json: input }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['tasks'] }),
+    onSuccess: () => Promise.all([qc.invalidateQueries({ queryKey: ['tasks'] }), qc.invalidateQueries({ queryKey: ['stock'] })]),
   });
 
   const variety = active.find((v) => v.id === varietyId) ?? active[0];
+  const varietyLots = lots.data?.filter((l) => l.varietyId === variety?.id && l.balance > 0) ?? [];
   const plan =
     variety && harvestDate && demand >= 0
       ? planHarvest(harvestDate, demand, {
@@ -40,11 +44,17 @@ export function PlannerPage() {
       <p className="muted">{t('planner.intro')}</p>
       <div className="card grid-form">
         <label>{t('planner.variety')}
-          <select value={variety?.id ?? ''} onChange={(e) => { setVarietyId(e.target.value); create.reset(); }}>
+          <select value={variety?.id ?? ''} onChange={(e) => { setVarietyId(e.target.value); setSeedLotId(''); create.reset(); }}>
             {active.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
           </select>
         </label>
         <label>{t('planner.harvestDate')}<input type="date" value={harvestDate} onChange={(e) => { setHarvestDate(e.target.value); create.reset(); }} /></label>
+        <label>{t('planner.seedLot')}
+          <select value={seedLotId} onChange={(e) => setSeedLotId(e.target.value)}>
+            <option value="">{t('planner.seedLotAuto')}</option>
+            {varietyLots.map((l) => <option key={l.id} value={l.id}>{l.lotCode} · {l.supplier} · {Math.round(l.balance)} g</option>)}
+          </select>
+        </label>
         <label>{t('planner.demand')}<input type="number" min={0} step={50} value={demand} onChange={(e) => { setDemand(Number(e.target.value)); create.reset(); }} /></label>
       </div>
       {plan && variety && (
@@ -62,7 +72,7 @@ export function PlannerPage() {
             <div className="actions">
               <button
                 disabled={create.isPending}
-                onClick={() => create.mutate({ varietyId: variety.id, harvestDate, trayCount: plan.trays })}
+                onClick={() => create.mutate({ varietyId: variety.id, harvestDate, trayCount: plan.trays, seedLotId: seedLotId || null })}
               >
                 {t('planner.create', { count: plan.trays })}
               </button>

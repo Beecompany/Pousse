@@ -1,0 +1,307 @@
+import { STOCK_KINDS, STOCK_UNITS, type StockKind } from '@pousse/shared';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { type FormEvent, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { api, ApiError } from '../lib/api';
+import { dateWithYear, todayIso } from '../lib/format';
+import { qty, type SeedLot, type StockItem, useSeedLots, useStock } from '../lib/stock';
+import { useVarieties } from '../lib/varieties';
+
+export function StockPage({ canEdit, canMove }: { canEdit: boolean; canMove: boolean }) {
+  const { t } = useTranslation();
+  const stock = useStock();
+  const lots = useSeedLots();
+  const [adding, setAdding] = useState<'item' | 'lot' | null>(null);
+  const consumables = stock.data?.items.filter((i) => i.kind !== 'seed') ?? [];
+  const seeds = stock.data?.items.filter((i) => i.kind === 'seed') ?? [];
+  const alerts = stock.data?.items.filter((i) => i.active && i.level !== 'ok') ?? [];
+  const days = stock.data?.forecastDays ?? 14;
+
+  return (
+    <section>
+      <div className="row">
+        <h1>{t('stock.title')}</h1>
+        {canEdit && !adding && (
+          <div className="actions">
+            <button className="secondary" onClick={() => setAdding('item')}>{t('stock.addItem')}</button>
+            <button onClick={() => setAdding('lot')}>{t('stock.addLot')}</button>
+          </div>
+        )}
+      </div>
+      {stock.isLoading && <p>{t('common.loading')}</p>}
+      {stock.isError && <p className="error">{t('common.error')}</p>}
+      {alerts.length > 0 && (
+        <div className="card alert-box">
+          <strong>{t('stock.alerts', { count: alerts.length })}</strong>
+          <ul>
+            {alerts.map((a) => (
+              <li key={a.id}>
+                {t('stock.alertLine', {
+                  name: a.name,
+                  stock: `${qty(a.usable)} ${t(`stock.units.${a.unit}`)}`,
+                  planned: `${qty(a.plannedConsumption)} ${t(`stock.units.${a.unit}`)}`,
+                  threshold: `${qty(a.alertThreshold)} ${t(`stock.units.${a.unit}`)}`,
+                  level: t(`stock.levels.${a.level}`),
+                })}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {stock.data && <p className="muted">{t('stock.forecast', { days, trays: stock.data.plannedTrays })}</p>}
+      {adding === 'item' && <ItemForm onDone={() => setAdding(null)} />}
+      {adding === 'lot' && <SeedLotForm onDone={() => setAdding(null)} />}
+
+      <h2>{t('stock.consumables')}</h2>
+      {stock.data && consumables.length === 0 && <p className="muted">{t('stock.noItems')}</p>}
+      {consumables.length > 0 && (
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>{t('stock.cols.name')}</th>
+                <th>{t('stock.cols.kind')}</th>
+                <th className="num">{t('stock.cols.balance')}</th>
+                <th className="num">{t('stock.cols.planned', { days })}</th>
+                <th className="num">{t('stock.cols.perTray')}</th>
+                <th className="num">{t('stock.cols.threshold')}</th>
+                <th>{t('stock.cols.level')}</th>
+                {canMove && <th />}
+              </tr>
+            </thead>
+            <tbody>
+              {consumables.map((i) => (
+                <ItemRow key={i.id} item={i} canMove={canMove} details />
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <h2>{t('stock.seeds')}</h2>
+      {lots.data?.length === 0 && <p className="muted">{t('stock.noLots')}</p>}
+      {lots.data && lots.data.length > 0 && (
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>{t('stock.cols.variety')}</th>
+                <th>{t('stock.cols.lot')}</th>
+                <th>{t('stock.cols.supplier')}</th>
+                <th>{t('stock.cols.received')}</th>
+                <th>{t('stock.cols.expires')}</th>
+                <th className="num">{t('stock.cols.germination')}</th>
+                <th className="num">{t('stock.cols.remaining')}</th>
+                {canMove && <th />}
+              </tr>
+            </thead>
+            <tbody>
+              {lots.data.map((l) => (
+                <LotRow key={l.id} lot={l} seedItem={seeds.find((s) => s.varietyId === l.varietyId)} canMove={canMove} />
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {seeds.length > 0 && (
+        <div className="table-wrap" style={{ marginTop: '1rem' }}>
+          <table>
+            <thead>
+              <tr>
+                <th>{t('stock.cols.name')}</th>
+                <th className="num">{t('stock.cols.balance')}</th>
+                <th className="num">{t('stock.cols.planned', { days })}</th>
+                <th className="num">{t('stock.cols.threshold')}</th>
+                <th>{t('stock.cols.level')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {seeds.map((i) => <ItemRow key={i.id} item={i} canMove={false} />)}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function useRefresh() {
+  const qc = useQueryClient();
+  return () => Promise.all([qc.invalidateQueries({ queryKey: ['stock'] }), qc.invalidateQueries({ queryKey: ['seed-lots'] })]);
+}
+
+/** Ligne d'article ; « details » ajoute le type et la consommation par plateau. */
+function ItemRow({ item, canMove, details = false }: { item: StockItem; canMove: boolean; details?: boolean }) {
+  const { t } = useTranslation();
+  const refresh = useRefresh();
+  const [action, setAction] = useState<'receive' | 'count' | null>(null);
+  const [value, setValue] = useState('');
+  const save = useMutation({
+    mutationFn: () =>
+      action === 'receive'
+        ? api('/stock/receipts', { method: 'POST', json: { itemId: item.id, quantity: Number(value) } })
+        : api('/stock/inventory', { method: 'POST', json: { itemId: item.id, counted: Number(value) } }),
+    onSuccess: async () => {
+      setAction(null);
+      setValue('');
+      await refresh();
+    },
+  });
+  const unit = t(`stock.units.${item.unit}`);
+  return (
+    <tr className={item.active ? '' : 'dim'}>
+      <td>{item.name}</td>
+      {details && <td>{t(`stock.kinds.${item.kind}`)}</td>}
+      <td className="num">
+        {qty(item.usable)} {unit}
+        {item.expiredQuantity > 0 && <small className="error"> {t('stock.expiredQty', { qty: `${qty(item.expiredQuantity)} ${unit}` })}</small>}
+      </td>
+      <td className="num">{qty(item.plannedConsumption)} {unit}</td>
+      {details && <td className="num">{qty(item.perTray)} {unit}</td>}
+      <td className="num">{qty(item.alertThreshold)} {unit}</td>
+      <td><span className={`level level-${item.level}`}>{t(`stock.levels.${item.level}`)}</span></td>
+      {canMove && (
+        <td>
+          {action ? (
+            <form className="inline" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
+              <input type="number" step="any" min={0} inputMode="decimal" required autoFocus value={value} onChange={(e) => setValue(e.target.value)}
+                placeholder={t(action === 'receive' ? 'stock.quantity' : 'stock.counted')} aria-label={t(action === 'receive' ? 'stock.quantity' : 'stock.counted')} />
+              <button disabled={save.isPending}>{t('stock.ok')}</button>
+              <button type="button" className="link" onClick={() => setAction(null)}>{t('stock.cancel')}</button>
+            </form>
+          ) : (
+            <>
+              <button className="link" onClick={() => setAction('receive')}>{t('stock.receive')}</button>
+              <button className="link" onClick={() => setAction('count')}>{t('stock.count')}</button>
+            </>
+          )}
+        </td>
+      )}
+    </tr>
+  );
+}
+
+function LotRow({ lot, seedItem, canMove }: { lot: SeedLot; seedItem?: StockItem; canMove: boolean }) {
+  const { t } = useTranslation();
+  const refresh = useRefresh();
+  const [counting, setCounting] = useState(false);
+  const [value, setValue] = useState('');
+  const expired = lot.expiresOn !== null && lot.expiresOn < todayIso();
+  const save = useMutation({
+    mutationFn: () => api('/stock/inventory', { method: 'POST', json: { itemId: seedItem!.id, seedLotId: lot.id, counted: Number(value) } }),
+    onSuccess: async () => {
+      setCounting(false);
+      setValue('');
+      await refresh();
+    },
+  });
+  return (
+    <tr className={lot.balance <= 0 ? 'dim' : ''}>
+      <td>{lot.variety}</td>
+      <td>{lot.lotCode}</td>
+      <td>{lot.supplier}</td>
+      <td>{dateWithYear(lot.receivedOn)}</td>
+      <td className={expired ? 'error' : ''}>{lot.expiresOn ? dateWithYear(lot.expiresOn) : '–'}{expired && ` (${t('stock.expired')})`}</td>
+      <td className="num">{lot.germinationPercent !== null ? `${lot.germinationPercent} %` : '–'}</td>
+      <td className="num">{qty(lot.balance)}</td>
+      {canMove && (
+        <td>
+          {counting ? (
+            <form className="inline" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
+              <input type="number" step="any" min={0} required autoFocus value={value} onChange={(e) => setValue(e.target.value)} aria-label={t('stock.counted')} placeholder={t('stock.counted')} />
+              <button disabled={save.isPending || !seedItem}>{t('stock.ok')}</button>
+              <button type="button" className="link" onClick={() => setCounting(false)}>{t('stock.cancel')}</button>
+            </form>
+          ) : (
+            <button className="link" onClick={() => setCounting(true)}>{t('stock.count')}</button>
+          )}
+        </td>
+      )}
+    </tr>
+  );
+}
+
+function ItemForm({ onDone }: { onDone: () => void }) {
+  const { t } = useTranslation();
+  const refresh = useRefresh();
+  const [error, setError] = useState<string | null>(null);
+  const save = useMutation({
+    mutationFn: (json: unknown) => api('/stock/items', { method: 'POST', json }),
+    onSuccess: async () => {
+      await refresh();
+      onDone();
+    },
+    onError: (e) => setError(e instanceof ApiError && e.code === 'duplicate_name' ? t('stock.duplicate') : t('common.error')),
+  });
+  function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    save.mutate({
+      kind: f.get('kind'),
+      name: f.get('name'),
+      unit: f.get('unit'),
+      perTray: Number(f.get('perTray') || 0),
+      alertThreshold: Number(f.get('alertThreshold') || 0),
+    });
+  }
+  const kinds = STOCK_KINDS.filter((k): k is Exclude<StockKind, 'seed'> => k !== 'seed');
+  return (
+    <form className="card grid-form" onSubmit={onSubmit}>
+      <label>{t('stock.f.kind')}<select name="kind">{kinds.map((k) => <option key={k} value={k}>{t(`stock.kinds.${k}`)}</option>)}</select></label>
+      <label className="wide">{t('stock.f.name')}<input name="name" required /></label>
+      <label>{t('stock.f.unit')}<select name="unit">{STOCK_UNITS.map((u) => <option key={u} value={u}>{t(`stock.units.${u}`)}</option>)}</select></label>
+      <label>{t('stock.f.perTray')}<input name="perTray" type="number" step="any" min={0} defaultValue={0} /></label>
+      <label>{t('stock.f.alertThreshold')}<input name="alertThreshold" type="number" step="any" min={0} defaultValue={0} /></label>
+      {error && <p className="error wide">{error}</p>}
+      <div className="actions wide">
+        <button type="button" className="secondary" onClick={onDone}>{t('stock.cancel')}</button>
+        <button disabled={save.isPending}>{t('stock.save')}</button>
+      </div>
+    </form>
+  );
+}
+
+function SeedLotForm({ onDone }: { onDone: () => void }) {
+  const { t } = useTranslation();
+  const refresh = useRefresh();
+  const varieties = useVarieties();
+  const save = useMutation({
+    mutationFn: (json: unknown) => api('/seed-lots', { method: 'POST', json }),
+    onSuccess: async () => {
+      await refresh();
+      onDone();
+    },
+  });
+  function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const opt = (k: string) => (f.get(k) ? f.get(k) : null);
+    save.mutate({
+      varietyId: f.get('varietyId'),
+      supplier: f.get('supplier'),
+      lotCode: f.get('lotCode'),
+      receivedOn: f.get('receivedOn'),
+      expiresOn: opt('expiresOn'),
+      germinationPercent: opt('germinationPercent') !== null ? Number(f.get('germinationPercent')) : null,
+      quantityGrams: Number(f.get('quantityGrams')),
+    });
+  }
+  return (
+    <form className="card grid-form" onSubmit={onSubmit}>
+      <label>{t('stock.f.variety')}
+        <select name="varietyId" required>{varieties.data?.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}</select>
+      </label>
+      <label>{t('stock.f.supplier')}<input name="supplier" required /></label>
+      <label>{t('stock.f.lotCode')}<input name="lotCode" required /></label>
+      <label>{t('stock.f.receivedOn')}<input name="receivedOn" type="date" required defaultValue={todayIso()} /></label>
+      <label>{t('stock.f.expiresOn')}<input name="expiresOn" type="date" /></label>
+      <label>{t('stock.f.germinationPercent')}<input name="germinationPercent" type="number" min={0} max={100} step="any" /></label>
+      <label>{t('stock.f.quantityGrams')}<input name="quantityGrams" type="number" min={1} step="any" required /></label>
+      {save.isError && <p className="error wide">{t('common.error')}</p>}
+      <div className="actions wide">
+        <button type="button" className="secondary" onClick={onDone}>{t('stock.cancel')}</button>
+        <button disabled={save.isPending}>{t('stock.save')}</button>
+      </div>
+    </form>
+  );
+}

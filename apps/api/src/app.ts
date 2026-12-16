@@ -5,6 +5,7 @@ import { type AuthContext, resolveSession, SESSION_COOKIE } from './lib/auth';
 import { HttpError } from './lib/errors';
 import { authRoutes } from './routes/auth';
 import { productionRoutes } from './routes/production';
+import { stockRoutes } from './routes/stock';
 import { varietyRoutes } from './routes/varieties';
 
 declare module 'fastify' {
@@ -54,6 +55,7 @@ export async function buildApp(opts: AppOptions) {
       await api.register(authRoutes);
       await api.register(varietyRoutes);
       await api.register(productionRoutes);
+      await api.register(stockRoutes);
     },
     { prefix: '/api' },
   );

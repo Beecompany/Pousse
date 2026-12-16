@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, NavLink, Route, Routes } from 'react-router';
 import { useLogout, useMe } from './lib/auth';
+import { AccountPage } from './pages/AccountPage';
 import { BillingSettingsPage } from './pages/BillingSettingsPage';
 import { CatalogPage } from './pages/CatalogPage';
 import { CustomersPage } from './pages/CustomersPage';
@@ -87,6 +88,7 @@ export function App() {
             {isOwner && <NavLink to="/parametres">{t('nav.settings')}</NavLink>}
           </nav>
         )}
+        <NavLink to="/compte" className="account-link">{me.data.name}</NavLink>
         <button className="link" onClick={() => void logout()}>{t('nav.logout')}</button>
       </header>
       {!online && <div className="banner">{t('common.offline')}</div>}
@@ -109,7 +111,8 @@ export function App() {
           <Route path="/hygiene" element={<HygienePage isOwner={isOwner} />} />
           {canSeeFigures && <Route path="/tableau-de-bord" element={<DashboardPage canEdit={isOwner} />} />}
           {isOwner && <Route path="/factures" element={<InvoicesPage canEdit />} />}
-          {isOwner && <Route path="/parametres" element={<BillingSettingsPage />} />}
+          {isOwner && <Route path="/parametres" element={<BillingSettingsPage selfId={me.data.userId} />} />}
+          <Route path="/compte" element={<AccountPage name={me.data.name} email={me.data.email} />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

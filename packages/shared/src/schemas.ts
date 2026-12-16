@@ -354,3 +354,17 @@ export const apiTokenInputSchema = z.object({
   name: z.string().trim().min(1).max(80),
   scope: z.enum(API_TOKEN_SCOPES).default('read'),
 });
+
+/** Équipe : comptes du personnel (le portail client a son propre formulaire). */
+export const TEAM_ROLES = ['owner', 'grower', 'packer', 'driver', 'accountant'] as const;
+export const teamMemberInputSchema = z.object({
+  name: z.string().trim().min(1).max(120),
+  email: z.email(),
+  role: z.enum(TEAM_ROLES),
+  password: z.string().min(10).max(200),
+});
+export const teamRoleSchema = z.object({ role: z.enum(TEAM_ROLES) });
+export const passwordChangeSchema = z.object({
+  current: z.string().min(1).max(200),
+  next: z.string().min(10).max(200),
+});

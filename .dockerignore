@@ -1,0 +1,9 @@
+# Jamais dans l'image : secrets, dépendances locales, historique.
+.env
+.env.*
+!.env.example
+**/node_modules
+**/dist
+.git
+coverage
+*.log

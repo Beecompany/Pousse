@@ -285,7 +285,10 @@
     "order_in_other_route": "Cette commande est déjà dans une autre tournée.",
     "geocode_failed": "Adresse introuvable : saisissez les coordonnées à la main.",
     "proof_required": "Une signature ou une photo est nécessaire.",
-    "app_secret_missing": "Le serveur n'a pas de clé de chiffrement (APP_SECRET) : impossible d'enregistrer la clé."
+    "app_secret_missing": "Le serveur n'a pas de clé de chiffrement (APP_SECRET) : impossible d'enregistrer la clé.",
+    "wrong_password": "Mot de passe actuel incorrect.",
+    "cannot_change_self": "Vous ne pouvez pas modifier votre propre rôle.",
+    "too_many_attempts": "Trop de tentatives : réessayez dans 15 minutes."
   },
   "orders": {
     "title": "Commandes",
@@ -745,5 +748,32 @@
     "forecast": "Prévu",
     "ordered": "Commandé",
     "uncovered": "Non commandé"
+  },
+  "team": {
+    "title": "Équipe",
+    "help": "Chaque personne a son compte et son rôle : cultivateur (culture, stocks), préparateur (préparation, scans), livreur (tournées), comptable (factures et tableau de bord en lecture). Communiquez le mot de passe initial de vive voix ; la personne le change dans « Mon compte ».",
+    "name": "Nom",
+    "email": "E-mail",
+    "role": "Rôle",
+    "password": "Mot de passe initial (10 caractères au moins)",
+    "add": "Ajouter",
+    "remove": "Retirer",
+    "roles": {
+      "owner": "Dirigeant",
+      "grower": "Cultivateur",
+      "packer": "Préparateur",
+      "driver": "Livreur",
+      "accountant": "Comptable"
+    }
+  },
+  "account": {
+    "title": "Mon compte",
+    "password": "Changer le mot de passe",
+    "current": "Mot de passe actuel",
+    "next": "Nouveau mot de passe (10 caractères au moins)",
+    "confirm": "Confirmer le nouveau mot de passe",
+    "help": "Vos autres sessions (autres appareils) seront déconnectées.",
+    "saved": "Mot de passe changé.",
+    "mismatch": "Les deux mots de passe ne correspondent pas."
   }
 }

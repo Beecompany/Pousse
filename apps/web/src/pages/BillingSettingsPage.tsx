@@ -3,12 +3,13 @@ import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ClaudeAccessCard } from '../components/ClaudeAccessCard';
 import { IntegrationsCard } from '../components/IntegrationsCard';
+import { TeamCard } from '../components/TeamCard';
 import { api } from '../lib/api';
 import { type BillingSettings, useBillingSettings } from '../lib/billing';
 import { errorText } from '../lib/sales';
 
 /** Coordonnées de la ferme, TVA, IBAN et règles de relance. */
-export function BillingSettingsPage() {
+export function BillingSettingsPage({ selfId }: { selfId: string }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const s = useBillingSettings();
@@ -87,6 +88,7 @@ export function BillingSettingsPage() {
           {save.isError && <span className="error">{errorText(t, save.error)}</span>}
         </div>
       </form>
+      <TeamCard selfId={selfId} />
       <IntegrationsCard />
       <ClaudeAccessCard />
     </section>

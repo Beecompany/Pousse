@@ -14,6 +14,7 @@ export const customerSnapshot = (c: typeof customers.$inferSelect) =>
     city: c.city,
     country: c.country,
     vatNumber: c.vatNumber,
+    siren: c.siren,
     email: c.email,
   });
 

@@ -1,3 +1,4 @@
+import { isValidSiren } from './france';
 import { z } from 'zod';
 import { LOSS_CAUSES, STEPS } from './production';
 import { BILLING_FREQUENCIES, PRODUCT_UNITS } from './sales';
@@ -156,6 +157,8 @@ export const customerInputSchema = z.object({
   city: z.string().max(80),
   country: z.enum(['CH', 'FR']).default('CH'),
   vatNumber: z.string().max(40).nullable().default(null),
+  /** SIREN d'un client français (mention obligatoire). */
+  siren: z.string().trim().max(20).nullable().default(null).refine((v) => !v || isValidSiren(v), 'SIREN invalide'),
   /** Jours de livraison ISO (1 = lundi). */
   deliveryDays: z.array(z.number().int().min(1).max(7)).default([]),
   deliveryWindow: z.string().max(80).nullable().default(null),
@@ -221,6 +224,12 @@ export const billingSettingsSchema = z.object({
   vatNumber: optText(40),
   vatRegistered: z.boolean(),
   iban: optText(42),
+  // France : mentions légales et Factur-X.
+  siren: optText(20).refine((v) => !v || isValidSiren(v), 'SIREN invalide'),
+  bic: optText(11),
+  legalForm: optText(120),
+  registration: optText(120),
+  vatOnDebits: z.boolean().optional(),
   reminderGraceDays: z.number().int().min(0).max(60),
   reminderIntervalDays: z.number().int().min(5).max(60),
 });

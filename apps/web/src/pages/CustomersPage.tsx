@@ -90,6 +90,7 @@ function CustomerForm({ customer, onDone }: { customer: Customer | null; onDone:
       city: s('city'),
       country: s('country'),
       vatNumber: n('vatNumber'),
+      siren: n('siren'),
       deliveryDays: days,
       deliveryWindow: n('deliveryWindow'),
       zone: n('zone'),
@@ -118,6 +119,7 @@ function CustomerForm({ customer, onDone }: { customer: Customer | null; onDone:
       <label>{t('customers.f.city')}<input name="city" defaultValue={c?.city} required /></label>
       <label>{t('customers.f.country')}<select name="country" defaultValue={c?.country ?? 'CH'}><option>CH</option><option>FR</option></select></label>
       <label>{t('customers.f.vatNumber')}<input name="vatNumber" defaultValue={c?.vatNumber ?? ''} /></label>
+      <label>{t('customers.f.siren')}<input name="siren" inputMode="numeric" defaultValue={c?.siren ?? ''} /></label>
       <label className="wide">{t('customers.f.deliveryAddress')}<input name="deliveryAddress" defaultValue={c?.deliveryAddress ?? ''} /></label>
       <fieldset className="wide days">
         <legend>{t('customers.f.deliveryDays')}</legend>

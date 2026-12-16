@@ -2,7 +2,8 @@
  * Documents PDF : bon de livraison, étiquettes de boîtes, facture avec
  * QR-facture suisse, rappel. Format A4, mise en page sobre.
  */
-import { formatQrReference, type VatRow } from '@pousse/shared';
+import { fileURLToPath } from 'node:url';
+import { FACTURX_FILENAME, facturXml, facturxXmp, formatQrReference, formatSiren, frInvoiceMentions, type VatRow } from '@pousse/shared';
 import PDFDocument from 'pdfkit';
 import { SwissQRBill } from 'swissqrbill/pdf';
 
@@ -19,6 +20,18 @@ export interface Party {
   vatNumber?: string | null;
   email?: string | null;
   phone?: string | null;
+  /** France : SIREN, forme juridique et capital, immatriculation. */
+  siren?: string | null;
+  legalForm?: string | null;
+  registration?: string | null;
+}
+
+/** Polices embarquées (obligatoires en PDF/A) : DejaVu Sans, licence libre. */
+const FONT_DIR = fileURLToPath(new URL('../../assets/fonts/', import.meta.url));
+function embedFonts(doc: PDFKit.PDFDocument) {
+  doc.registerFont('Helvetica', `${FONT_DIR}DejaVuSans.ttf`);
+  doc.registerFont('Helvetica-Bold', `${FONT_DIR}DejaVuSans-Bold.ttf`);
+  doc.font('Helvetica');
 }
 
 export const frDate = (iso: string) => {
@@ -41,7 +54,11 @@ function header(doc: PDFKit.PDFDocument, farm: Party, recipient: Party, title: s
   doc.text(`${farm.address}, ${farm.postalCode} ${farm.city}`);
   const contact = [farm.phone, farm.email].filter(Boolean).join(' · ');
   if (contact) doc.text(contact);
-  if (farm.vatNumber) doc.text(farm.vatNumber);
+  if (farm.country === 'FR') {
+    const legal = [farm.legalForm, farm.siren ? `SIREN ${formatSiren(farm.siren)}` : null, farm.registration].filter(Boolean).join(' · ');
+    if (legal) doc.text(legal);
+    if (farm.vatNumber) doc.text(`TVA intracommunautaire ${farm.vatNumber}`);
+  } else if (farm.vatNumber) doc.text(farm.vatNumber);
   // Fenêtre d'adresse (enveloppe C5/6 à droite, norme suisse).
   doc.fontSize(10).fillColor('#000').text(
     [recipient.name, recipient.address, `${recipient.postalCode} ${recipient.city}`, recipient.country !== farm.country ? recipient.country : '']
@@ -182,6 +199,9 @@ export interface InvoiceDoc {
   totalInclVat: number;
   vatRegistered: boolean;
   iban: string | null;
+  bic?: string | null;
+  vatOnDebits?: boolean;
+  paidAmount?: number;
   paymentReference: string | null;
   creditedNumber?: string | null;
   note?: string | null;
@@ -197,11 +217,21 @@ const REMINDER_TEXT = [
 ];
 
 export async function invoicePdf(inv: InvoiceDoc): Promise<Buffer> {
-  const doc = new PDFDocument({ size: 'A4', margin: M });
-  const done = collect(doc);
   const isCredit = inv.kind === 'credit_note';
   const title = inv.reminder ? `${inv.reminder.level}${inv.reminder.level === 1 ? 'er' : 'e'} rappel` : isCredit ? 'Avoir' : 'Facture';
-  doc.info.Title = `${title} ${inv.number}`;
+  const france = inv.farm.country === 'FR';
+  // Facture française : Factur-X (PDF/A-3 avec le XML EN 16931 embarqué) ; un rappel n'est pas une facture.
+  const facturX = france && !inv.reminder;
+  const doc = new PDFDocument({
+    size: 'A4',
+    margin: M,
+    ...(facturX ? { subset: 'PDF/A-3b' as const, pdfVersion: '1.7' as const, lang: 'fr-FR', displayTitle: true } : {}),
+    // Police par défaut embarquée dès la création (sinon Helvetica standard, interdite en PDF/A).
+    ...(france ? { font: `${FONT_DIR}DejaVuSans.ttf` } : {}),
+    info: { Title: `${title} ${inv.number}`, Author: inv.farm.name, Creator: 'Pousse' },
+  });
+  const done = collect(doc);
+  if (france) embedFonts(doc);
   const meta: Array<[string, string]> = [
     [isCredit ? 'N° d’avoir' : 'N° de facture', inv.number],
     ['Date', frDate(inv.reminder?.date ?? inv.issueDate)],
@@ -211,6 +241,7 @@ export async function invoicePdf(inv: InvoiceDoc): Promise<Buffer> {
   if (inv.periodFrom && inv.periodTo) meta.push(['Période', `${frDate(inv.periodFrom)} au ${frDate(inv.periodTo)}`]);
   if (!isCredit) meta.push(['Échéance', frDate(inv.dueDate)]);
   if (inv.customer.vatNumber) meta.push(['Votre n° TVA', inv.customer.vatNumber]);
+  if (france && inv.customer.siren) meta.push(['Votre SIREN', formatSiren(inv.customer.siren)]);
   header(doc, inv.farm, inv.customer, title, meta);
 
   if (inv.reminder) doc.fontSize(10).text(REMINDER_TEXT[inv.reminder.level] ?? '', M, doc.y, { width: A4.w - 2 * M }).moveDown();
@@ -231,7 +262,7 @@ export async function invoicePdf(inv: InvoiceDoc): Promise<Buffer> {
       qtyFmt(l.quantity),
       money(l.unitPrice, ''),
       l.discountPercent ? `${l.discountPercent} %` : '',
-      inv.vatRegistered ? `${l.vatRate} %` : '',
+      inv.vatRegistered ? `${String(l.vatRate).replace('.', ',')} %` : '',
       money(l.lineTotal, ''),
     ]),
   );
@@ -247,15 +278,47 @@ export async function invoicePdf(inv: InvoiceDoc): Promise<Buffer> {
   };
   doc.moveDown(0.5);
   right('Total hors TVA', money(inv.totalExclVat, cur));
-  if (inv.vatRegistered) for (const v of inv.vat) right(`TVA ${v.rate} % sur ${money(v.base, '')}`, money(v.vat, cur));
+  if (inv.vatRegistered) for (const v of inv.vat) right(`TVA ${String(v.rate).replace('.', ',')} % sur ${money(v.base, '')}`, money(v.vat, cur));
   if (inv.rounding) right('Arrondi', money(inv.rounding, cur));
   right(isCredit ? 'Total de l’avoir' : 'Total TTC', money(inv.totalInclVat, cur), true);
   if (inv.reminder && inv.reminder.balance !== inv.totalInclVat) right('Reste dû', money(inv.reminder.balance, cur), true);
-  if (!inv.vatRegistered) doc.font('Helvetica').fontSize(8).text('Non assujetti à la TVA.', M, doc.y + 4);
+  if (!inv.vatRegistered && !france) doc.font('Helvetica').fontSize(8).text('Non assujetti à la TVA.', M, doc.y + 4);
   if (inv.note) doc.font('Helvetica').fontSize(9).text(inv.note, M, doc.y + 8, { width: A4.w - 2 * M });
 
-  // QR-facture suisse (pas pour un avoir).
   const amount = inv.reminder ? inv.reminder.balance : inv.totalInclVat;
+  if (france) {
+    // Virement SEPA et mentions obligatoires.
+    doc.font('Helvetica').fontSize(9).fillColor('#000');
+    let y = doc.y + 10;
+    if (!isCredit && inv.iban && amount > 0) {
+      const pay = [`Règlement par virement avant le ${frDate(inv.dueDate)}`, `IBAN ${inv.iban.replace(/(.{4})/g, '$1 ').trim()}${inv.bic ? ` · BIC ${inv.bic}` : ''}`];
+      if (inv.paymentReference) pay.push(`Référence à indiquer : ${inv.paymentReference}`);
+      doc.text(pay.join('\n'), M, y, { width: A4.w - 2 * M });
+      y = doc.y + 8;
+    }
+    doc.fontSize(7.5).fillColor('#444').text(frInvoiceMentions({ vatRegistered: inv.vatRegistered, vatOnDebits: Boolean(inv.vatOnDebits) }).join(' '), M, y, { width: A4.w - 2 * M });
+    if (facturX) {
+      const xml = facturXml({
+        ...inv,
+        seller: inv.farm,
+        buyer: inv.customer,
+        vatOnDebits: Boolean(inv.vatOnDebits),
+      });
+      doc.file(Buffer.from(xml, 'utf8'), {
+        name: FACTURX_FILENAME,
+        type: 'text/xml',
+        relationship: 'Data',
+        description: 'Factur-X (EN 16931)',
+        creationDate: new Date(`${inv.issueDate}T12:00:00Z`),
+        modifiedDate: new Date(`${inv.issueDate}T12:00:00Z`),
+      } as PDFKit.Mixins.PDFAttachmentOptions);
+      (doc as unknown as { appendXML(xml: string): void }).appendXML(facturxXmp());
+    }
+    doc.end();
+    return done;
+  }
+
+  // QR-facture suisse (pas pour un avoir).
   if (!isCredit && inv.iban && amount > 0) {
     const bill = new SwissQRBill(
       {

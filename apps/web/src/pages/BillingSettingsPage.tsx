@@ -33,6 +33,9 @@ export function BillingSettingsPage() {
       vatNumber: n('vatNumber'),
       vatRegistered: f.get('vatRegistered') === 'on',
       iban: n('iban'),
+      ...(d.country === 'FR'
+        ? { siren: n('siren'), bic: n('bic'), legalForm: n('legalForm'), registration: n('registration'), vatOnDebits: f.get('vatOnDebits') === 'on' }
+        : {}),
       reminderGraceDays: Number(f.get('reminderGraceDays')),
       reminderIntervalDays: Number(f.get('reminderIntervalDays')),
     });
@@ -61,7 +64,21 @@ export function BillingSettingsPage() {
           {t('settings.f.vatRegistered')}
         </label>
         {field('iban')}
-        <p className="muted wide">{t('settings.ibanHelp')}</p>
+        {d.country === 'FR' ? (
+          <>
+            {field('bic')}
+            {field('siren')}
+            {field('legalForm')}
+            {field('registration')}
+            <label className="check">
+              <input name="vatOnDebits" type="checkbox" defaultChecked={d.vatOnDebits} />
+              {t('settings.f.vatOnDebits')}
+            </label>
+            <p className="muted wide">{t('settings.frHelp')}</p>
+          </>
+        ) : (
+          <p className="muted wide">{t('settings.ibanHelp')}</p>
+        )}
         {field('reminderGraceDays', 'number')}
         {field('reminderIntervalDays', 'number')}
         <div className="actions wide">

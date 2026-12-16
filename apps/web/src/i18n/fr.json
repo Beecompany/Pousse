@@ -343,7 +343,8 @@
       "notes": "Remarques",
       "active": "Actif",
       "latitude": "Latitude",
-      "longitude": "Longitude"
+      "longitude": "Longitude",
+      "siren": "SIREN (client français)"
     },
     "kinds": {
       "b2b": "Professionnel",
@@ -507,7 +508,9 @@
     "noReference": "sans référence",
     "exportTitle": "Export pour la fiduciaire",
     "exportCsv": "Télécharger le journal des ventes (CSV)",
-    "exportHelp": "Factures et avoirs par taux de TVA, puis paiements reçus. S'ouvre dans Excel ; à transmettre à la fiduciaire ou à importer dans la comptabilité."
+    "exportHelp": "Factures et avoirs par taux de TVA, puis paiements reçus. S'ouvre dans Excel ; à transmettre à la fiduciaire ou à importer dans la comptabilité.",
+    "exportFec": "Écritures FEC (France)",
+    "facturx": "XML Factur-X"
   },
   "settings": {
     "title": "Paramètres",
@@ -522,11 +525,17 @@
       "vatRegistered": "Assujetti à la TVA",
       "iban": "IBAN ou QR-IBAN",
       "reminderGraceDays": "Délai de grâce avant le 1er rappel (jours)",
-      "reminderIntervalDays": "Intervalle entre rappels (jours)"
+      "reminderIntervalDays": "Intervalle entre rappels (jours)",
+      "bic": "BIC",
+      "siren": "SIREN",
+      "legalForm": "Forme juridique et capital (ex. SAS au capital de 5 000 €)",
+      "registration": "Immatriculation (ex. RCS Annecy 123 456 789)",
+      "vatOnDebits": "Option pour le paiement de la TVA d'après les débits"
     },
     "ibanHelp": "Avec un QR-IBAN, les factures portent une référence QR et les paiements sont attribués automatiquement à l'import camt.054. Avec un IBAN ordinaire, une référence créancier (RF) est utilisée.",
     "saved": "Enregistré.",
-    "billing": "Facturation"
+    "billing": "Facturation",
+    "frHelp": "Factures françaises au format Factur-X (PDF lisible avec le XML EN 16931 embarqué), prêtes à être déposées sur votre plateforme agréée. Mentions obligatoires ajoutées automatiquement : SIREN, catégorie d'opération, pénalités de retard et indemnité de 40 €."
   },
   "routes": {
     "title": "Tournées",

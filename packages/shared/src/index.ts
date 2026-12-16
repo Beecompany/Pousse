@@ -9,3 +9,5 @@ export * from './routing';
 export * from './hygiene';
 export * from './finance';
 export * from './forecast';
+export * from './france';
+export * from './facturx';

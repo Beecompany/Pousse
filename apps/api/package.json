@@ -17,10 +17,12 @@
     "@node-rs/argon2": "^2.2.2",
     "@pousse/shared": "workspace:*",
     "drizzle-orm": "^0.45.4",
+    "fast-xml-parser": "^5.12.1",
     "fastify": "^5.12.10",
     "pdfkit": "^0.21.0",
     "postgres": "^4.3.0",
     "qrcode": "^1.5.4",
+    "swissqrbill": "^4.4.4",
     "tsx": "^4.23.16",
     "zod": "^4.6.7"
   },

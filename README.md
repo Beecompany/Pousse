@@ -33,6 +33,11 @@ Toute nouvelle table métier doit recevoir sa politique dans une migration.
 - Ventes : produits et mélanges, grilles de prix, remises volume, prix négociés, clients,
   commandes internes et récurrentes, planification des semis depuis les commandes,
   portail B2B (prix du client, heure limite, modification et annulation).
+- Préparation et livraison : liste de récolte par lot, bon de livraison, étiquettes de boîtes
+  (lot du jour, DLC), emballages déduits, refus à la livraison, traçabilité lot → clients.
+- Facturation : factures avec QR-facture suisse (référence QR ou RF), par livraison ou
+  mensuelle, avoirs, paiements manuels et import camt.054, relances à 3 niveaux, journal
+  des ventes CSV pour la fiduciaire.
 
 ## Développement
 

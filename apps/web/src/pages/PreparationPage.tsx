@@ -1,0 +1,145 @@
+import { addDays } from '@pousse/shared';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { api } from '../lib/api';
+import { openPdf, type Preparation, usePreparation } from '../lib/billing';
+import { longDate, todayIso } from '../lib/format';
+import { errorText } from '../lib/sales';
+
+type PrepOrder = Preparation['orders'][number];
+
+/** Préparation des livraisons du jour : récolte par lot, BL, étiquettes, livraison. */
+export function PreparationPage({ canEdit }: { canEdit: boolean }) {
+  const { t } = useTranslation();
+  const [date, setDate] = useState(todayIso());
+  const prep = usePreparation(date);
+
+  return (
+    <section>
+      <div className="row">
+        <h1>{t('prep.title')}</h1>
+        <div className="actions">
+          <button className="secondary" onClick={() => setDate(addDays(date, -1))}>‹</button>
+          <input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} />
+          <button className="secondary" onClick={() => setDate(addDays(date, 1))}>›</button>
+        </div>
+      </div>
+      <p className="muted">{t('prep.subtitle', { date: longDate(date) })}</p>
+      {prep.isLoading && <p>{t('common.loading')}</p>}
+      {prep.isError && <p className="error">{t('common.error')}</p>}
+      {prep.data && (
+        <>
+          <h2>{t('prep.harvest', { date: longDate(prep.data.harvestDate) })}</h2>
+          {prep.data.harvest.length === 0 ? (
+            <p className="muted">{t('prep.nothing')}</p>
+          ) : (
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>{t('prep.variety')}</th>
+                    <th>{t('prep.lot')}</th>
+                    <th className="num">{t('prep.grams')}</th>
+                    <th className="num">{t('prep.trays')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {prep.data.harvest.map((h) => (
+                    <tr key={h.varietyId}>
+                      <td>{h.variety}</td>
+                      <td><code>{h.lot}</code></td>
+                      <td className="num">{h.grams.toLocaleString('fr-CH')} g</td>
+                      <td className="num">{h.trays}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <h2>{t('prep.orders', { count: prep.data.orders.length })}</h2>
+          {prep.data.orders.map((o) => (
+            <PrepCard key={o.id} order={o} canEdit={canEdit} />
+          ))}
+        </>
+      )}
+    </section>
+  );
+}
+
+function PrepCard({ order, canEdit }: { order: PrepOrder; canEdit: boolean }) {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const [qty, setQty] = useState<Record<string, number>>(() =>
+    Object.fromEntries(order.lines.map((l) => [l.id, l.deliveredQuantity ?? l.quantity])),
+  );
+  const act = useMutation({
+    mutationFn: (step: 'prepare' | 'deliver') =>
+      api(`/orders/${order.id}/${step}`, { method: 'POST', json: { lines: order.lines.map((l) => ({ lineId: l.id, quantity: qty[l.id] ?? l.quantity })) } }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['preparation'] }),
+  });
+  const editable = canEdit && (order.status === 'confirmed' || order.status === 'prepared');
+  const boxes = order.lines.some((l) => l.unit === 'box' || l.unit === 'piece');
+
+  return (
+    <div className="card">
+      <div className="row">
+        <div>
+          <strong>{order.customer}</strong> <span className="muted">{order.number}</span>
+          {order.zone && <span className="badge">{order.zone}</span>}
+          {order.deliveryWindow && <span className="muted"> · {order.deliveryWindow}</span>}
+        </div>
+        <span className={`badge status-${order.status}`}>{t(`orderStatus.${order.status}`)}</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>{t('orders.product')}</th>
+            <th className="num">{t('prep.ordered')}</th>
+            <th className="num">{order.status === 'confirmed' ? t('prep.prepared') : t('prep.delivered')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {order.lines.map((l) => (
+            <tr key={l.id}>
+              <td>{l.product}</td>
+              <td className="num">{l.quantity}</td>
+              <td className="num">
+                {editable ? (
+                  <input
+                    className="qty"
+                    type="number"
+                    min={0}
+                    step="any"
+                    value={qty[l.id] ?? ''}
+                    onChange={(e) => setQty({ ...qty, [l.id]: Number(e.target.value) })}
+                  />
+                ) : (
+                  (l.deliveredQuantity ?? l.quantity)
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div className="actions">
+        {editable && order.status === 'confirmed' && <button onClick={() => act.mutate('prepare')}>{t('prep.prepare')}</button>}
+        {editable && order.status === 'prepared' && (
+          <>
+            <button className="secondary" onClick={() => act.mutate('prepare')}>{t('prep.updatePrepared')}</button>
+            <button onClick={() => act.mutate('deliver')}>{t('prep.deliver')}</button>
+          </>
+        )}
+        {order.deliveryNoteNumber && (
+          <>
+            <button className="secondary" onClick={() => openPdf(`/orders/${order.id}/delivery-note.pdf`)}>
+              {t('prep.deliveryNote', { number: order.deliveryNoteNumber })}
+            </button>
+            {boxes && <button className="secondary" onClick={() => openPdf(`/orders/${order.id}/box-labels.pdf`)}>{t('prep.labels')}</button>}
+          </>
+        )}
+      </div>
+      {act.isError && <p className="error">{errorText(t, act.error)}</p>}
+    </div>
+  );
+}

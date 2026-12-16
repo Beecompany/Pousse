@@ -194,3 +194,41 @@ export const portalInviteSchema = z.object({
   email: z.email(),
   password: z.string().min(10).max(200),
 });
+
+// ---------------------------------------------------------------------------
+// Facturation
+// ---------------------------------------------------------------------------
+
+const optText = (max: number) => z.string().trim().max(max).nullable().optional();
+
+export const billingSettingsSchema = z.object({
+  legalName: optText(120),
+  address: optText(120),
+  postalCode: optText(16),
+  city: optText(60),
+  email: z.email().nullable().optional().or(z.literal('').transform(() => null)),
+  phone: optText(40),
+  vatNumber: optText(40),
+  vatRegistered: z.boolean(),
+  iban: optText(42),
+  reminderGraceDays: z.number().int().min(0).max(60),
+  reminderIntervalDays: z.number().int().min(5).max(60),
+});
+export type BillingSettings = z.infer<typeof billingSettingsSchema>;
+
+export const invoiceRunSchema = z.object({
+  until: z.iso.date(),
+  issueDate: z.iso.date(),
+  customerId: z.uuid().optional(),
+});
+
+export const paymentInputSchema = z.object({
+  amount: z.number().positive(),
+  paidOn: z.iso.date(),
+  note: z.string().max(200).optional(),
+});
+
+export const creditNoteSchema = z.object({
+  reason: z.string().trim().min(3).max(300),
+  issueDate: z.iso.date().optional(),
+});

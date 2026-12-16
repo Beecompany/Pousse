@@ -75,6 +75,10 @@ export async function getOrder(tx: Tx, id: string) {
       note: orders.note,
       totalExclVat: orders.totalExclVat,
       createdAt: orders.createdAt,
+      deliveryNoteNumber: orders.deliveryNoteNumber,
+      preparedAt: orders.preparedAt,
+      deliveredAt: orders.deliveredAt,
+      invoiceId: orders.invoiceId,
     })
     .from(orders)
     .innerJoin(customers, eq(customers.id, orders.customerId))
@@ -100,6 +104,8 @@ export async function orderLinesOf(tx: Tx, orderIds: string[]) {
       discountPercent: orderLines.discountPercent,
       vatRate: orderLines.vatRate,
       lineTotal: orderLines.lineTotal,
+      harvestLots: orderLines.harvestLots,
+      bestBefore: orderLines.bestBefore,
     })
     .from(orderLines)
     .innerJoin(products, eq(products.id, orderLines.productId))

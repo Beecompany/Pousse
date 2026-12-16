@@ -15,7 +15,18 @@ const existing = await db.select().from(tenants).where(eq(tenants.slug, 'charmey
 if (existing.length === 0) {
   const [tenant] = await db
     .insert(tenants)
-    .values({ name: 'Micropousses Charmey', slug: 'charmey', country: 'CH', currency: 'CHF' })
+    .values({
+      name: 'Micropousses Charmey',
+      slug: 'charmey',
+      country: 'CH',
+      currency: 'CHF',
+      // Coordonnées fictives ; QR-IBAN d'exemple de SIX (à remplacer).
+      legalName: 'Micropousses Charmey (démo)',
+      address: 'Route de démonstration 1',
+      postalCode: '1637',
+      city: 'Charmey',
+      iban: 'CH4431999123000889012',
+    })
     .returning();
   const [user] = await db
     .insert(users)

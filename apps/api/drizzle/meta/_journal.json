@@ -36,6 +36,13 @@
       "when": 1797379075367,
       "tag": "0004_ventes",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797379621748,
+      "tag": "0005_facturation",
+      "breakpoints": true
     }
   ]
 }

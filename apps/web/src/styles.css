@@ -82,3 +82,4 @@ form.inline input { width: 8rem; min-height: 38px; padding: 0.4rem; }
 form.inline button { min-height: 38px; padding: 0.4rem 0.8rem; }
 main h2 { margin-top: 1.5rem; }
 th.num { text-align: right; }
+.pending { background: #fff4d6; border-left: 6px solid #e0a800; }

@@ -112,7 +112,12 @@
       "closed": "Plateau déjà récolté ou perdu",
       "invalid_input": "Code invalide",
       "unknown": "Erreur"
-    }
+    },
+    "queued": "{{code}} gardé hors ligne, envoi au retour du réseau",
+    "pending_one": "{{count}} scan en attente d'envoi (hors ligne)",
+    "pending_other": "{{count}} scans en attente d'envoi (hors ligne)",
+    "flushed_one": "{{count}} scan hors ligne envoyé",
+    "flushed_other": "{{count}} scans hors ligne envoyés"
   },
   "loss": {
     "mold": "Moisissure",

@@ -7,6 +7,7 @@ import { createDb } from './db/client';
 import { memberships, tenants, users } from './db/schema';
 import { hashPassword } from './lib/auth';
 import { todayIso } from './lib/dates';
+import { scanTime } from './routes/production';
 import { addDays } from '@pousse/shared';
 
 const owner = createDb(process.env.DATABASE_OWNER_URL!);
@@ -89,6 +90,24 @@ describe('semis et plateaux', () => {
     const s = (await post('/sowings', { varietyId: radis, harvestDate: '2027-04-10', trayCount: 1 })).json();
     expect((await post('/trays/loss', { code: s.trays[0].code, cause: 'mold' })).statusCode).toBe(200);
     expect((await post('/trays/scan', { code: s.trays[0].code, step: 'sow' })).json()).toMatchObject({ error: 'closed' });
+  });
+});
+
+describe('scans hors ligne', () => {
+  it('garde l’heure réelle du scan, bornée à 7 jours', async () => {
+    const now = new Date('2027-03-10T12:00:00Z');
+    expect(scanTime('2027-03-10T08:00:00+01:00', now).toISOString()).toBe('2027-03-10T07:00:00.000Z');
+    expect(scanTime('2027-03-11T08:00:00Z', now)).toBe(now);
+    expect(scanTime('2027-03-01T08:00:00Z', now)).toBe(now);
+    expect(scanTime(undefined, now)).toBe(now);
+  });
+
+  it('enregistre l’étape à l’heure du scan', async () => {
+    const s = (await post('/sowings', { varietyId: radis, harvestDate: '2027-04-10', trayCount: 1 })).json();
+    const at = new Date(Date.now() - 3 * 3_600_000).toISOString();
+    expect((await post('/trays/scan', { code: s.trays[0].code, step: 'sow', scannedAt: at })).statusCode).toBe(200);
+    const rows = await owner.db.execute(sql`select e.at from tray_events e join trays t on t.id = e.tray_id where t.code = ${s.trays[0].code}`);
+    expect(new Date(rows[0]!.at as string).toISOString()).toBe(at);
   });
 });
 

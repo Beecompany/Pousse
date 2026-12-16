@@ -26,6 +26,17 @@ import { trayLabelsPdf } from '../lib/labels';
 
 const isIsoDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
 
+/**
+ * Heure d'un scan envoyé après coup (mode hors ligne). Bornée : pas dans le
+ * futur, pas plus de 7 jours en arrière ; sinon l'heure de réception.
+ */
+export function scanTime(scannedAt: string | undefined, now = new Date()): Date {
+  if (!scannedAt) return now;
+  const t = new Date(scannedAt);
+  if (Number.isNaN(t.getTime()) || t > now || now.getTime() - t.getTime() > 7 * 86_400_000) return now;
+  return t;
+}
+
 function invalid(reply: FastifyReply, issues?: unknown) {
   return reply.code(400).send({ error: 'invalid_input', issues });
 }
@@ -40,6 +51,7 @@ async function applyStep(
     userId: string;
     weightGrams?: number;
     harvestLot?: string;
+    at?: Date;
     sowing: { varietyId: string; varietyName: string; seedGramsPerTray: number; seedLotId: string | null };
   },
 ) {
@@ -49,13 +61,15 @@ async function applyStep(
     .update(trays)
     .set({
       status: check.next,
-      updatedAt: new Date(),
+      updatedAt: opts.at ?? new Date(),
       ...(step === 'harvest' ? { harvestWeightGrams: opts.weightGrams ?? null, harvestLot: opts.harvestLot } : {}),
     })
     .where(eq(trays.id, tray.id));
-  await tx.insert(trayEvents).values({ trayId: tray.id, step, weightGrams: opts.weightGrams ?? null, userId: opts.userId });
+  await tx
+    .insert(trayEvents)
+    .values({ trayId: tray.id, step, weightGrams: opts.weightGrams ?? null, userId: opts.userId, at: opts.at ?? new Date() });
   if (step === 'sow') {
-    await consumeAtSowing(tx, { trayId: tray.id, ...opts.sowing, userId: opts.userId, today: todayIso() });
+    await consumeAtSowing(tx, { trayId: tray.id, ...opts.sowing, userId: opts.userId, today: todayIso('Europe/Zurich', opts.at) });
   }
   return null;
 }
@@ -236,6 +250,7 @@ export async function productionRoutes(app: FastifyInstance) {
     const body = scanInputSchema.safeParse(req.body);
     if (!body.success) return invalid(reply, body.error.issues);
     const { code, step, weightGrams } = body.data;
+    const at = scanTime(body.data.scannedAt);
     return withTenant(app.db, req.auth.tenantId, async (tx) => {
       const [t] = await tx
         .select({
@@ -257,8 +272,9 @@ export async function productionRoutes(app: FastifyInstance) {
         .where(eq(trays.code, code))
         .for('update', { of: trays });
       if (!t) throw new HttpError(404, 'tray_not_found');
-      const harvestLot = step === 'harvest' ? harvestLotCode(t.varietyCode, todayIso()) : undefined;
+      const harvestLot = step === 'harvest' ? harvestLotCode(t.varietyCode, todayIso('Europe/Zurich', at)) : undefined;
       const refused = await applyStep(tx, t, step, {
+        at,
         needsSoak: t.soakHours > 0,
         userId: req.auth.userId,
         weightGrams,
@@ -274,12 +290,13 @@ export async function productionRoutes(app: FastifyInstance) {
     const body = lossInputSchema.safeParse(req.body);
     if (!body.success) return invalid(reply, body.error.issues);
     const { code, cause, note } = body.data;
+    const at = scanTime(body.data.scannedAt);
     return withTenant(app.db, req.auth.tenantId, async (tx) => {
       const [t] = await tx.select().from(trays).where(eq(trays.code, code)).for('update');
       if (!t) throw new HttpError(404, 'tray_not_found');
       if (t.status === 'harvested' || t.status === 'lost') throw new HttpError(409, 'closed');
-      await tx.update(trays).set({ status: 'lost', lossCause: cause, updatedAt: new Date() }).where(eq(trays.id, t.id));
-      await tx.insert(trayEvents).values({ trayId: t.id, lossCause: cause, note, userId: req.auth.userId });
+      await tx.update(trays).set({ status: 'lost', lossCause: cause, updatedAt: at }).where(eq(trays.id, t.id));
+      await tx.insert(trayEvents).values({ trayId: t.id, lossCause: cause, note, userId: req.auth.userId, at });
       return { code, status: 'lost' };
     });
   });

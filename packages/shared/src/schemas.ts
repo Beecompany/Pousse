@@ -54,6 +54,8 @@ export const scanInputSchema = z.object({
   step: z.enum(STEPS),
   /** Poids récolté en grammes (étape récolte). */
   weightGrams: z.number().positive().max(10_000).optional(),
+  /** Heure réelle du scan, si enregistré hors ligne puis envoyé plus tard. */
+  scannedAt: z.iso.datetime({ offset: true }).optional(),
 });
 export type ScanInput = z.infer<typeof scanInputSchema>;
 
@@ -61,6 +63,7 @@ export const lossInputSchema = z.object({
   code: z.string().trim().toUpperCase().min(3).max(20),
   cause: z.enum(LOSS_CAUSES),
   note: z.string().max(500).optional(),
+  scannedAt: z.iso.datetime({ offset: true }).optional(),
 });
 export type LossInput = z.infer<typeof lossInputSchema>;
 

@@ -2,6 +2,7 @@ import { LOSS_CAUSES, type LossCause, type Step, STEPS } from '@pousse/shared';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, ApiError } from '../lib/api';
+import { enqueue, flushQueue, isNetworkError, onQueueChange, readQueue } from '../lib/offlineQueue';
 
 interface LogEntry {
   id: number;
@@ -28,22 +29,61 @@ export function ScanPage() {
 
   useEffect(() => input.current?.focus(), [mode]);
 
+  // Scans en attente d'envoi, et envoi automatique au retour du réseau.
+  const [pending, setPending] = useState(() => readQueue().length);
+  useEffect(() => {
+    const off = onQueueChange(setPending);
+    const flush = async () => {
+      const r = await flushQueue();
+      if (r.sent || r.refused.length) {
+        setLog((l) => [
+          ...r.refused.map((x) => ({ id: ++seq.current, ok: false, text: `${x.code} : ${t(`scan.errors.${x.error}`, { defaultValue: t('scan.errors.unknown') })}` })),
+          { id: ++seq.current, ok: true, text: t('scan.flushed', { count: r.sent }) },
+          ...l,
+        ]);
+      }
+    };
+    void flush();
+    window.addEventListener('online', flush);
+    const timer = window.setInterval(flush, 30_000);
+    return () => {
+      off();
+      window.removeEventListener('online', flush);
+      window.clearInterval(timer);
+    };
+  }, [t]);
+
   async function record(code: string) {
     const entry = (ok: boolean, text: string) => setLog((l) => [{ id: ++seq.current, ok, text }, ...l].slice(0, 30));
+    const scannedAt = new Date().toISOString();
+    const path = mode === 'loss' ? ('/trays/loss' as const) : ('/trays/scan' as const);
+    const body =
+      mode === 'loss'
+        ? { code, cause, scannedAt }
+        : { code, step: mode, scannedAt, ...(mode === 'harvest' && weight ? { weightGrams: Number(weight) } : {}) };
+    // Hors ligne, ou d'autres scans attendent déjà : on garde l'ordre.
+    if (!navigator.onLine || readQueue().length > 0) {
+      enqueue({ path, body });
+      entry(true, t('scan.queued', { code }));
+      setWeight('');
+      return;
+    }
     try {
       if (mode === 'loss') {
-        await api('/trays/loss', { method: 'POST', json: { code, cause } });
+        await api(path, { method: 'POST', json: body });
         entry(true, t('scan.lostOk', { code }));
       } else {
-        const r = await api<{ code: string; variety: string; harvestLot?: string }>('/trays/scan', {
-          method: 'POST',
-          json: { code, step: mode, ...(mode === 'harvest' && weight ? { weightGrams: Number(weight) } : {}) },
-        });
+        const r = await api<{ code: string; variety: string; harvestLot?: string }>(path, { method: 'POST', json: body });
         const lot = r.harvestLot ? ` · ${t('scan.okLot', { lot: r.harvestLot })}` : '';
         entry(true, t('scan.ok', { code: r.code, variety: r.variety, step: t(`steps.${mode}`) }) + lot);
         setWeight('');
       }
     } catch (e) {
+      if (isNetworkError(e)) {
+        enqueue({ path, body });
+        entry(true, t('scan.queued', { code }));
+        return;
+      }
       const key = e instanceof ApiError ? e.code : 'unknown';
       entry(false, `${code} : ${t(`scan.errors.${key}`, { defaultValue: t('scan.errors.unknown') })}`);
     }
@@ -61,6 +101,7 @@ export function ScanPage() {
     <section>
       <h1>{t('scan.title')}</h1>
       <p className="muted">{t('scan.intro')}</p>
+      {pending > 0 && <div className="card pending">{t('scan.pending', { count: pending })}</div>}
       <div className="segmented">
         {STEPS.map((s) => (
           <button key={s} className={mode === s ? '' : 'secondary'} onClick={() => setMode(s)}>{t(`steps.${s}`)}</button>

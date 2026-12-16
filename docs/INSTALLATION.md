@@ -54,7 +54,7 @@ navigateur ──HTTPS──> nginx de Hestia (certificat Let's Encrypt géré p
   vers Pousse, demande le certificat Let's Encrypt et force le HTTPS. Le domaine apparaît
   ensuite dans l'onglet Web de Hestia ; n'y changez pas le modèle nginx.
 - Avant de lancer le script : créer l'enregistrement DNS A du sous-domaine vers le serveur
-  (dans la zone DNS de Hestia si elle gère `micropousses.ch`, sinon chez le registraire).
+  (chez Cloudflare pour `micropousses.ch` : voir « DNS chez Cloudflare »).
   Si le DNS n'est pas prêt, le script donne la commande pour obtenir le certificat plus tard.
 - Pare-feu : rien à ouvrir, Pousse n'écoute que sur 127.0.0.1. Si un redémarrage du pare-feu
   de Hestia coupe le réseau des conteneurs (Pousse inaccessible, erreur 502), lancer
@@ -66,6 +66,35 @@ et `pousse.stpl` dans `/usr/local/hestia/data/templates/web/nginx/` en remplaça
 `__POUSSE_PORT__` par `3080`, choisir ce modèle comme « Proxy Template » du domaine, activer
 SSL + Let's Encrypt, puis dans `.env` : `COMPOSE_FILE=docker-compose.yml:docker-compose.hestia.yml`,
 `DOMAIN=:80`, `WEB_PORT=3080`.
+
+## DNS chez Cloudflare
+
+1. Dans Cloudflare, zone `micropousses.ch`, DNS > Records > Add record : type `A`, nom `soft`
+   (et `dev` pour l'instance d'essais), adresse IPv4 du serveur, **Proxy status : DNS only**
+   (nuage gris). Attendre qu'il réponde : `getent hosts soft.micropousses.ch` sur le serveur.
+2. Lancer l'installation : Hestia obtient le certificat Let's Encrypt directement.
+3. Vérifier `https://soft.micropousses.ch` (cadenas, connexion).
+4. Facultatif, pour cacher l'adresse du serveur et profiter de la protection Cloudflare :
+   - SSL/TLS > Overview : mode **Full (strict)** (jamais « Flexible », qui ferait des boucles de
+     redirection) ;
+   - repasser l'enregistrement en **Proxied** (nuage orange).
+
+   Les renouvellements Let's Encrypt de Hestia passent alors par Cloudflare sans réglage de plus.
+   Pour un souci de certificat, repasser en nuage gris le temps de relancer
+   `v-add-letsencrypt-domain`.
+
+Ce qui est déjà prévu côté Pousse :
+- l'API répond `Cache-Control: private, no-store` (factures PDF, exports jamais mis en cache par
+  Cloudflare) ; `index.html` et `sw.js` sont toujours revérifiés, les fichiers `/assets` hachés
+  sont mis en cache longtemps : une mise à jour est visible tout de suite ;
+- l'adresse IP réelle des visiteurs est connue (Hestia lit `CF-Connecting-IP`), donc la limite de
+  tentatives de connexion vise le bon appareil et non Cloudflare ;
+- Pousse n'utilise pas de WebSocket et les envois restent sous la limite de 100 Mo de Cloudflare.
+
+À éviter dans Cloudflare : « Rocket Loader », « Cache Everything » ou une règle de cache sur
+`/api/*`, « Email Address Obfuscation » (modifie les pages). Le capteur de température envoie
+ses mesures en HTTPS vers `/api/...` : s'il est bloqué par « Bot Fight Mode », désactiver ce
+réglage ou laisser le nuage gris.
 
 ## Deux instances : production et essais
 

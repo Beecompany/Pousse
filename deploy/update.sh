@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Mise à jour de Pousse : sauvegarde, dernière version de main, reconstruction.
+# Mise à jour de Pousse : sauvegarde, dernière version de la branche suivie (main en production), reconstruction.
 # Les migrations de la base sont appliquées au démarrage de l'API.
 set -euo pipefail
 cd "$(dirname "$0")/.."

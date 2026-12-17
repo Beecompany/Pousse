@@ -9,7 +9,7 @@ const KEY = 'pousse.offlineScans.v1';
 
 export interface QueuedScan {
   id: string;
-  path: '/trays/scan' | '/trays/loss';
+  path: '/trays/scan' | '/trays/loss' | '/trays/place';
   body: Record<string, unknown> & { code: string; scannedAt: string };
 }
 

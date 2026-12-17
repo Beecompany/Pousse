@@ -233,9 +233,36 @@ export const trays = pgTable(
     harvestWeightGrams: numeric('harvest_weight_grams', { precision: 8, scale: 1, mode: 'number' }),
     harvestLot: text('harvest_lot'),
     lossCause: lossCauseEnum('loss_cause'),
+    /** Niveau d'étagère où le plateau est posé (vidé à la récolte ou à la perte). */
+    shelfLevelId: uuid('shelf_level_id').references((): AnyPgColumn => shelfLevels.id, { onDelete: 'set null' }),
+    placedAt: timestamp('placed_at', { withTimezone: true }),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [uniqueIndex('trays_code_idx').on(t.code), index('trays_sowing_idx').on(t.sowingId)],
+  (t) => [uniqueIndex('trays_code_idx').on(t.code), index('trays_sowing_idx').on(t.sowingId), index('trays_shelf_level_idx').on(t.shelfLevelId)],
+);
+
+/**
+ * Niveau d'étagère (emplacement), identifié par le QR de son étiquette.
+ * Unité de l'arrosage automatique à venir.
+ */
+export const shelfLevels = pgTable(
+  'shelf_levels',
+  {
+    id: id(),
+    tenantId: tenantId(),
+    code: text('code').notNull(),
+    /** Chambre ou zone, ex. « CF2 ». */
+    room: text('room').notNull(),
+    /** Étagère, ex. « E1 ». */
+    rack: text('rack').notNull(),
+    /** 1 = niveau du bas. */
+    level: integer('level').notNull(),
+    /** Plateaux 10×20 qui tiennent sur le niveau. */
+    capacity: integer('capacity').notNull().default(4),
+    active: boolean('active').notNull().default(true),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex('shelf_levels_code_idx').on(t.code), uniqueIndex('shelf_levels_position_idx').on(t.tenantId, t.room, t.rack, t.level)],
 );
 
 /** Historique : chaque étape ou perte enregistrée, avec l'heure et la personne. */
@@ -249,6 +276,8 @@ export const trayEvents = pgTable(
     lossCause: lossCauseEnum('loss_cause'),
     weightGrams: numeric('weight_grams', { precision: 8, scale: 1, mode: 'number' }),
     note: text('note'),
+    /** Niveau où se trouvait (ou est posé) le plateau lors de l'événement. */
+    shelfLevelId: uuid('shelf_level_id').references(() => shelfLevels.id, { onDelete: 'set null' }),
     userId: uuid('user_id').notNull().references(() => users.id),
     at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
   },

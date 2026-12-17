@@ -61,6 +61,8 @@ export const scanInputSchema = z.object({
   weightGrams: z.number().positive().max(10_000).optional(),
   /** Heure réelle du scan, si enregistré hors ligne puis envoyé plus tard. */
   scannedAt: z.iso.datetime({ offset: true }).optional(),
+  /** Niveau d'étagère scanné juste avant : le plateau y est posé. */
+  levelCode: z.string().trim().toUpperCase().min(3).max(20).optional(),
 });
 export type ScanInput = z.infer<typeof scanInputSchema>;
 
@@ -71,6 +73,28 @@ export const lossInputSchema = z.object({
   scannedAt: z.iso.datetime({ offset: true }).optional(),
 });
 export type LossInput = z.infer<typeof lossInputSchema>;
+
+/** Pose ou déplacement d'un plateau sur un niveau d'étagère, sans changer d'étape. */
+export const placeInputSchema = z.object({
+  code: z.string().trim().toUpperCase().min(3).max(20),
+  levelCode: z.string().trim().toUpperCase().min(3).max(20),
+  scannedAt: z.iso.datetime({ offset: true }).optional(),
+});
+export type PlaceInput = z.infer<typeof placeInputSchema>;
+
+/** Création d'une étagère : ses niveaux sont numérotés de 1 (en bas) à n. */
+export const shelfRackInputSchema = z.object({
+  room: z.string().trim().min(1).max(30),
+  rack: z.string().trim().min(1).max(30),
+  levels: z.number().int().min(1).max(12),
+  capacity: z.number().int().min(1).max(20),
+});
+export type ShelfRackInput = z.infer<typeof shelfRackInputSchema>;
+
+export const shelfLevelUpdateSchema = z.object({
+  capacity: z.number().int().min(1).max(20).optional(),
+  active: z.boolean().optional(),
+});
 
 /** Validation groupée d'une tâche du jour : tous les plateaux d'un semis. */
 export const completeStepSchema = z.object({

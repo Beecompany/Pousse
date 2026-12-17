@@ -22,6 +22,7 @@ import { HttpError } from '../lib/errors';
 import { createSowing } from '../lib/sowings';
 import { consumeAtSowing, ensureSeedItem } from '../lib/stock';
 import { trayLabelsPdf } from '../lib/labels';
+import { findLevel, levelLoad } from '../lib/shelves';
 
 const isIsoDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
 
@@ -43,9 +44,11 @@ function invalid(reply: FastifyReply, issues?: unknown) {
 /** Enregistre une étape sur un plateau (statut + historique). Renvoie le motif de refus éventuel. */
 async function applyStep(
   tx: Tx,
-  tray: { id: string; status: TrayStatus },
+  tray: { id: string; status: TrayStatus; shelfLevelId: string | null },
   step: Step,
   opts: {
+    /** Niveau d'étagère où poser le plateau (ignoré à la récolte). */
+    placeOn?: string;
     needsSoak: boolean;
     userId: string;
     weightGrams?: number;
@@ -56,17 +59,26 @@ async function applyStep(
 ) {
   const check = checkStep(tray.status, step, opts.needsSoak);
   if (!check.ok) return check.reason;
+  const at = opts.at ?? new Date();
+  const placeOn = step === 'harvest' ? undefined : opts.placeOn;
   await tx
     .update(trays)
     .set({
       status: check.next,
-      updatedAt: opts.at ?? new Date(),
-      ...(step === 'harvest' ? { harvestWeightGrams: opts.weightGrams ?? null, harvestLot: opts.harvestLot } : {}),
+      updatedAt: at,
+      ...(placeOn ? { shelfLevelId: placeOn, placedAt: at } : {}),
+      // Récolté : le niveau se libère ; l'historique garde où il était.
+      ...(step === 'harvest' ? { harvestWeightGrams: opts.weightGrams ?? null, harvestLot: opts.harvestLot, shelfLevelId: null } : {}),
     })
     .where(eq(trays.id, tray.id));
-  await tx
-    .insert(trayEvents)
-    .values({ trayId: tray.id, step, weightGrams: opts.weightGrams ?? null, userId: opts.userId, at: opts.at ?? new Date() });
+  await tx.insert(trayEvents).values({
+    trayId: tray.id,
+    step,
+    weightGrams: opts.weightGrams ?? null,
+    shelfLevelId: placeOn ?? tray.shelfLevelId,
+    userId: opts.userId,
+    at,
+  });
   if (step === 'sow') {
     await consumeAtSowing(tx, { trayId: tray.id, ...opts.sowing, userId: opts.userId, today: todayIso('Europe/Zurich', opts.at) });
   }
@@ -188,7 +200,7 @@ export async function productionRoutes(app: FastifyInstance) {
         .where(eq(sowings.id, req.params.id));
       if (!s) throw new HttpError(404, 'not_found');
       const list = await tx
-        .select({ id: trays.id, status: trays.status })
+        .select({ id: trays.id, status: trays.status, shelfLevelId: trays.shelfLevelId })
         .from(trays)
         .where(and(eq(trays.sowingId, s.id), sql`${trays.status} not in ('lost', 'harvested')`))
         .for('update');
@@ -213,13 +225,15 @@ export async function productionRoutes(app: FastifyInstance) {
   app.post('/trays/scan', async (req, reply) => {
     const body = scanInputSchema.safeParse(req.body);
     if (!body.success) return invalid(reply, body.error.issues);
-    const { code, step, weightGrams } = body.data;
+    const { code, step, weightGrams, levelCode } = body.data;
     const at = scanTime(body.data.scannedAt);
     return withTenant(app.db, req.auth.tenantId, async (tx) => {
+      const level = levelCode && step !== 'harvest' ? await findLevel(tx, levelCode) : undefined;
       const [t] = await tx
         .select({
           id: trays.id,
           status: trays.status,
+          shelfLevelId: trays.shelfLevelId,
           soakHours: varieties.soakHours,
           varietyCode: varieties.code,
           variety: varieties.name,
@@ -239,6 +253,7 @@ export async function productionRoutes(app: FastifyInstance) {
       const harvestLot = step === 'harvest' ? harvestLotCode(t.varietyCode, todayIso('Europe/Zurich', at)) : undefined;
       const refused = await applyStep(tx, t, step, {
         at,
+        placeOn: level?.id,
         needsSoak: t.soakHours > 0,
         userId: req.auth.userId,
         weightGrams,
@@ -246,7 +261,7 @@ export async function productionRoutes(app: FastifyInstance) {
         sowing: t.sowing,
       });
       if (refused) throw new HttpError(409, refused, { status: t.status, variety: t.variety });
-      return { code, variety: t.variety, step, harvestLot };
+      return { code, variety: t.variety, step, harvestLot, level: level ? await levelLoad(tx, level) : undefined };
     });
   });
 
@@ -259,8 +274,8 @@ export async function productionRoutes(app: FastifyInstance) {
       const [t] = await tx.select().from(trays).where(eq(trays.code, code)).for('update');
       if (!t) throw new HttpError(404, 'tray_not_found');
       if (t.status === 'harvested' || t.status === 'lost') throw new HttpError(409, 'closed');
-      await tx.update(trays).set({ status: 'lost', lossCause: cause, updatedAt: at }).where(eq(trays.id, t.id));
-      await tx.insert(trayEvents).values({ trayId: t.id, lossCause: cause, note, userId: req.auth.userId, at });
+      await tx.update(trays).set({ status: 'lost', lossCause: cause, updatedAt: at, shelfLevelId: null }).where(eq(trays.id, t.id));
+      await tx.insert(trayEvents).values({ trayId: t.id, lossCause: cause, note, shelfLevelId: t.shelfLevelId, userId: req.auth.userId, at });
       return { code, status: 'lost' };
     });
   });

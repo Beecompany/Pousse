@@ -146,3 +146,66 @@ describe('tâches du jour', () => {
     expect(rows.map((r) => r.w)).toEqual([350, 350]);
   });
 });
+
+describe('emplacement des plateaux (niveaux d’étagère)', () => {
+  const patch = (url: string, payload: unknown) => app.inject({ method: 'PATCH', url: `/api${url}`, headers, payload: payload as object });
+
+  it('crée une étagère et ses niveaux, refuse un doublon, imprime les étiquettes', async () => {
+    const r = await post('/shelf-levels', { room: 'CF2', rack: 'E1', levels: 3, capacity: 2 });
+    expect(r.statusCode).toBe(201);
+    const levels = r.json();
+    expect(levels.map((l: { name: string }) => l.name)).toEqual(['CF2 · E1 · niveau 1', 'CF2 · E1 · niveau 2', 'CF2 · E1 · niveau 3']);
+    expect(levels[0].code).toMatch(/^N-/);
+    expect((await post('/shelf-levels', { room: 'CF2', rack: 'E1', levels: 2, capacity: 4 })).json()).toMatchObject({ error: 'rack_exists' });
+    const pdf = await get('/shelf-levels/labels.pdf?room=CF2&rack=E1');
+    expect(pdf.headers['content-type']).toContain('application/pdf');
+  });
+
+  it('pose les plateaux au passage en lumière, signale le trop-plein, libère à la récolte', async () => {
+    const [n1, n2] = (await get('/shelf-levels')).json().filter((l: { room: string; rack: string }) => l.room === 'CF2' && l.rack === 'E1');
+    const s = (await post('/sowings', { varietyId: radis, harvestDate: '2027-05-10', trayCount: 3 })).json();
+    const codes: string[] = s.trays.map((t: { code: string }) => t.code);
+    for (const code of codes) expect((await post('/trays/scan', { code, step: 'sow' })).statusCode).toBe(200);
+
+    const a = (await post('/trays/scan', { code: codes[0], step: 'light', levelCode: n1.code.toLowerCase() })).json();
+    expect(a.level).toMatchObject({ name: 'CF2 · E1 · niveau 1', count: 1, capacity: 2, over: false });
+    await post('/trays/scan', { code: codes[1], step: 'light', levelCode: n1.code });
+    const c = (await post('/trays/scan', { code: codes[2], step: 'light', levelCode: n1.code })).json();
+    expect(c.level).toMatchObject({ count: 3, over: true });
+
+    // Déplacement d'un plateau sans changer d'étape.
+    const m = await post('/trays/place', { code: codes[2], levelCode: n2.code });
+    expect(m.json().level).toMatchObject({ name: 'CF2 · E1 · niveau 2', count: 1 });
+    expect((await get(`/trays/${codes[2]}`)).json()).toMatchObject({ level: 'CF2 · E1 · niveau 2', status: 'light' });
+
+    const list = (await get('/shelf-levels')).json();
+    const l1 = list.find((l: { id: string }) => l.id === n1.id);
+    expect(l1).toMatchObject({ count: 2, free: 0, over: false, nextHarvest: '2027-05-10' });
+    expect(l1.trays.map((t: { code: string }) => t.code).sort()).toEqual([codes[0], codes[1]].sort());
+
+    // Récolte : le niveau se libère, l'historique garde l'emplacement.
+    expect((await post('/trays/scan', { code: codes[0], step: 'harvest', levelCode: n2.code })).statusCode).toBe(200);
+    expect((await get(`/trays/${codes[0]}`)).json()).toMatchObject({ level: null, status: 'harvested' });
+    const ev = await owner.db.execute(sql`select e.shelf_level_id from tray_events e join trays t on t.id = e.tray_id where t.code = ${codes[0]} and e.step = 'harvest'`);
+    expect(ev[0]).toMatchObject({ shelf_level_id: n1.id });
+
+    // Perte : libère aussi.
+    await post('/trays/loss', { code: codes[1], cause: 'mold' });
+    expect((await get('/shelf-levels')).json().find((l: { id: string }) => l.id === n1.id).count).toBe(0);
+  });
+
+  it('refuse un niveau inconnu, inactif ou d’un autre producteur, et un plateau non semé', async () => {
+    const [n3] = (await get('/shelf-levels')).json().filter((l: { room: string; rack: string; level: number }) => l.room === 'CF2' && l.level === 3);
+    const s = (await post('/sowings', { varietyId: radis, harvestDate: '2027-05-11', trayCount: 1 })).json();
+    const code = s.trays[0].code;
+    expect((await post('/trays/place', { code, levelCode: n3.code })).json()).toMatchObject({ error: 'not_sown' });
+    await post('/trays/scan', { code, step: 'sow' });
+    expect((await post('/trays/scan', { code, step: 'light', levelCode: 'N-2222222' })).json()).toMatchObject({ error: 'level_not_found' });
+    // Le refus annule tout : l'étape n'a pas été enregistrée.
+    expect((await get(`/trays/${code}`)).json().status).toBe('sown');
+    expect((await post('/trays/place', { code, levelCode: n3.code }, otherHeaders)).statusCode).toBe(404);
+    expect((await patch(`/shelf-levels/${n3.id}`, { active: false })).statusCode).toBe(200);
+    expect((await post('/trays/place', { code, levelCode: n3.code })).json()).toMatchObject({ error: 'level_inactive' });
+    expect((await get('/shelf-levels', otherHeaders)).json()).toEqual([]);
+  });
+});

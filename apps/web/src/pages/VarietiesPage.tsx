@@ -2,6 +2,7 @@ import { type Variety, type VarietyInput, varietyInputSchema } from '@pousse/sha
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { api, ApiError } from '../lib/api';
 import { useVarieties } from '../lib/varieties';
 
@@ -39,6 +40,7 @@ export function VarietiesPage({ canEdit }: { canEdit: boolean }) {
     <section>
       <div className="row">
         <h1>{t('varieties.title')}</h1>
+        {!editing && <Link to="/semences">{t('varieties.seedCatalog')}</Link>}
         {canEdit && !editing && <button onClick={() => setEditing('new')}>{t('varieties.add')}</button>}
       </div>
       {editing && (
@@ -63,7 +65,12 @@ export function VarietiesPage({ canEdit }: { canEdit: boolean }) {
                 <tr key={v.id} className={v.active ? '' : 'dim'}>
                   <td>{v.name}{!v.active && <small> ({t('varieties.inactive')})</small>}</td>
                   <td>{v.code}</td>
-                  {NUMBER_FIELDS.map((f) => <td key={f} className="num">{v[f]}</td>)}
+                  {NUMBER_FIELDS.map((f) => (
+                    <td key={f} className="num">
+                      {v[f]}
+                      {v.estimatedFields.includes(f) && <abbr title={t('varieties.estimated')}>*</abbr>}
+                    </td>
+                  ))}
                   {canEdit && <td><button className="link" onClick={() => setEditing(v)}>{t('varieties.edit')}</button></td>}
                 </tr>
               ))}
@@ -71,6 +78,7 @@ export function VarietiesPage({ canEdit }: { canEdit: boolean }) {
           </table>
         </div>
       )}
+      {list.data?.some((v) => v.estimatedFields.length > 0) && <p className="muted">{t('varieties.estimatedLegend')}</p>}
     </section>
   );
 }

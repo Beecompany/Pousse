@@ -160,3 +160,8 @@ form.inline label.check input, label.check input[type='checkbox'] { width: auto;
 .level-banner.muted { border-left-color: #ccc; }
 .danger-text { color: var(--danger); font-weight: 600; }
 td input.tiny, input.tiny { width: 4rem !important; min-height: 0; padding: 0.2rem 0.3rem; }
+td.wrap { white-space: normal; min-width: 260px; }
+input.row-check { width: 22px; min-height: 22px; height: 22px; }
+input.cell { width: 5.5rem; min-height: 38px; padding: 0.4rem; text-align: right; }
+main:has(.wide-page) { max-width: 1700px; }
+.wide-page th { white-space: normal; }

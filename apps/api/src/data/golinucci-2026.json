@@ -1,0 +1,5087 @@
+{
+ "supplier": "Golinucci Organic",
+ "currency": "EUR",
+ "priceYear": 2026,
+ "retrievedOn": "2026-12-22",
+ "entries": [
+  {
+   "nameFr": "Acajou de Chine (toona)",
+   "code": "TOO",
+   "supplierName": "Chinese Mahogany (Toona)",
+   "botanicalName": "Toona sinensis",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/mogano-cinese/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 4,
+    "max": 6
+   },
+   "darkDays": {
+    "min": 10,
+    "max": 10
+   },
+   "totalDays": {
+    "min": 20,
+    "max": 20
+   },
+   "sheetNote": "Levée abondante mais irrégulière ; obscurité « jusqu'à 10 jours ».",
+   "packs": [
+    {
+     "grams": 100,
+     "price": 25.0
+    },
+    {
+     "grams": 250,
+     "price": 55.0
+    },
+    {
+     "grams": 500,
+     "price": 100.0
+    },
+    {
+     "grams": 1000,
+     "price": 180.0
+    }
+   ],
+   "estimate": null,
+   "labReports": []
+  },
+  {
+   "nameFr": "Agastache (anis hysope)",
+   "code": "AGA",
+   "supplierName": "Anise Hyssop",
+   "botanicalName": "Agastache foeniculum",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/anice-hyssop/",
+   "coldDays": {
+    "min": 3,
+    "max": 4
+   },
+   "soakHours": {
+    "min": 0,
+    "max": 0
+   },
+   "darkDays": {
+    "min": 10,
+    "max": 12
+   },
+   "totalDays": {
+    "min": 20,
+    "max": 25
+   },
+   "sheetNote": null,
+   "packs": [
+    {
+     "grams": 100,
+     "price": 45.0
+    },
+    {
+     "grams": 250,
+     "price": 95.0
+    },
+    {
+     "grams": 500,
+     "price": 185.0
+    },
+    {
+     "grams": 1000,
+     "price": 330.0
+    }
+   ],
+   "estimate": null,
+   "labReports": []
+  },
+  {
+   "nameFr": "Amarante rouge",
+   "code": "AMA",
+   "supplierName": "Amaranth Red",
+   "botanicalName": "Amaranthus cruentus",
+   "reference": "GOL0003",
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/amaranto/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 0,
+    "max": 0
+   },
+   "darkDays": {
+    "min": 3,
+    "max": 5
+   },
+   "totalDays": {
+    "min": 11,
+    "max": 15
+   },
+   "sheetNote": "Total calculé : 3 à 5 j à l'obscurité puis 8 à 10 j.",
+   "packs": [
+    {
+     "grams": 250,
+     "price": 28.0
+    },
+    {
+     "grams": 500,
+     "price": 50.0
+    },
+    {
+     "grams": 1000,
+     "price": 95.0
+    },
+    {
+     "grams": 2500,
+     "price": 231.25
+    },
+    {
+     "grams": 10000,
+     "price": 900.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 7.5,
+    "yieldGramsPerTray": 184,
+    "darkDays": null,
+    "source": "Johnny's Selected Seeds, essais 2017 (Amaranth, Garnet Red)"
+   },
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2024/10/ORGANIC-AMARANTH-RED-GOL0003-LOT.BA2435-ENG.pdf",
+     "batch": "BA2435",
+     "ref": "GOL0003",
+     "date": "2026-12-03",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "non testé",
+     "residues": "non testé"
+    }
+   ]
+  },
+  {
+   "nameFr": "Aneth",
+   "code": "ANE",
+   "supplierName": "Dill",
+   "botanicalName": "Anethum graveolens",
+   "reference": "GOL0010",
+   "priority": true,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/aneto-2/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 4,
+    "max": 5
+   },
+   "darkDays": {
+    "min": 0,
+    "max": 5
+   },
+   "totalDays": {
+    "min": 12,
+    "max": 14
+   },
+   "sheetNote": "Obscurité facultative, 5 jours au plus.",
+   "packs": [
+    {
+     "grams": 250,
+     "price": 15.0
+    },
+    {
+     "grams": 500,
+     "price": 28.5
+    },
+    {
+     "grams": 1000,
+     "price": 50.0
+    },
+    {
+     "grams": 2500,
+     "price": 121.25
+    },
+    {
+     "grams": 10000,
+     "price": 450.0
+    }
+   ],
+   "estimate": null,
+   "labReports": []
+  },
+  {
+   "nameFr": "Anis",
+   "code": "ANI",
+   "supplierName": "Anise",
+   "botanicalName": "Pimpinella anisum",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/anice/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 0,
+    "max": 0
+   },
+   "darkDays": {
+    "min": 8,
+    "max": 10
+   },
+   "totalDays": {
+    "min": 18,
+    "max": 20
+   },
+   "sheetNote": null,
+   "packs": [
+    {
+     "grams": 250,
+     "price": 25.0
+    },
+    {
+     "grams": 500,
+     "price": 45.0
+    },
+    {
+     "grams": 1000,
+     "price": 85.0
+    }
+   ],
+   "estimate": null,
+   "labReports": []
+  },
+  {
+   "nameFr": "Arroche rouge",
+   "code": "ARR",
+   "supplierName": "Orach Red",
+   "botanicalName": "Atriplex hortensis",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/atriplice-rossa/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 0,
+    "max": 0
+   },
+   "darkDays": {
+    "min": 4,
+    "max": 5
+   },
+   "totalDays": {
+    "min": 10,
+    "max": 12
+   },
+   "sheetNote": null,
+   "packs": [
+    {
+     "grams": 100,
+     "price": 22.5
+    },
+    {
+     "grams": 250,
+     "price": 50.0
+    },
+    {
+     "grams": 500,
+     "price": 95.0
+    },
+    {
+     "grams": 1000,
+     "price": 170.0
+    }
+   ],
+   "estimate": null,
+   "labReports": []
+  },
+  {
+   "nameFr": "Basilic Siam Queen",
+   "code": "BAQ",
+   "supplierName": "Siam Queen Basil",
+   "botanicalName": "Ocimum basilicum",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/basilico-siam-queen/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 0,
+    "max": 0
+   },
+   "darkDays": {
+    "min": 4,
+    "max": 5
+   },
+   "totalDays": {
+    "min": 20,
+    "max": 20
+   },
+   "sheetNote": "Graine mucilagineuse : ne pas tremper, semer peu dense, arroser peu.",
+   "packs": [],
+   "estimate": {
+    "seedGramsPerTray": 6.5,
+    "yieldGramsPerTray": 213,
+    "darkDays": null,
+    "source": "Johnny's Selected Seeds, essais 2017 (par analogie : Basil, Italian Large Leaf)"
+   },
+   "labReports": []
+  },
+  {
+   "nameFr": "Basilic cannelle",
+   "code": "BAN",
+   "supplierName": "Basil Cinnamon",
+   "botanicalName": "Ocimum basilicum",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/basilico/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 0,
+    "max": 0
+   },
+   "darkDays": {
+    "min": 4,
+    "max": 5
+   },
+   "totalDays": {
+    "min": 20,
+    "max": 20
+   },
+   "sheetNote": "Graine mucilagineuse : ne pas tremper, semer peu dense, arroser peu.",
+   "packs": [
+    {
+     "grams": 100,
+     "price": 20.0
+    },
+    {
+     "grams": 250,
+     "price": 45.0
+    },
+    {
+     "grams": 500,
+     "price": 75.0
+    },
+    {
+     "grams": 1000,
+     "price": 140.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 6.5,
+    "yieldGramsPerTray": 213,
+    "darkDays": null,
+    "source": "Johnny's Selected Seeds, essais 2017 (par analogie : Basil, Italian Large Leaf)"
+   },
+   "labReports": []
+  },
+  {
+   "nameFr": "Basilic citron",
+   "code": "BAC",
+   "supplierName": "Basil Lemon",
+   "botanicalName": "Ocimum basilicum",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/basilico-limone/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 0,
+    "max": 0
+   },
+   "darkDays": {
+    "min": 4,
+    "max": 5
+   },
+   "totalDays": {
+    "min": 20,
+    "max": 20
+   },
+   "sheetNote": "Graine mucilagineuse : ne pas tremper, semer peu dense, arroser peu.",
+   "packs": [
+    {
+     "grams": 100,
+     "price": 27.5
+    },
+    {
+     "grams": 250,
+     "price": 60.0
+    },
+    {
+     "grams": 500,
+     "price": 110.0
+    },
+    {
+     "grams": 1000,
+     "price": 200.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 6.5,
+    "yieldGramsPerTray": 213,
+    "darkDays": null,
+    "source": "Johnny's Selected Seeds, essais 2017 (par analogie : Basil, Italian Large Leaf)"
+   },
+   "labReports": []
+  },
+  {
+   "nameFr": "Basilic grec",
+   "code": "BAG",
+   "supplierName": "Basil Greek",
+   "botanicalName": "Ocimum basilicum",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/basilico-greco/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 0,
+    "max": 0
+   },
+   "darkDays": {
+    "min": 4,
+    "max": 5
+   },
+   "totalDays": {
+    "min": 20,
+    "max": 20
+   },
+   "sheetNote": "Graine mucilagineuse : ne pas tremper, semer peu dense, arroser peu.",
+   "packs": [
+    {
+     "grams": 100,
+     "price": 30.0
+    },
+    {
+     "grams": 250,
+     "price": 70.0
+    },
+    {
+     "grams": 500,
+     "price": 125.0
+    },
+    {
+     "grams": 1000,
+     "price": 225.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 6.5,
+    "yieldGramsPerTray": 213,
+    "darkDays": null,
+    "source": "Johnny's Selected Seeds, essais 2017 (par analogie : Basil, Italian Large Leaf)"
+   },
+   "labReports": []
+  },
+  {
+   "nameFr": "Basilic rouge Dark Opal",
+   "code": "BAR",
+   "supplierName": "Basil Red",
+   "botanicalName": "Ocimum basilicum",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/basilico-rosso/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 0,
+    "max": 0
+   },
+   "darkDays": {
+    "min": 4,
+    "max": 5
+   },
+   "totalDays": {
+    "min": 20,
+    "max": 20
+   },
+   "sheetNote": "Graine mucilagineuse : ne pas tremper, semer peu dense, arroser peu.",
+   "packs": [
+    {
+     "grams": 100,
+     "price": 28.5
+    },
+    {
+     "grams": 250,
+     "price": 65.0
+    },
+    {
+     "grams": 500,
+     "price": 115.0
+    },
+    {
+     "grams": 1000,
+     "price": 210.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 5,
+    "yieldGramsPerTray": 170,
+    "darkDays": null,
+    "source": "Johnny's Selected Seeds, essais 2017 (Basil, Dark Opal)"
+   },
+   "labReports": []
+  },
+  {
+   "nameFr": "Basilic thaï",
+   "code": "BAT",
+   "supplierName": "Basil Thai",
+   "botanicalName": "Ocimum basilicum",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/basilico-thailandese/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 0,
+    "max": 0
+   },
+   "darkDays": {
+    "min": 4,
+    "max": 5
+   },
+   "totalDays": {
+    "min": 20,
+    "max": 20
+   },
+   "sheetNote": "Graine mucilagineuse : ne pas tremper, semer peu dense, arroser peu.",
+   "packs": [
+    {
+     "grams": 100,
+     "price": 45.0
+    },
+    {
+     "grams": 250,
+     "price": 95.0
+    },
+    {
+     "grams": 500,
+     "price": 185.0
+    },
+    {
+     "grams": 1000,
+     "price": 335.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 6.5,
+    "yieldGramsPerTray": 213,
+    "darkDays": null,
+    "source": "Johnny's Selected Seeds, essais 2017 (par analogie : Basil, Italian Large Leaf)"
+   },
+   "labReports": []
+  },
+  {
+   "nameFr": "Basilic vert",
+   "code": "BAS",
+   "supplierName": "Basil Green",
+   "botanicalName": "Ocimum basilicum",
+   "reference": "GOL0903",
+   "priority": true,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/basilico-verde/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 0,
+    "max": 0
+   },
+   "darkDays": {
+    "min": 4,
+    "max": 5
+   },
+   "totalDays": {
+    "min": 20,
+    "max": 20
+   },
+   "sheetNote": "Graine mucilagineuse : ne pas tremper, semer peu dense, arroser peu.",
+   "packs": [
+    {
+     "grams": 250,
+     "price": 20.0
+    },
+    {
+     "grams": 500,
+     "price": 35.0
+    },
+    {
+     "grams": 1000,
+     "price": 60.0
+    },
+    {
+     "grams": 2500,
+     "price": 146.25
+    },
+    {
+     "grams": 10000,
+     "price": 565.0
+    },
+    {
+     "grams": 20000,
+     "price": 1100.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 6.5,
+    "yieldGramsPerTray": 213,
+    "darkDays": null,
+    "source": "Johnny's Selected Seeds, essais 2017 (Basil, Italian Large Leaf)"
+   },
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2026/05/ORGANIC-BASIL-GREEN-GOL0903-LOT.BM7517.pdf",
+     "batch": "BM7517",
+     "ref": "GOL0903",
+     "date": "2026-09-29",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "absence",
+     "residues": "aucun"
+    }
+   ]
+  },
+  {
+   "nameFr": "Bette rouge",
+   "code": "BTR",
+   "supplierName": "Swiss Chard Red",
+   "botanicalName": "Beta vulgaris vulgaris",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": null,
+   "coldDays": null,
+   "soakHours": null,
+   "darkDays": null,
+   "totalDays": null,
+   "sheetNote": "Pas de fiche sur le site du fournisseur : prix seulement.",
+   "packs": [
+    {
+     "grams": 250,
+     "price": 8.5
+    },
+    {
+     "grams": 500,
+     "price": 14.0
+    },
+    {
+     "grams": 1000,
+     "price": 25.0
+    },
+    {
+     "grams": 2500,
+     "price": 58.75
+    },
+    {
+     "grams": 10000,
+     "price": 220.0
+    },
+    {
+     "grams": 20000,
+     "price": 400.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 31.5,
+    "yieldGramsPerTray": 269,
+    "darkDays": null,
+    "source": "Johnny's Selected Seeds, essais 2017 (Chard, Bright Lights)"
+   },
+   "labReports": []
+  },
+  {
+   "nameFr": "Bette verte",
+   "code": "BTV",
+   "supplierName": "Swiss Chard Green",
+   "botanicalName": "Beta vulgaris vulgaris",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": null,
+   "coldDays": null,
+   "soakHours": null,
+   "darkDays": null,
+   "totalDays": null,
+   "sheetNote": "Pas de fiche sur le site du fournisseur : prix seulement.",
+   "packs": [
+    {
+     "grams": 250,
+     "price": 8.5
+    },
+    {
+     "grams": 500,
+     "price": 14.0
+    },
+    {
+     "grams": 1000,
+     "price": 25.0
+    },
+    {
+     "grams": 2500,
+     "price": 58.75
+    },
+    {
+     "grams": 10000,
+     "price": 220.0
+    },
+    {
+     "grams": 20000,
+     "price": 400.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 31.5,
+    "yieldGramsPerTray": 269,
+    "darkDays": null,
+    "source": "Johnny's Selected Seeds, essais 2017 (Chard, Bright Lights)"
+   },
+   "labReports": []
+  },
+  {
+   "nameFr": "Betterave Sang de taureau",
+   "code": "BET",
+   "supplierName": "Beet Bull's Blood",
+   "botanicalName": "Beta vulgaris conditiva",
+   "reference": "GOL0910",
+   "priority": true,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/bieta-rossa-bulls-blood/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 6,
+    "max": 6
+   },
+   "darkDays": {
+    "min": 5,
+    "max": 6
+   },
+   "totalDays": {
+    "min": 15,
+    "max": 18
+   },
+   "sheetNote": "Trempage à l'eau chaude ; température stable, peu de ventilation.",
+   "packs": [
+    {
+     "grams": 500,
+     "price": 14.0
+    },
+    {
+     "grams": 1000,
+     "price": 25.0
+    },
+    {
+     "grams": 2500,
+     "price": 58.75
+    },
+    {
+     "grams": 10000,
+     "price": 220.0
+    },
+    {
+     "grams": 20000,
+     "price": 400.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 23,
+    "yieldGramsPerTray": 213,
+    "darkDays": null,
+    "source": "Johnny's Selected Seeds, essais 2017 (Beet, Bull's Blood)"
+   },
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2023/01/ORGANIC-BEET-BULLS-BLOOD-GOL0910-LOT.-BM2479-ENG.pdf",
+     "batch": "BM2479",
+     "ref": "GOL0910",
+     "date": "2026-12-03",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "absence",
+     "residues": "non testé"
+    }
+   ]
+  },
+  {
+   "nameFr": "Betterave jaune",
+   "code": "BEJ",
+   "supplierName": "Beet Yellow",
+   "botanicalName": "Beta vulgaris conditiva",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/bieta-gialla/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 6,
+    "max": 6
+   },
+   "darkDays": {
+    "min": 5,
+    "max": 6
+   },
+   "totalDays": {
+    "min": 15,
+    "max": 18
+   },
+   "sheetNote": "Trempage à l'eau chaude ; température stable, peu de ventilation.",
+   "packs": [
+    {
+     "grams": 500,
+     "price": 16.5
+    },
+    {
+     "grams": 1000,
+     "price": 30.0
+    },
+    {
+     "grams": 2500,
+     "price": 71.25
+    },
+    {
+     "grams": 10000,
+     "price": 270.0
+    },
+    {
+     "grams": 20000,
+     "price": 520.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 23,
+    "yieldGramsPerTray": 213,
+    "darkDays": null,
+    "source": "Johnny's Selected Seeds, essais 2017 (par analogie : Beet, Bull's Blood)"
+   },
+   "labReports": []
+  },
+  {
+   "nameFr": "Betterave rose",
+   "code": "BER",
+   "supplierName": "Beet Pink",
+   "botanicalName": "Beta vulgaris conditiva",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": null,
+   "coldDays": null,
+   "soakHours": null,
+   "darkDays": null,
+   "totalDays": null,
+   "sheetNote": "Pas de fiche sur le site du fournisseur : prix seulement.",
+   "packs": [
+    {
+     "grams": 500,
+     "price": 14.0
+    },
+    {
+     "grams": 1000,
+     "price": 25.0
+    },
+    {
+     "grams": 2500,
+     "price": 58.75
+    },
+    {
+     "grams": 10000,
+     "price": 220.0
+    },
+    {
+     "grams": 20000,
+     "price": 400.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 23,
+    "yieldGramsPerTray": 213,
+    "darkDays": null,
+    "source": "Johnny's Selected Seeds, essais 2017 (par analogie : Beet, Bull's Blood)"
+   },
+   "labReports": []
+  },
+  {
+   "nameFr": "Blé",
+   "code": "BLE",
+   "supplierName": "Wheat",
+   "botanicalName": "Triticum aestivum",
+   "reference": "GOL0711",
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/grano/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 10,
+    "max": 12
+   },
+   "darkDays": {
+    "min": 4,
+    "max": 6
+   },
+   "totalDays": {
+    "min": 10,
+    "max": 12
+   },
+   "sheetNote": null,
+   "packs": [
+    {
+     "grams": 1000,
+     "price": 5.5
+    },
+    {
+     "grams": 2500,
+     "price": 12.5
+    },
+    {
+     "grams": 10000,
+     "price": 45.0
+    },
+    {
+     "grams": 20000,
+     "price": 80.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 450,
+    "yieldGramsPerTray": null,
+    "darkDays": null,
+    "source": "Bootstrap Farmer, guide (Wheatgrass, 450 g)"
+   },
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2024/12/WHEAT-GOL0711-LOT.-BM7092.pdf",
+     "batch": "BM7092",
+     "ref": "GOL0711",
+     "date": "2024-12-02",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "non testé",
+     "residues": "non testé"
+    }
+   ]
+  },
+  {
+   "nameFr": "Bourrache",
+   "code": "BOU",
+   "supplierName": "Borage",
+   "botanicalName": "Borago officinalis",
+   "reference": "GOL0006",
+   "priority": true,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/borragine-2/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 0,
+    "max": 0
+   },
+   "darkDays": {
+    "min": 6,
+    "max": 8
+   },
+   "totalDays": {
+    "min": 15,
+    "max": 20
+   },
+   "sheetNote": null,
+   "packs": [
+    {
+     "grams": 250,
+     "price": 26.5
+    },
+    {
+     "grams": 500,
+     "price": 47.5
+    },
+    {
+     "grams": 1000,
+     "price": 90.0
+    },
+    {
+     "grams": 2500,
+     "price": 218.75
+    },
+    {
+     "grams": 10000,
+     "price": 850.0
+    }
+   ],
+   "estimate": null,
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2024/10/ORGANIC-BORAGE-GOL0006-LOT.BA2438-ENG.pdf",
+     "batch": "BA2438",
+     "ref": "GOL0006",
+     "date": "2026-12-03",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "non testé",
+     "residues": "non testé"
+    }
+   ]
+  },
+  {
+   "nameFr": "Brocoli calabrais",
+   "code": "BRO",
+   "supplierName": "Broccoli Calabrese",
+   "botanicalName": "Brassica ol. Botrytis cymosa",
+   "reference": "GOL0913",
+   "priority": true,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/broccolo-calabrese/",
+   "coldDays": null,
+   "soakHours": null,
+   "darkDays": {
+    "min": 3,
+    "max": 4
+   },
+   "totalDays": {
+    "min": 8,
+    "max": 10
+   },
+   "sheetNote": null,
+   "packs": [
+    {
+     "grams": 500,
+     "price": 15.5
+    },
+    {
+     "grams": 1000,
+     "price": 22.0
+    },
+    {
+     "grams": 2500,
+     "price": 50.0
+    },
+    {
+     "grams": 10000,
+     "price": 185.0
+    },
+    {
+     "grams": 20000,
+     "price": 330.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 13,
+    "yieldGramsPerTray": 326,
+    "darkDays": null,
+    "source": "Johnny's Selected Seeds, essais 2017 (Broccoli)"
+   },
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2024/10/ORGANIC-BROCCOLI-CALABRESE-GOL0913-LOT.BM2482.pdf",
+     "batch": "BM2482",
+     "ref": "GOL0913",
+     "date": "2026-09-29",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "absence",
+     "residues": "aucun"
+    }
+   ]
+  },
+  {
+   "nameFr": "Brocoli-rave (cima di rapa)",
+   "code": "CIM",
+   "supplierName": "Broccoli Raabs",
+   "botanicalName": "Brassica rapa cymosa",
+   "reference": "GOL0914",
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/cima-di-rapa-2/",
+   "coldDays": null,
+   "soakHours": null,
+   "darkDays": {
+    "min": 3,
+    "max": 4
+   },
+   "totalDays": {
+    "min": 8,
+    "max": 10
+   },
+   "sheetNote": null,
+   "packs": [
+    {
+     "grams": 500,
+     "price": 7.5
+    },
+    {
+     "grams": 1000,
+     "price": 13.5
+    },
+    {
+     "grams": 2500,
+     "price": 27.5
+    },
+    {
+     "grams": 10000,
+     "price": 90.0
+    },
+    {
+     "grams": 20000,
+     "price": 160.0
+    }
+   ],
+   "estimate": null,
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2024/01/ORGANIC-BROCCOLI-RAABS-GOL0914-LOT.-BM7429-ENG.pdf",
+     "batch": "BM7429",
+     "ref": "GOL0914",
+     "date": "2025-10-20",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "non testé",
+     "residues": "non testé"
+    },
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2026/04/ORGANIC-BROCCOLI-RAABS-GOL0914-LOT.BM2483.pdf",
+     "batch": "BM2483",
+     "ref": "GOL0914",
+     "date": "2026-09-29",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "absence",
+     "residues": "aucun"
+    }
+   ]
+  },
+  {
+   "nameFr": "Capucine Alaska",
+   "code": "CAA",
+   "supplierName": "Nasturtium Green Alaska",
+   "botanicalName": "Tropaeolum nanum",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/nasturzio-alaska/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 6,
+    "max": 6
+   },
+   "darkDays": {
+    "min": 5,
+    "max": 8
+   },
+   "totalDays": {
+    "min": 19,
+    "max": 22
+   },
+   "sheetNote": "Fiche ambiguë : « deux semaines » comptées ici après la mise en lumière. Trempage à l'eau tiède, arroser par le dessous.",
+   "packs": [
+    {
+     "grams": 250,
+     "price": 22.5
+    },
+    {
+     "grams": 500,
+     "price": 40.0
+    },
+    {
+     "grams": 1000,
+     "price": 65.0
+    },
+    {
+     "grams": 2500,
+     "price": 156.25
+    },
+    {
+     "grams": 10000,
+     "price": 590.0
+    },
+    {
+     "grams": 20000,
+     "price": 1100.0
+    }
+   ],
+   "estimate": null,
+   "labReports": []
+  },
+  {
+   "nameFr": "Capucine Impératrice des Indes",
+   "code": "CAP",
+   "supplierName": "Nasturtium Red Empress of India",
+   "botanicalName": "Tropaeolum nanum",
+   "reference": "GOL0016",
+   "priority": true,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/nasturzio-empress/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 6,
+    "max": 6
+   },
+   "darkDays": {
+    "min": 5,
+    "max": 8
+   },
+   "totalDays": {
+    "min": 19,
+    "max": 22
+   },
+   "sheetNote": "Fiche ambiguë : « deux semaines » comptées ici après la mise en lumière. Trempage à l'eau tiède, arroser par le dessous.",
+   "packs": [
+    {
+     "grams": 250,
+     "price": 22.5
+    },
+    {
+     "grams": 500,
+     "price": 40.0
+    },
+    {
+     "grams": 1000,
+     "price": 65.0
+    },
+    {
+     "grams": 2500,
+     "price": 156.25
+    },
+    {
+     "grams": 10000,
+     "price": 590.0
+    },
+    {
+     "grams": 20000,
+     "price": 1100.0
+    }
+   ],
+   "estimate": null,
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2024/10/ORGANIC-NASTURTIUM-EMPRESS-GOL0016-LOT.-BA7336-ENG.pdf",
+     "batch": "BA7336",
+     "ref": "GOL0016",
+     "date": "2025-10-20",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "non testé",
+     "residues": "non testé"
+    }
+   ]
+  },
+  {
+   "nameFr": "Carotte",
+   "code": "CAR",
+   "supplierName": "Carrot",
+   "botanicalName": "Daucus carota",
+   "reference": "GOL0918",
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/carota/",
+   "coldDays": null,
+   "soakHours": null,
+   "darkDays": {
+    "min": 6,
+    "max": 7
+   },
+   "totalDays": {
+    "min": 16,
+    "max": 18
+   },
+   "sheetNote": null,
+   "packs": [
+    {
+     "grams": 100,
+     "price": 9.0
+    },
+    {
+     "grams": 250,
+     "price": 20.0
+    },
+    {
+     "grams": 500,
+     "price": 35.0
+    },
+    {
+     "grams": 1000,
+     "price": 60.0
+    },
+    {
+     "grams": 2500,
+     "price": 141.25
+    },
+    {
+     "grams": 10000,
+     "price": 525.0
+    },
+    {
+     "grams": 20000,
+     "price": 1000.0
+    }
+   ],
+   "estimate": null,
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2026/05/ORGANIC-CARROT-GOL0918-LOT.-BM7505.pdf",
+     "batch": "BM7505",
+     "ref": "GOL0918",
+     "date": "2026-05-18",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "absence",
+     "residues": "non testé"
+    }
+   ]
+  },
+  {
+   "nameFr": "Cerfeuil",
+   "code": "CER",
+   "supplierName": "Chervil",
+   "botanicalName": "Anthriscus cerefolium",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/cerfoglio-comune-2/",
+   "coldDays": null,
+   "soakHours": null,
+   "darkDays": {
+    "min": 3,
+    "max": 4
+   },
+   "totalDays": {
+    "min": 12,
+    "max": 14
+   },
+   "sheetNote": null,
+   "packs": [
+    {
+     "grams": 100,
+     "price": 8.5
+    },
+    {
+     "grams": 250,
+     "price": 17.0
+    },
+    {
+     "grams": 500,
+     "price": 30.0
+    },
+    {
+     "grams": 1000,
+     "price": 50.0
+    },
+    {
+     "grams": 2500,
+     "price": 118.75
+    },
+    {
+     "grams": 10000,
+     "price": 450.0
+    },
+    {
+     "grams": 20000,
+     "price": 850.0
+    }
+   ],
+   "estimate": null,
+   "labReports": []
+  },
+  {
+   "nameFr": "Chia",
+   "code": "CHI",
+   "supplierName": "Chia",
+   "botanicalName": "Salvia hispanica",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/chia/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 0,
+    "max": 0
+   },
+   "darkDays": {
+    "min": 4,
+    "max": 5
+   },
+   "totalDays": {
+    "min": 10,
+    "max": 12
+   },
+   "sheetNote": "Graine mucilagineuse : ne pas tremper, semer peu dense, arroser peu.",
+   "packs": [
+    {
+     "grams": 500,
+     "price": 7.0
+    },
+    {
+     "grams": 1000,
+     "price": 12.0
+    },
+    {
+     "grams": 2500,
+     "price": 27.5
+    },
+    {
+     "grams": 10000,
+     "price": 95.0
+    },
+    {
+     "grams": 20000,
+     "price": 170.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 12.5,
+    "yieldGramsPerTray": null,
+    "darkDays": null,
+    "source": "Bootstrap Farmer, guide (Chia, 10-15 g)"
+   },
+   "labReports": []
+  },
+  {
+   "nameFr": "Chou noir (kale noir)",
+   "code": "CHN",
+   "supplierName": "Kale Black",
+   "botanicalName": "Brassica ol. Acephala sabellica",
+   "reference": "GOL0934",
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/cavolo-nero-black/",
+   "coldDays": null,
+   "soakHours": null,
+   "darkDays": {
+    "min": 4,
+    "max": 5
+   },
+   "totalDays": {
+    "min": 10,
+    "max": 12
+   },
+   "sheetNote": null,
+   "packs": [
+    {
+     "grams": 250,
+     "price": 12.5
+    },
+    {
+     "grams": 500,
+     "price": 20.0
+    },
+    {
+     "grams": 1000,
+     "price": 35.0
+    },
+    {
+     "grams": 2500,
+     "price": 81.25
+    },
+    {
+     "grams": 10000,
+     "price": 285.0
+    },
+    {
+     "grams": 20000,
+     "price": 540.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 10,
+    "yieldGramsPerTray": 312,
+    "darkDays": null,
+    "source": "Johnny's Selected Seeds, essais 2017 (par analogie : Kale, Red Russian)"
+   },
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2023/01/ORGANIC-KALE-BLACK-GOL0934-LOT.-BM7449.pdf",
+     "batch": "BM7449",
+     "ref": "GOL0934",
+     "date": "2026-01-20",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "non testé",
+     "residues": "non testé"
+    }
+   ]
+  },
+  {
+   "nameFr": "Chou rouge",
+   "code": "CHR",
+   "supplierName": "Cabbage Red",
+   "botanicalName": "Brassica ol. Capitata rubra",
+   "reference": "GOL0917",
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/cavolo-rosso/",
+   "coldDays": null,
+   "soakHours": null,
+   "darkDays": {
+    "min": 3,
+    "max": 4
+   },
+   "totalDays": {
+    "min": 8,
+    "max": 10
+   },
+   "sheetNote": null,
+   "packs": [
+    {
+     "grams": 250,
+     "price": 14.0
+    },
+    {
+     "grams": 500,
+     "price": 25.0
+    },
+    {
+     "grams": 1000,
+     "price": 46.5
+    },
+    {
+     "grams": 2500,
+     "price": 110.0
+    },
+    {
+     "grams": 10000,
+     "price": 420.0
+    },
+    {
+     "grams": 20000,
+     "price": 770.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 10.5,
+    "yieldGramsPerTray": 241,
+    "darkDays": null,
+    "source": "Johnny's Selected Seeds, essais 2017 (Cabbage, Red)"
+   },
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2023/01/ORGANIC-CABBAGE-RED-GOL0917-LOT.BM2557-ENG.pdf",
+     "batch": "BM2557",
+     "ref": "GOL0917",
+     "date": "2026-12-03",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "absence",
+     "residues": "non testé"
+    }
+   ]
+  },
+  {
+   "nameFr": "Chou-rave rouge",
+   "code": "CRA",
+   "supplierName": "Kohlrabi Red",
+   "botanicalName": "Brassica ol. Acephala gongylodes",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/cavolo-rapa-rosso/",
+   "coldDays": null,
+   "soakHours": null,
+   "darkDays": {
+    "min": 4,
+    "max": 5
+   },
+   "totalDays": {
+    "min": 8,
+    "max": 10
+   },
+   "sheetNote": null,
+   "packs": [
+    {
+     "grams": 250,
+     "price": 10.0
+    },
+    {
+     "grams": 500,
+     "price": 18.0
+    },
+    {
+     "grams": 1000,
+     "price": 32.0
+    },
+    {
+     "grams": 2500,
+     "price": 75.0
+    },
+    {
+     "grams": 10000,
+     "price": 275.0
+    },
+    {
+     "grams": 20000,
+     "price": 520.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 9.5,
+    "yieldGramsPerTray": 312,
+    "darkDays": null,
+    "source": "Johnny's Selected Seeds, essais 2017 (Kohlrabi, Purple)"
+   },
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2023/01/ORGANIC-KOHLRABI-RED-GOL0937-LOT.-BM7452.pdf",
+     "batch": "BM7452",
+     "ref": null,
+     "date": "2026-01-20",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "non testé",
+     "residues": "non testé"
+    }
+   ]
+  },
+  {
+   "nameFr": "Ciboulette ail (ciboule de Chine)",
+   "code": "CIB",
+   "supplierName": "Garlic Chives",
+   "botanicalName": "Allium tuberosum",
+   "reference": "GOL0933",
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/porro-cinese/",
+   "coldDays": {
+    "min": 2,
+    "max": 4
+   },
+   "soakHours": {
+    "min": 5,
+    "max": 6
+   },
+   "darkDays": null,
+   "totalDays": {
+    "min": 12,
+    "max": 15
+   },
+   "sheetNote": null,
+   "packs": [
+    {
+     "grams": 250,
+     "price": 16.0
+    },
+    {
+     "grams": 500,
+     "price": 28.0
+    },
+    {
+     "grams": 1000,
+     "price": 50.0
+    },
+    {
+     "grams": 2500,
+     "price": 118.75
+    },
+    {
+     "grams": 10000,
+     "price": 450.0
+    },
+    {
+     "grams": 20000,
+     "price": 840.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 45,
+    "yieldGramsPerTray": null,
+    "darkDays": 7,
+    "source": "Bootstrap Farmer, guide (Chive, 40-50 g). Obscurité : Bootstrap Farmer, guide"
+   },
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2024/10/ORGANIC-GARLIC-CHIVES-GOL0933-LOT.BM2502.pdf",
+     "batch": "BM2502",
+     "ref": "GOL0933",
+     "date": "2026-09-29",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "absence",
+     "residues": "aucun"
+    }
+   ]
+  },
+  {
+   "nameFr": "Colza",
+   "code": "COL",
+   "supplierName": "Rape",
+   "botanicalName": "Brassica napus",
+   "reference": "GOL0962",
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/colza/",
+   "coldDays": null,
+   "soakHours": null,
+   "darkDays": {
+    "min": 3,
+    "max": 4
+   },
+   "totalDays": {
+    "min": 8,
+    "max": 10
+   },
+   "sheetNote": null,
+   "packs": [
+    {
+     "grams": 500,
+     "price": 5.0
+    },
+    {
+     "grams": 1000,
+     "price": 8.0
+    },
+    {
+     "grams": 2500,
+     "price": 16.25
+    },
+    {
+     "grams": 10000,
+     "price": 55.0
+    },
+    {
+     "grams": 20000,
+     "price": 90.0
+    }
+   ],
+   "estimate": null,
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2024/12/RAPE-GOL0962-LOT.-BM7180.pdf",
+     "batch": "BM7180",
+     "ref": "GOL0962",
+     "date": "2024-12-02",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "non testé",
+     "residues": "non testé"
+    }
+   ]
+  },
+  {
+   "nameFr": "Coriandre grosse graine",
+   "code": "COG",
+   "supplierName": "Coriander - Big seed",
+   "botanicalName": "Coriandrum sativum",
+   "reference": "GOL0925",
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/coriandolo-2/",
+   "coldDays": {
+    "min": 2,
+    "max": 2
+   },
+   "soakHours": {
+    "min": 6,
+    "max": 8
+   },
+   "darkDays": null,
+   "totalDays": {
+    "min": 25,
+    "max": 28
+   },
+   "sheetNote": null,
+   "packs": [
+    {
+     "grams": 1000,
+     "price": 12.0
+    },
+    {
+     "grams": 2500,
+     "price": 23.75
+    },
+    {
+     "grams": 10000,
+     "price": 80.0
+    },
+    {
+     "grams": 20000,
+     "price": 140.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 26,
+    "yieldGramsPerTray": 170,
+    "darkDays": 7,
+    "source": "Johnny's Selected Seeds, essais 2017 (Cilantro). Obscurité : Bootstrap Farmer, guide"
+   },
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2026/04/SEEDS-CORIANDER-GOL0925-BM7440.pdf",
+     "batch": "BM7440",
+     "ref": "GOL0925",
+     "date": "2026-03-26",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "non testé",
+     "residues": "non testé"
+    }
+   ]
+  },
+  {
+   "nameFr": "Coriandre split",
+   "code": "COR",
+   "supplierName": "Coriander Split",
+   "botanicalName": "Coriandrum sativum",
+   "reference": "GOL0927",
+   "priority": true,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/coriandolo-spaccato/",
+   "coldDays": {
+    "min": 2,
+    "max": 2
+   },
+   "soakHours": {
+    "min": 6,
+    "max": 8
+   },
+   "darkDays": null,
+   "totalDays": {
+    "min": 25,
+    "max": 28
+   },
+   "sheetNote": null,
+   "packs": [
+    {
+     "grams": 1000,
+     "price": 12.0
+    },
+    {
+     "grams": 2500,
+     "price": 23.75
+    },
+    {
+     "grams": 10000,
+     "price": 80.0
+    },
+    {
+     "grams": 20000,
+     "price": 140.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 26,
+    "yieldGramsPerTray": 170,
+    "darkDays": 7,
+    "source": "Johnny's Selected Seeds, essais 2017 (Cilantro). Obscurité : Bootstrap Farmer, guide"
+   },
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2023/01/ORGANIC-CORIANDER-SPLIT-GOL0927-LOT.-BM7442-ENG.pdf",
+     "batch": "BM7442",
+     "ref": "GOL0927",
+     "date": "2025-10-21",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "non testé",
+     "residues": "non testé"
+    }
+   ]
+  },
+  {
+   "nameFr": "Courge",
+   "code": "COU",
+   "supplierName": "Pumpkin",
+   "botanicalName": "Cucurbita moschata",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/zucca/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 2,
+    "max": 4
+   },
+   "darkDays": {
+    "min": 5,
+    "max": 6
+   },
+   "totalDays": {
+    "min": 15,
+    "max": 17
+   },
+   "sheetNote": null,
+   "packs": [],
+   "estimate": null,
+   "labReports": []
+  },
+  {
+   "nameFr": "Cresson alénois",
+   "code": "CRE",
+   "supplierName": "Cress",
+   "botanicalName": "Lepidium sativum",
+   "reference": "GOL0929",
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/crescione/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 0,
+    "max": 0
+   },
+   "darkDays": {
+    "min": 3,
+    "max": 5
+   },
+   "totalDays": {
+    "min": 10,
+    "max": 12
+   },
+   "sheetNote": "Graine mucilagineuse : ne pas tremper, semer peu dense, arroser peu.",
+   "packs": [
+    {
+     "grams": 500,
+     "price": 7.5
+    },
+    {
+     "grams": 1000,
+     "price": 13.0
+    },
+    {
+     "grams": 2500,
+     "price": 25.0
+    },
+    {
+     "grams": 10000,
+     "price": 85.0
+    },
+    {
+     "grams": 20000,
+     "price": 150.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 10.5,
+    "yieldGramsPerTray": 227,
+    "darkDays": null,
+    "source": "Johnny's Selected Seeds, essais 2017 (Cress, Cressida)"
+   },
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2024/10/ORGANIC-CRESS-GOL0929-LOT.-BM7444-ENG.pdf",
+     "batch": "BM7444",
+     "ref": "GOL0929",
+     "date": "2025-10-21",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "non testé",
+     "residues": "non testé"
+    }
+   ]
+  },
+  {
+   "nameFr": "Cresson de fontaine",
+   "code": "CRF",
+   "supplierName": "Watercress",
+   "botanicalName": "Nasturtium officinale",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": null,
+   "coldDays": null,
+   "soakHours": null,
+   "darkDays": null,
+   "totalDays": null,
+   "sheetNote": "Pas de fiche sur le site du fournisseur : prix seulement.",
+   "packs": [
+    {
+     "grams": 25,
+     "price": 20.0
+    },
+    {
+     "grams": 50,
+     "price": 32.5
+    },
+    {
+     "grams": 100,
+     "price": 57.0
+    },
+    {
+     "grams": 250,
+     "price": 125.0
+    },
+    {
+     "grams": 500,
+     "price": 225.0
+    },
+    {
+     "grams": 1000,
+     "price": 400.0
+    }
+   ],
+   "estimate": null,
+   "labReports": []
+  },
+  {
+   "nameFr": "Céleri",
+   "code": "CEL",
+   "supplierName": "Celery",
+   "botanicalName": "Apium graveolens",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/sedano/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 0,
+    "max": 0
+   },
+   "darkDays": {
+    "min": 12,
+    "max": 15
+   },
+   "totalDays": {
+    "min": 24,
+    "max": 28
+   },
+   "sheetNote": null,
+   "packs": [
+    {
+     "grams": 100,
+     "price": 18.0
+    },
+    {
+     "grams": 250,
+     "price": 37.5
+    },
+    {
+     "grams": 500,
+     "price": 65.0
+    },
+    {
+     "grams": 1000,
+     "price": 115.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 17.5,
+    "yieldGramsPerTray": null,
+    "darkDays": null,
+    "source": "Bootstrap Farmer, guide (Celery, 15-20 g)"
+   },
+   "labReports": []
+  },
+  {
+   "nameFr": "Fenouil",
+   "code": "FNL",
+   "supplierName": "Fennel",
+   "botanicalName": "Foeniculum vulgare",
+   "reference": "GOL0930",
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/finocchio/",
+   "coldDays": null,
+   "soakHours": null,
+   "darkDays": {
+    "min": 5,
+    "max": 6
+   },
+   "totalDays": {
+    "min": 12,
+    "max": 14
+   },
+   "sheetNote": "Fiche ambiguë : 12 à 14 j peuvent se compter depuis la mise en lumière (total 19 à 21 j).",
+   "packs": [
+    {
+     "grams": 250,
+     "price": 14.0
+    },
+    {
+     "grams": 500,
+     "price": 25.0
+    },
+    {
+     "grams": 1000,
+     "price": 46.5
+    },
+    {
+     "grams": 2500,
+     "price": 110.0
+    },
+    {
+     "grams": 10000,
+     "price": 420.0
+    },
+    {
+     "grams": 20000,
+     "price": 800.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 25,
+    "yieldGramsPerTray": null,
+    "darkDays": null,
+    "source": "Bootstrap Farmer, guide (Fennel, 20-30 g)"
+   },
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2024/12/ORGANIC-FENNEL-GOL0930-LOT.BM2499.pdf",
+     "batch": "BM2499",
+     "ref": "GOL0930",
+     "date": "2026-09-29",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "absence",
+     "residues": [
+      "Acetamiprid 0,028",
+      "Azoxystrobin 0,102",
+      "Cyprodinil 0,069",
+      "Difenoconazole 0,117",
+      "Dimethomorph (sum of isomers) 0,116",
+      "Fenpyrazamine 0,042",
+      "Fludioxonil 0,016",
+      "Lambda-Cyhalothrin 0,018",
+      "Metolachlor and S-metolachlor (metolachlor including other mixtures of 0,024",
+      "Napropamide 0,018",
+      "Tebuconazole 0,120"
+     ]
+    }
+   ]
+  },
+  {
+   "nameFr": "Fenugrec",
+   "code": "FEN",
+   "supplierName": "Fenugreek",
+   "botanicalName": "Trigonella foenum graecum",
+   "reference": "GOL0931",
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/fienogreco/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 5,
+    "max": 6
+   },
+   "darkDays": {
+    "min": 3,
+    "max": 5
+   },
+   "totalDays": {
+    "min": 10,
+    "max": 14
+   },
+   "sheetNote": "Total calculé : 3 à 5 j à l'obscurité puis 7 à 9 j.",
+   "packs": [
+    {
+     "grams": 1000,
+     "price": 11.0
+    },
+    {
+     "grams": 2500,
+     "price": 23.75
+    },
+    {
+     "grams": 10000,
+     "price": 85.0
+    },
+    {
+     "grams": 20000,
+     "price": 150.0
+    }
+   ],
+   "estimate": null,
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2024/10/ORGANIC-FENUGREEK-GOL0931-LOT.-BM7446.pdf",
+     "batch": "BM7446",
+     "ref": "GOL0931",
+     "date": "2026-01-20",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "non testé",
+     "residues": "non testé"
+    }
+   ]
+  },
+  {
+   "nameFr": "Haricot adzuki",
+   "code": "ADZ",
+   "supplierName": "Adzuki Bean",
+   "botanicalName": "Vigna angularis",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": null,
+   "coldDays": null,
+   "soakHours": null,
+   "darkDays": null,
+   "totalDays": null,
+   "sheetNote": "Pas de fiche sur le site du fournisseur : prix seulement.",
+   "packs": [
+    {
+     "grams": 1000,
+     "price": 8.0
+    },
+    {
+     "grams": 2500,
+     "price": 18.75
+    },
+    {
+     "grams": 10000,
+     "price": 60.0
+    },
+    {
+     "grams": 20000,
+     "price": 110.0
+    }
+   ],
+   "estimate": null,
+   "labReports": []
+  },
+  {
+   "nameFr": "Haricot mungo",
+   "code": "MUN",
+   "supplierName": "Mungo Bean",
+   "botanicalName": "Vigna radiata",
+   "reference": "GOL0706",
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/mungo-bean/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 7,
+    "max": 8
+   },
+   "darkDays": null,
+   "totalDays": {
+    "min": 10,
+    "max": 12
+   },
+   "sheetNote": "Fiche surtout écrite pour les germes ; obscurité des micropousses non précisée.",
+   "packs": [
+    {
+     "grams": 1000,
+     "price": 8.0
+    },
+    {
+     "grams": 2500,
+     "price": 18.75
+    },
+    {
+     "grams": 10000,
+     "price": 60.0
+    },
+    {
+     "grams": 20000,
+     "price": 110.0
+    }
+   ],
+   "estimate": null,
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2024/10/ORGANIC-MUNGO-BEAN-GOL0706-LOT.-BM7316-MB-STEC.pdf",
+     "batch": "BM7316",
+     "ref": "GOL0706",
+     "date": "2026-03-26",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "absence",
+     "residues": "non testé"
+    }
+   ]
+  },
+  {
+   "nameFr": "Kale rouge (chou rose)",
+   "code": "KAL",
+   "supplierName": "Kale Red",
+   "botanicalName": "Brassica napus pabularia",
+   "reference": "GOL0936",
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/cavolo-rosa/",
+   "coldDays": null,
+   "soakHours": null,
+   "darkDays": {
+    "min": 4,
+    "max": 5
+   },
+   "totalDays": {
+    "min": 8,
+    "max": 10
+   },
+   "sheetNote": "Prix rapproché par le nom botanique (Brassica napus pabularia).",
+   "packs": [
+    {
+     "grams": 250,
+     "price": 12.5
+    },
+    {
+     "grams": 500,
+     "price": 20.0
+    },
+    {
+     "grams": 1000,
+     "price": 35.0
+    },
+    {
+     "grams": 2500,
+     "price": 81.25
+    },
+    {
+     "grams": 10000,
+     "price": 285.0
+    },
+    {
+     "grams": 20000,
+     "price": 540.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 10,
+    "yieldGramsPerTray": 312,
+    "darkDays": null,
+    "source": "Johnny's Selected Seeds, essais 2017 (Kale, Red Russian)"
+   },
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2026/05/ORGANIC-KALE-RED-GOL0936-LOT.-BM7451.pdf",
+     "batch": "BM7451",
+     "ref": "GOL0936",
+     "date": "2026-05-18",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "non testé",
+     "residues": "non testé"
+    }
+   ]
+  },
+  {
+   "nameFr": "Komatsuna rouge",
+   "code": "KOR",
+   "supplierName": "Komatsuna Red",
+   "botanicalName": "Brassica rapa perviridis",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/komatsuna-rossa/",
+   "coldDays": null,
+   "soakHours": null,
+   "darkDays": {
+    "min": 2,
+    "max": 4
+   },
+   "totalDays": {
+    "min": 10,
+    "max": 12
+   },
+   "sheetNote": null,
+   "packs": [
+    {
+     "grams": 250,
+     "price": 12.5
+    },
+    {
+     "grams": 500,
+     "price": 20.0
+    },
+    {
+     "grams": 1000,
+     "price": 35.0
+    },
+    {
+     "grams": 2500,
+     "price": 81.25
+    },
+    {
+     "grams": 10000,
+     "price": 300.0
+    },
+    {
+     "grams": 20000,
+     "price": 600.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 12.5,
+    "yieldGramsPerTray": null,
+    "darkDays": null,
+    "source": "Bootstrap Farmer, guide (Red komatsuna, 10-15 g)"
+   },
+   "labReports": []
+  },
+  {
+   "nameFr": "Komatsuna vert",
+   "code": "KOV",
+   "supplierName": "Komatsuna Green",
+   "botanicalName": "Brassica rapa perviridis",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/komatsuna-verde/",
+   "coldDays": null,
+   "soakHours": null,
+   "darkDays": {
+    "min": 2,
+    "max": 4
+   },
+   "totalDays": {
+    "min": 10,
+    "max": 12
+   },
+   "sheetNote": null,
+   "packs": [
+    {
+     "grams": 250,
+     "price": 10.0
+    },
+    {
+     "grams": 500,
+     "price": 18.0
+    },
+    {
+     "grams": 1000,
+     "price": 32.0
+    },
+    {
+     "grams": 2500,
+     "price": 75.0
+    },
+    {
+     "grams": 10000,
+     "price": 275.0
+    },
+    {
+     "grams": 20000,
+     "price": 520.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 12.5,
+    "yieldGramsPerTray": null,
+    "darkDays": null,
+    "source": "Bootstrap Farmer, guide (par analogie : Red komatsuna, 10-15 g)"
+   },
+   "labReports": []
+  },
+  {
+   "nameFr": "Laitue",
+   "code": "LAI",
+   "supplierName": "Lettuce",
+   "botanicalName": "Lactuca sativa",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": null,
+   "coldDays": null,
+   "soakHours": null,
+   "darkDays": null,
+   "totalDays": null,
+   "sheetNote": "Pas de fiche sur le site du fournisseur : prix seulement.",
+   "packs": [
+    {
+     "grams": 100,
+     "price": 20.0
+    },
+    {
+     "grams": 250,
+     "price": 44.0
+    },
+    {
+     "grams": 500,
+     "price": 78.0
+    },
+    {
+     "grams": 1000,
+     "price": 140.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 17.5,
+    "yieldGramsPerTray": null,
+    "darkDays": null,
+    "source": "Bootstrap Farmer, guide (Lettuce, 15-20 g)"
+   },
+   "labReports": []
+  },
+  {
+   "nameFr": "Lentille",
+   "code": "LEN",
+   "supplierName": "Lentils",
+   "botanicalName": "Vicia lens",
+   "reference": "GOL0704",
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/lenticchie-2/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 6,
+    "max": 8
+   },
+   "darkDays": {
+    "min": 3,
+    "max": 5
+   },
+   "totalDays": {
+    "min": 7,
+    "max": 11
+   },
+   "sheetNote": "Total calculé : 3 à 5 j à l'obscurité puis 4 à 6 j.",
+   "packs": [
+    {
+     "grams": 1000,
+     "price": 7.5
+    },
+    {
+     "grams": 2500,
+     "price": 16.25
+    },
+    {
+     "grams": 10000,
+     "price": 55.0
+    },
+    {
+     "grams": 20000,
+     "price": 100.0
+    }
+   ],
+   "estimate": null,
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2024/10/ORGANIC-LENTIL-GOL0704-LOT.-BM7314-ENG.pdf",
+     "batch": "BM7314",
+     "ref": "GOL0704",
+     "date": "2025-10-20",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "non testé",
+     "residues": "non testé"
+    }
+   ]
+  },
+  {
+   "nameFr": "Lin",
+   "code": "LIN",
+   "supplierName": "Flax",
+   "botanicalName": "Linum usitatissimum",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/lino/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 0,
+    "max": 0
+   },
+   "darkDays": {
+    "min": 3,
+    "max": 5
+   },
+   "totalDays": {
+    "min": 10,
+    "max": 12
+   },
+   "sheetNote": "Graine mucilagineuse : ne pas tremper, semer peu dense, arroser peu.",
+   "packs": [
+    {
+     "grams": 1000,
+     "price": 8.0
+    },
+    {
+     "grams": 2500,
+     "price": 18.75
+    },
+    {
+     "grams": 10000,
+     "price": 60.0
+    },
+    {
+     "grams": 20000,
+     "price": 90.0
+    }
+   ],
+   "estimate": null,
+   "labReports": []
+  },
+  {
+   "nameFr": "Livèche",
+   "code": "LIV",
+   "supplierName": "Lovage",
+   "botanicalName": "Levisticum officinale",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/levistico-2/",
+   "coldDays": null,
+   "soakHours": null,
+   "darkDays": {
+    "min": 8,
+    "max": 12
+   },
+   "totalDays": {
+    "min": 21,
+    "max": 28
+   },
+   "sheetNote": null,
+   "packs": [],
+   "estimate": null,
+   "labReports": []
+  },
+  {
+   "nameFr": "Lupin",
+   "code": "LUP",
+   "supplierName": "Lupine",
+   "botanicalName": "Lupinus albus",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/lupino/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 6,
+    "max": 8
+   },
+   "darkDays": {
+    "min": 4,
+    "max": 6
+   },
+   "totalDays": {
+    "min": 10,
+    "max": 14
+   },
+   "sheetNote": null,
+   "packs": [
+    {
+     "grams": 250,
+     "price": 8.5
+    },
+    {
+     "grams": 500,
+     "price": 14.0
+    },
+    {
+     "grams": 1000,
+     "price": 25.0
+    },
+    {
+     "grams": 2500,
+     "price": 56.25
+    },
+    {
+     "grams": 10000,
+     "price": 195.0
+    },
+    {
+     "grams": 20000,
+     "price": 390.0
+    }
+   ],
+   "estimate": null,
+   "labReports": []
+  },
+  {
+   "nameFr": "Lupin doux",
+   "code": "LUD",
+   "supplierName": "Lupine Sweet",
+   "botanicalName": "Lupinus angustifolius",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/lupino-dolce/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 6,
+    "max": 8
+   },
+   "darkDays": {
+    "min": 4,
+    "max": 6
+   },
+   "totalDays": {
+    "min": 10,
+    "max": 14
+   },
+   "sheetNote": null,
+   "packs": [
+    {
+     "grams": 500,
+     "price": 8.5
+    },
+    {
+     "grams": 1000,
+     "price": 15.0
+    },
+    {
+     "grams": 2500,
+     "price": 33.75
+    },
+    {
+     "grams": 10000,
+     "price": 125.0
+    },
+    {
+     "grams": 20000,
+     "price": 230.0
+    }
+   ],
+   "estimate": null,
+   "labReports": []
+  },
+  {
+   "nameFr": "Luzerne (alfalfa)",
+   "code": "LUZ",
+   "supplierName": "Alfalfa",
+   "botanicalName": "Medicago sativa",
+   "reference": "GOL0900",
+   "priority": true,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/alfalfa-erba-medica/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 5,
+    "max": 6
+   },
+   "darkDays": null,
+   "totalDays": {
+    "min": 10,
+    "max": 14
+   },
+   "sheetNote": "La fiche conseille de garder le plateau au frais et à l'ombre jusqu'à la veille de la récolte ; rincer 2 à 3 fois par jour.",
+   "packs": [
+    {
+     "grams": 500,
+     "price": 8.5
+    },
+    {
+     "grams": 1000,
+     "price": 15.0
+    },
+    {
+     "grams": 2500,
+     "price": 33.75
+    },
+    {
+     "grams": 10000,
+     "price": 120.0
+    },
+    {
+     "grams": 20000,
+     "price": 220.0
+    }
+   ],
+   "estimate": null,
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2022/12/ORGANIC-ALFALFA-GOL0900-LOT.-BM2470.pdf",
+     "batch": "BM2470",
+     "ref": "GOL0900",
+     "date": "2026-09-29",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "absence",
+     "residues": "aucun"
+    }
+   ]
+  },
+  {
+   "nameFr": "Maïs",
+   "code": "MAI",
+   "supplierName": "Mais",
+   "botanicalName": "Zea mays",
+   "reference": "GOL0705",
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/mais/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 6,
+    "max": 8
+   },
+   "darkDays": null,
+   "totalDays": {
+    "min": 10,
+    "max": 10
+   },
+   "sheetNote": "« Environ 10 jours » ; la fiche ne dit pas clairement si l'obscurité est comprise.",
+   "packs": [
+    {
+     "grams": 500,
+     "price": 14.0
+    },
+    {
+     "grams": 1000,
+     "price": 25.0
+    },
+    {
+     "grams": 2500,
+     "price": 56.25
+    },
+    {
+     "grams": 10000,
+     "price": 200.0
+    },
+    {
+     "grams": 20000,
+     "price": 380.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 250,
+    "yieldGramsPerTray": null,
+    "darkDays": 4,
+    "source": "Bootstrap Farmer, guide (Popcorn, 225-275 g). Obscurité : Bootstrap Farmer, guide"
+   },
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2024/12/MAIS-GOL0705-LOT.-BM7086.pdf",
+     "batch": "BM7086",
+     "ref": "GOL0705",
+     "date": "2024-12-02",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "non testé",
+     "residues": "non testé"
+    }
+   ]
+  },
+  {
+   "nameFr": "Melon cantaloup",
+   "code": "MLN",
+   "supplierName": "Melon Cantaloupe",
+   "botanicalName": "Cucumis melo",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/melone-cantalupo/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 0,
+    "max": 0
+   },
+   "darkDays": {
+    "min": 4,
+    "max": 5
+   },
+   "totalDays": {
+    "min": 10,
+    "max": 10
+   },
+   "sheetNote": "Obscurité conseillée mais non indispensable.",
+   "packs": [
+    {
+     "grams": 100,
+     "price": 16.0
+    },
+    {
+     "grams": 250,
+     "price": 35.0
+    },
+    {
+     "grams": 500,
+     "price": 62.5
+    },
+    {
+     "grams": 1000,
+     "price": 110.0
+    }
+   ],
+   "estimate": null,
+   "labReports": []
+  },
+  {
+   "nameFr": "Menthe poivrée",
+   "code": "MEN",
+   "supplierName": "Peppermint",
+   "botanicalName": "Mentha piperita",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/menta-piperita/",
+   "coldDays": {
+    "min": 3,
+    "max": 4
+   },
+   "soakHours": {
+    "min": 0,
+    "max": 0
+   },
+   "darkDays": {
+    "min": 4,
+    "max": 6
+   },
+   "totalDays": {
+    "min": 14,
+    "max": 14
+   },
+   "sheetNote": "« Environ deux semaines » après le semis.",
+   "packs": [],
+   "estimate": null,
+   "labReports": []
+  },
+  {
+   "nameFr": "Mizuna rouge",
+   "code": "MIR",
+   "supplierName": "Mizuna Red",
+   "botanicalName": "Brassica rapa nipposinica",
+   "reference": "GOL0945",
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/mizuna-rossa/",
+   "coldDays": null,
+   "soakHours": null,
+   "darkDays": {
+    "min": 3,
+    "max": 4
+   },
+   "totalDays": {
+    "min": 10,
+    "max": 12
+   },
+   "sheetNote": null,
+   "packs": [
+    {
+     "grams": 250,
+     "price": 12.5
+    },
+    {
+     "grams": 500,
+     "price": 20.0
+    },
+    {
+     "grams": 1000,
+     "price": 35.0
+    },
+    {
+     "grams": 2500,
+     "price": 85.0
+    },
+    {
+     "grams": 10000,
+     "price": 330.0
+    },
+    {
+     "grams": 20000,
+     "price": 640.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 9.5,
+    "yieldGramsPerTray": 283,
+    "darkDays": null,
+    "source": "Johnny's Selected Seeds, essais 2017 (par analogie : Mizuna)"
+   },
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2024/10/ORGANIC-MIZUNA-RED-GOL0945-LOT.-BM7499.pdf",
+     "batch": "BM7499",
+     "ref": "GOL0945",
+     "date": "2026-05-18",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "non testé",
+     "residues": "non testé"
+    }
+   ]
+  },
+  {
+   "nameFr": "Mizuna vert",
+   "code": "MIV",
+   "supplierName": "Mizuna Green",
+   "botanicalName": "Brassica rapa nipposinica",
+   "reference": "GOL0944",
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/mizuna-verde/",
+   "coldDays": null,
+   "soakHours": null,
+   "darkDays": {
+    "min": 3,
+    "max": 4
+   },
+   "totalDays": {
+    "min": 10,
+    "max": 12
+   },
+   "sheetNote": null,
+   "packs": [
+    {
+     "grams": 500,
+     "price": 15.0
+    },
+    {
+     "grams": 1000,
+     "price": 28.0
+    },
+    {
+     "grams": 2500,
+     "price": 66.25
+    },
+    {
+     "grams": 10000,
+     "price": 245.0
+    },
+    {
+     "grams": 20000,
+     "price": 470.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 9.5,
+    "yieldGramsPerTray": 283,
+    "darkDays": null,
+    "source": "Johnny's Selected Seeds, essais 2017 (Mizuna)"
+   },
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2023/01/ORGANIC-MIZUNA-GREEN-GOL0944-LOT.-BM7459.pdf",
+     "batch": "BM7459",
+     "ref": "GOL0944",
+     "date": "2026-05-18",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "non testé",
+     "residues": "non testé"
+    }
+   ]
+  },
+  {
+   "nameFr": "Moutarde blanche",
+   "code": "MOB",
+   "supplierName": "Mustard White",
+   "botanicalName": "Sinapis alba",
+   "reference": "GOL0949",
+   "priority": true,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/senape-bianca/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 0,
+    "max": 0
+   },
+   "darkDays": {
+    "min": 3,
+    "max": 4
+   },
+   "totalDays": {
+    "min": 10,
+    "max": 12
+   },
+   "sheetNote": null,
+   "packs": [
+    {
+     "grams": 500,
+     "price": 7.0
+    },
+    {
+     "grams": 1000,
+     "price": 12.0
+    },
+    {
+     "grams": 2500,
+     "price": 26.25
+    },
+    {
+     "grams": 10000,
+     "price": 95.0
+    },
+    {
+     "grams": 20000,
+     "price": 170.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 12.5,
+    "yieldGramsPerTray": null,
+    "darkDays": null,
+    "source": "Bootstrap Farmer, guide (Mustard, 10-15 g)"
+   },
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2024/10/ORGANIC-MUSTARD-WHITE-GOL0949-LOT.-BM7464.pdf",
+     "batch": "BM7464",
+     "ref": "GOL0949",
+     "date": "2026-01-20",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "non testé",
+     "residues": "non testé"
+    }
+   ]
+  },
+  {
+   "nameFr": "Moutarde rouge frisée",
+   "code": "MOF",
+   "supplierName": "Mustard Red Frilled",
+   "botanicalName": "Brassica juncea",
+   "reference": "GOL0947",
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/senape-rossa-frastagliata/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 0,
+    "max": 0
+   },
+   "darkDays": {
+    "min": 3,
+    "max": 4
+   },
+   "totalDays": {
+    "min": 10,
+    "max": 12
+   },
+   "sheetNote": null,
+   "packs": [
+    {
+     "grams": 250,
+     "price": 14.0
+    },
+    {
+     "grams": 500,
+     "price": 22.5
+    },
+    {
+     "grams": 1000,
+     "price": 40.0
+    },
+    {
+     "grams": 2500,
+     "price": 93.75
+    },
+    {
+     "grams": 10000,
+     "price": 350.0
+    },
+    {
+     "grams": 20000,
+     "price": 650.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 9.5,
+    "yieldGramsPerTray": 255,
+    "darkDays": null,
+    "source": "Johnny's Selected Seeds, essais 2017 (Ruby Streaks)"
+   },
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2024/10/MUSTARD-RED-GOL0947-LOT.BM7165.pdf",
+     "batch": "BM7165",
+     "ref": "GOL0947",
+     "date": "2024-09-17",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "non testé",
+     "residues": "non testé"
+    }
+   ]
+  },
+  {
+   "nameFr": "Moutarde rouge géante",
+   "code": "MOR",
+   "supplierName": "Mustard Red Giant",
+   "botanicalName": "Brassica juncea",
+   "reference": "GOL0947",
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/senape-rossa/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 0,
+    "max": 0
+   },
+   "darkDays": {
+    "min": 3,
+    "max": 4
+   },
+   "totalDays": {
+    "min": 10,
+    "max": 12
+   },
+   "sheetNote": null,
+   "packs": [
+    {
+     "grams": 250,
+     "price": 12.5
+    },
+    {
+     "grams": 500,
+     "price": 20.0
+    },
+    {
+     "grams": 1000,
+     "price": 35.0
+    },
+    {
+     "grams": 2500,
+     "price": 81.25
+    },
+    {
+     "grams": 10000,
+     "price": 300.0
+    },
+    {
+     "grams": 20000,
+     "price": 560.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 8,
+    "yieldGramsPerTray": 269,
+    "darkDays": null,
+    "source": "Johnny's Selected Seeds, essais 2017 (Mustard, Garnet Giant)"
+   },
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2024/10/ORGANIC-MUSTARD-RED-GIANT-GOL0947-LOT.-BM7462.pdf",
+     "batch": "BM7462",
+     "ref": "GOL0947",
+     "date": "2026-05-18",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "non testé",
+     "residues": "non testé"
+    }
+   ]
+  },
+  {
+   "nameFr": "Moutarde verte",
+   "code": "MOV",
+   "supplierName": "Mustard Green",
+   "botanicalName": "Brassica juncea",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/senape-verde/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 0,
+    "max": 0
+   },
+   "darkDays": {
+    "min": 3,
+    "max": 4
+   },
+   "totalDays": {
+    "min": 10,
+    "max": 12
+   },
+   "sheetNote": null,
+   "packs": [
+    {
+     "grams": 250,
+     "price": 10.0
+    },
+    {
+     "grams": 500,
+     "price": 18.0
+    },
+    {
+     "grams": 1000,
+     "price": 32.0
+    },
+    {
+     "grams": 2500,
+     "price": 75.0
+    },
+    {
+     "grams": 10000,
+     "price": 275.0
+    },
+    {
+     "grams": 20000,
+     "price": 520.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 8,
+    "yieldGramsPerTray": 269,
+    "darkDays": null,
+    "source": "Johnny's Selected Seeds, essais 2017 (par analogie : Mustard, Garnet Giant)"
+   },
+   "labReports": []
+  },
+  {
+   "nameFr": "Mâche (doucette)",
+   "code": "MAC",
+   "supplierName": "Valerian",
+   "botanicalName": "Valerianella locusta",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/valeriana/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 0,
+    "max": 0
+   },
+   "darkDays": {
+    "min": 5,
+    "max": 7
+   },
+   "totalDays": {
+    "min": 10,
+    "max": 12
+   },
+   "sheetNote": null,
+   "packs": [],
+   "estimate": null,
+   "labReports": []
+  },
+  {
+   "nameFr": "Mélisse",
+   "code": "MEL",
+   "supplierName": "Lemon Balm",
+   "botanicalName": "Melissa officinalis",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/melissa-2/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 0,
+    "max": 0
+   },
+   "darkDays": {
+    "min": 10,
+    "max": 14
+   },
+   "totalDays": {
+    "min": 24,
+    "max": 28
+   },
+   "sheetNote": "Total calculé : 10 à 14 j à l'obscurité puis « deux semaines ».",
+   "packs": [
+    {
+     "grams": 100,
+     "price": 28.0
+    },
+    {
+     "grams": 250,
+     "price": 60.0
+    },
+    {
+     "grams": 500,
+     "price": 110.0
+    },
+    {
+     "grams": 1000,
+     "price": 200.0
+    }
+   ],
+   "estimate": null,
+   "labReports": []
+  },
+  {
+   "nameFr": "Navet",
+   "code": "NAV",
+   "supplierName": "Turnip",
+   "botanicalName": "Brassica rapa",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/rapa/",
+   "coldDays": null,
+   "soakHours": null,
+   "darkDays": {
+    "min": 3,
+    "max": 4
+   },
+   "totalDays": {
+    "min": 8,
+    "max": 10
+   },
+   "sheetNote": null,
+   "packs": [],
+   "estimate": null,
+   "labReports": []
+  },
+  {
+   "nameFr": "Oignon",
+   "code": "OIG",
+   "supplierName": "Onion",
+   "botanicalName": "Allium cepa",
+   "reference": "GOL0950",
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/cipolla-2/",
+   "coldDays": {
+    "min": 2,
+    "max": 2
+   },
+   "soakHours": {
+    "min": 5,
+    "max": 6
+   },
+   "darkDays": null,
+   "totalDays": {
+    "min": 12,
+    "max": 15
+   },
+   "sheetNote": null,
+   "packs": [
+    {
+     "grams": 250,
+     "price": 16.0
+    },
+    {
+     "grams": 500,
+     "price": 28.0
+    },
+    {
+     "grams": 1000,
+     "price": 50.0
+    },
+    {
+     "grams": 2500,
+     "price": 118.75
+    },
+    {
+     "grams": 10000,
+     "price": 450.0
+    },
+    {
+     "grams": 20000,
+     "price": 840.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 45,
+    "yieldGramsPerTray": null,
+    "darkDays": 7,
+    "source": "Bootstrap Farmer, guide (Green onion, 40-50 g). Obscurité : Bootstrap Farmer, guide"
+   },
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2025/10/ORGANIC-ONION-GOL0950-LOT.-BM7465-ENG.pdf",
+     "batch": "BM7465",
+     "ref": "GOL0950",
+     "date": "2025-10-21",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "non testé",
+     "residues": "non testé"
+    }
+   ]
+  },
+  {
+   "nameFr": "Oseille rouge",
+   "code": "OSE",
+   "supplierName": "Sorrel Red Veined",
+   "botanicalName": "Rumex sanguineus",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/acetosa-rossa/",
+   "coldDays": {
+    "min": 3,
+    "max": 4
+   },
+   "soakHours": null,
+   "darkDays": {
+    "min": 8,
+    "max": 10
+   },
+   "totalDays": {
+    "min": 25,
+    "max": 30
+   },
+   "sheetNote": "Levée irrégulière.",
+   "packs": [
+    {
+     "grams": 50,
+     "price": 29.0
+    },
+    {
+     "grams": 100,
+     "price": 52.5
+    },
+    {
+     "grams": 250,
+     "price": 115.0
+    },
+    {
+     "grams": 500,
+     "price": 205.0
+    },
+    {
+     "grams": 1000,
+     "price": 370.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 3.5,
+    "yieldGramsPerTray": 184,
+    "darkDays": null,
+    "source": "Johnny's Selected Seeds, essais 2017 (Sorrel, Red Veined)"
+   },
+   "labReports": []
+  },
+  {
+   "nameFr": "Pak choï blanc",
+   "code": "PAB",
+   "supplierName": "Pak Choi White",
+   "botanicalName": "Brassica rapa chinensis",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/pak-choi-bianco/",
+   "coldDays": null,
+   "soakHours": null,
+   "darkDays": {
+    "min": 3,
+    "max": 4
+   },
+   "totalDays": {
+    "min": 10,
+    "max": 12
+   },
+   "sheetNote": null,
+   "packs": [
+    {
+     "grams": 250,
+     "price": 10.0
+    },
+    {
+     "grams": 500,
+     "price": 18.0
+    },
+    {
+     "grams": 1000,
+     "price": 32.0
+    },
+    {
+     "grams": 2500,
+     "price": 75.0
+    },
+    {
+     "grams": 10000,
+     "price": 275.0
+    },
+    {
+     "grams": 20000,
+     "price": 520.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 10.5,
+    "yieldGramsPerTray": 283,
+    "darkDays": null,
+    "source": "Johnny's Selected Seeds, essais 2017 (par analogie : Pac Choi, Red Pac)"
+   },
+   "labReports": []
+  },
+  {
+   "nameFr": "Pak choï rouge",
+   "code": "PAR",
+   "supplierName": "Pak Choi Red",
+   "botanicalName": "Brassica rapa chinensis",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/pak-choi-rosso/",
+   "coldDays": null,
+   "soakHours": null,
+   "darkDays": {
+    "min": 3,
+    "max": 4
+   },
+   "totalDays": {
+    "min": 10,
+    "max": 12
+   },
+   "sheetNote": null,
+   "packs": [
+    {
+     "grams": 250,
+     "price": 14.0
+    },
+    {
+     "grams": 500,
+     "price": 22.5
+    },
+    {
+     "grams": 1000,
+     "price": 40.0
+    },
+    {
+     "grams": 2500,
+     "price": 96.25
+    },
+    {
+     "grams": 10000,
+     "price": 375.0
+    },
+    {
+     "grams": 20000,
+     "price": 730.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 10.5,
+    "yieldGramsPerTray": 283,
+    "darkDays": null,
+    "source": "Johnny's Selected Seeds, essais 2017 (Pac Choi, Red Pac)"
+   },
+   "labReports": []
+  },
+  {
+   "nameFr": "Persil",
+   "code": "PER",
+   "supplierName": "Parsley Italian Giant",
+   "botanicalName": "Petroselinum crispum",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/prezzemolo-2/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 5,
+    "max": 6
+   },
+   "darkDays": {
+    "min": 0,
+    "max": 0
+   },
+   "totalDays": {
+    "min": 24,
+    "max": 28
+   },
+   "sheetNote": "Pas besoin d'obscurité. La liste de prix a trois persils ; prix de l'Italian Giant retenu.",
+   "packs": [
+    {
+     "grams": 250,
+     "price": 15.0
+    },
+    {
+     "grams": 500,
+     "price": 25.0
+    },
+    {
+     "grams": 1000,
+     "price": 40.0
+    },
+    {
+     "grams": 2500,
+     "price": 96.25
+    },
+    {
+     "grams": 10000,
+     "price": 365.0
+    },
+    {
+     "grams": 20000,
+     "price": 700.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 17.5,
+    "yieldGramsPerTray": null,
+    "darkDays": null,
+    "source": "Bootstrap Farmer, guide (Parsley, 15-20 g)"
+   },
+   "labReports": []
+  },
+  {
+   "nameFr": "Persil frisé",
+   "code": "PEF",
+   "supplierName": "Parsley Crispy",
+   "botanicalName": "Petroselinum crispum",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": null,
+   "coldDays": null,
+   "soakHours": null,
+   "darkDays": null,
+   "totalDays": null,
+   "sheetNote": "Pas de fiche sur le site du fournisseur : prix seulement.",
+   "packs": [
+    {
+     "grams": 250,
+     "price": 15.0
+    },
+    {
+     "grams": 500,
+     "price": 25.0
+    },
+    {
+     "grams": 1000,
+     "price": 45.0
+    },
+    {
+     "grams": 2500,
+     "price": 106.25
+    },
+    {
+     "grams": 10000,
+     "price": 385.0
+    }
+   ],
+   "estimate": null,
+   "labReports": []
+  },
+  {
+   "nameFr": "Persil piquant",
+   "code": "PEP",
+   "supplierName": "Parsley Spicy",
+   "botanicalName": "Petroselinum crispum",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": null,
+   "coldDays": null,
+   "soakHours": null,
+   "darkDays": null,
+   "totalDays": null,
+   "sheetNote": "Pas de fiche sur le site du fournisseur : prix seulement.",
+   "packs": [
+    {
+     "grams": 250,
+     "price": 15.0
+    },
+    {
+     "grams": 500,
+     "price": 25.0
+    },
+    {
+     "grams": 1000,
+     "price": 45.0
+    },
+    {
+     "grams": 2500,
+     "price": 106.25
+    },
+    {
+     "grams": 10000,
+     "price": 385.0
+    }
+   ],
+   "estimate": null,
+   "labReports": []
+  },
+  {
+   "nameFr": "Poireau",
+   "code": "PRE",
+   "supplierName": "Leek",
+   "botanicalName": "Allium porrum",
+   "reference": "GOL0940",
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/porro/",
+   "coldDays": {
+    "min": 2,
+    "max": 4
+   },
+   "soakHours": {
+    "min": 5,
+    "max": 6
+   },
+   "darkDays": null,
+   "totalDays": {
+    "min": 12,
+    "max": 15
+   },
+   "sheetNote": null,
+   "packs": [
+    {
+     "grams": 250,
+     "price": 15.0
+    },
+    {
+     "grams": 500,
+     "price": 27.0
+    },
+    {
+     "grams": 1000,
+     "price": 48.5
+    },
+    {
+     "grams": 2500,
+     "price": 112.5
+    },
+    {
+     "grams": 10000,
+     "price": 425.0
+    },
+    {
+     "grams": 20000,
+     "price": 800.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 45,
+    "yieldGramsPerTray": null,
+    "darkDays": 7,
+    "source": "Bootstrap Farmer, guide (Leek, 40-50 g). Obscurité : Bootstrap Farmer, guide"
+   },
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2024/10/ORGANIC-LEEK-GOL0940-LOT.BM2509.pdf",
+     "batch": "BM2509",
+     "ref": "GOL0940",
+     "date": "2026-09-29",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "absence",
+     "residues": "aucun"
+    }
+   ]
+  },
+  {
+   "nameFr": "Pois chiche",
+   "code": "PCH",
+   "supplierName": "Chickpea",
+   "botanicalName": "Cicer arietinum",
+   "reference": "GOL0702",
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/cece/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 5,
+    "max": 6
+   },
+   "darkDays": {
+    "min": 3,
+    "max": 4
+   },
+   "totalDays": {
+    "min": 10,
+    "max": 12
+   },
+   "sheetNote": null,
+   "packs": [
+    {
+     "grams": 1000,
+     "price": 8.5
+    },
+    {
+     "grams": 2500,
+     "price": 17.5
+    },
+    {
+     "grams": 10000,
+     "price": 55.0
+    },
+    {
+     "grams": 20000,
+     "price": 90.0
+    }
+   ],
+   "estimate": null,
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2024/12/ORGANIC-CHICKPEA-GOL0702-LOT.-BM7312-ENG.pdf",
+     "batch": "BM7312",
+     "ref": "GOL0702",
+     "date": "2025-10-20",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "non testé",
+     "residues": "non testé"
+    }
+   ]
+  },
+  {
+   "nameFr": "Pois maculé",
+   "code": "POM",
+   "supplierName": "Pea Speckled",
+   "botanicalName": "Pisum sativum",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/pisello-maculato/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 6,
+    "max": 8
+   },
+   "darkDays": {
+    "min": 3,
+    "max": 4
+   },
+   "totalDays": {
+    "min": 10,
+    "max": 10
+   },
+   "sheetNote": "« Environ 10 jours » au total.",
+   "packs": [
+    {
+     "grams": 1000,
+     "price": 7.5
+    },
+    {
+     "grams": 2500,
+     "price": 17.5
+    },
+    {
+     "grams": 10000,
+     "price": 60.0
+    },
+    {
+     "grams": 20000,
+     "price": 100.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 237.5,
+    "yieldGramsPerTray": 400,
+    "darkDays": null,
+    "source": "Semis : Bootstrap Farmer, guide (Pea shoots, 200-275 g). Rendement : Business plan v2 (données QSF), 400 à 500 g"
+   },
+   "labReports": []
+  },
+  {
+   "nameFr": "Pois vert Affila",
+   "code": "POI",
+   "supplierName": "Pea Green Affila",
+   "botanicalName": "Pisum sativum",
+   "reference": "GOL0708",
+   "priority": true,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/pisello-verde-2/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 6,
+    "max": 8
+   },
+   "darkDays": {
+    "min": 3,
+    "max": 4
+   },
+   "totalDays": {
+    "min": 10,
+    "max": 10
+   },
+   "sheetNote": "« Environ 10 jours » au total.",
+   "packs": [
+    {
+     "grams": 1000,
+     "price": 5.5
+    },
+    {
+     "grams": 2500,
+     "price": 11.25
+    },
+    {
+     "grams": 10000,
+     "price": 40.0
+    },
+    {
+     "grams": 20000,
+     "price": 72.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 237.5,
+    "yieldGramsPerTray": 400,
+    "darkDays": null,
+    "source": "Semis : Bootstrap Farmer, guide (Pea shoots, 200-275 g). Rendement : Business plan v2 (données QSF), 400 à 500 g"
+   },
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2026/04/ORGANIC-PEAS-GOL0708-LOT.BM2643.pdf",
+     "batch": "BM2643",
+     "ref": "GOL0708",
+     "date": "2026-09-29",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "absence",
+     "residues": "aucun"
+    }
+   ]
+  },
+  {
+   "nameFr": "Pois à larges feuilles",
+   "code": "POL",
+   "supplierName": "Pea Wrinkled Leafy",
+   "botanicalName": "Pisum sativum",
+   "reference": "GOL0707",
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/pisello-foglia-larga/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 6,
+    "max": 8
+   },
+   "darkDays": {
+    "min": 3,
+    "max": 4
+   },
+   "totalDays": {
+    "min": 10,
+    "max": 10
+   },
+   "sheetNote": "« Environ 10 jours ».",
+   "packs": [
+    {
+     "grams": 1000,
+     "price": 7.5
+    },
+    {
+     "grams": 2500,
+     "price": 17.5
+    },
+    {
+     "grams": 10000,
+     "price": 60.0
+    },
+    {
+     "grams": 20000,
+     "price": 100.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 237.5,
+    "yieldGramsPerTray": 400,
+    "darkDays": null,
+    "source": "Semis : Bootstrap Farmer, guide (Pea shoots, 200-275 g). Rendement : Business plan v2 (données QSF), 400 à 500 g"
+   },
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2024/10/ORGANIC-PEA-WRINKLED-LEAFY-GOL0707-LOT.-BM7317.pdf",
+     "batch": "BM7317",
+     "ref": "GOL0707",
+     "date": "2026-01-20",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "non testé",
+     "residues": "non testé"
+    }
+   ]
+  },
+  {
+   "nameFr": "Pourpier (claytone)",
+   "code": "POU",
+   "supplierName": "Purslane",
+   "botanicalName": "Claytonia perfoliata",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/portulaca/",
+   "coldDays": null,
+   "soakHours": null,
+   "darkDays": {
+    "min": 3,
+    "max": 4
+   },
+   "totalDays": {
+    "min": 8,
+    "max": 10
+   },
+   "sheetNote": null,
+   "packs": [],
+   "estimate": null,
+   "labReports": []
+  },
+  {
+   "nameFr": "Radis China Rose",
+   "code": "RAC",
+   "supplierName": "Radish China Rose",
+   "botanicalName": "Raphanus sativus",
+   "reference": "GOL0959",
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/ravanello-china-rose-2/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 0,
+    "max": 0
+   },
+   "darkDays": null,
+   "totalDays": {
+    "min": 7,
+    "max": 10
+   },
+   "sheetNote": null,
+   "packs": [
+    {
+     "grams": 500,
+     "price": 7.0
+    },
+    {
+     "grams": 1000,
+     "price": 12.0
+    },
+    {
+     "grams": 2500,
+     "price": 25.0
+    },
+    {
+     "grams": 10000,
+     "price": 85.0
+    },
+    {
+     "grams": 20000,
+     "price": 150.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 24.5,
+    "yieldGramsPerTray": 283,
+    "darkDays": 3,
+    "source": "Johnny's Selected Seeds, essais 2017 (par analogie : Radish, Red Arrow). Obscurité : Bootstrap Farmer, guide"
+   },
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2024/10/ORGANIC-RADISH-CHINA-ROSE-BM2528.pdf",
+     "batch": "BM2528",
+     "ref": "GOL0959",
+     "date": "2026-09-29",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "absence",
+     "residues": "aucun"
+    }
+   ]
+  },
+  {
+   "nameFr": "Radis Venom",
+   "code": "RAV",
+   "supplierName": "Radish Venom",
+   "botanicalName": "Raphanus sativus",
+   "reference": "GOL0957",
+   "priority": true,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/ravanello-venom/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 0,
+    "max": 0
+   },
+   "darkDays": null,
+   "totalDays": {
+    "min": 7,
+    "max": 10
+   },
+   "sheetNote": null,
+   "packs": [
+    {
+     "grams": 500,
+     "price": 7.0
+    },
+    {
+     "grams": 1000,
+     "price": 12.0
+    },
+    {
+     "grams": 2500,
+     "price": 25.0
+    },
+    {
+     "grams": 10000,
+     "price": 85.0
+    },
+    {
+     "grams": 20000,
+     "price": 150.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 24.5,
+    "yieldGramsPerTray": 283,
+    "darkDays": 3,
+    "source": "Johnny's Selected Seeds, essais 2017 (par analogie : Radish, Red Arrow). Obscurité : Bootstrap Farmer, guide"
+   },
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2023/01/ORGANIC-RADISH-VENOM-GOL0957-LOT.BM2526.pdf",
+     "batch": "BM2526",
+     "ref": "GOL0957",
+     "date": "2026-09-29",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "absence",
+     "residues": "aucun"
+    }
+   ]
+  },
+  {
+   "nameFr": "Radis Vulcano",
+   "code": "RAO",
+   "supplierName": "Radish Vulcano",
+   "botanicalName": "Raphanus sativus",
+   "reference": "GOL0961",
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/ravanello-vulcano/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 0,
+    "max": 0
+   },
+   "darkDays": null,
+   "totalDays": {
+    "min": 7,
+    "max": 10
+   },
+   "sheetNote": null,
+   "packs": [
+    {
+     "grams": 250,
+     "price": 8.0
+    },
+    {
+     "grams": 500,
+     "price": 14.0
+    },
+    {
+     "grams": 1000,
+     "price": 25.0
+    },
+    {
+     "grams": 2500,
+     "price": 56.25
+    },
+    {
+     "grams": 10000,
+     "price": 195.0
+    },
+    {
+     "grams": 20000,
+     "price": 360.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 24.5,
+    "yieldGramsPerTray": 283,
+    "darkDays": 3,
+    "source": "Johnny's Selected Seeds, essais 2017 (par analogie : Radish, Red Arrow). Obscurité : Bootstrap Farmer, guide"
+   },
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2024/10/ORGANIC-RADISH-VULCANO-GOL0961-LOT.-BM2530.pdf",
+     "batch": "BM2530",
+     "ref": "GOL0961",
+     "date": "2026-09-29",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "absence",
+     "residues": "aucun"
+    }
+   ]
+  },
+  {
+   "nameFr": "Radis daikon",
+   "code": "RAK",
+   "supplierName": "Radish Daikon",
+   "botanicalName": "Raphanus sativus",
+   "reference": "GOL0960",
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/ravanello-daikon-2/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 0,
+    "max": 0
+   },
+   "darkDays": null,
+   "totalDays": {
+    "min": 7,
+    "max": 10
+   },
+   "sheetNote": null,
+   "packs": [
+    {
+     "grams": 500,
+     "price": 7.0
+    },
+    {
+     "grams": 1000,
+     "price": 12.0
+    },
+    {
+     "grams": 2500,
+     "price": 25.0
+    },
+    {
+     "grams": 10000,
+     "price": 85.0
+    },
+    {
+     "grams": 20000,
+     "price": 150.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 22.5,
+    "yieldGramsPerTray": 227,
+    "darkDays": 3,
+    "source": "Johnny's Selected Seeds, essais 2017 (Radish, Daikon). Obscurité : Bootstrap Farmer, guide"
+   },
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2024/10/ORGANIC-RADISH-DAIKON-GOL0960-LOT.-BM2529.pdf",
+     "batch": "BM2529",
+     "ref": "GOL0960",
+     "date": "2026-09-29",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "absence",
+     "residues": "aucun"
+    }
+   ]
+  },
+  {
+   "nameFr": "Roquette",
+   "code": "ROQ",
+   "supplierName": "Rocket Cultivated",
+   "botanicalName": "Eruca sativa",
+   "reference": "GOL0963",
+   "priority": true,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/rucola-coltivata-2/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 0,
+    "max": 0
+   },
+   "darkDays": {
+    "min": 0,
+    "max": 0
+   },
+   "totalDays": {
+    "min": 7,
+    "max": 8
+   },
+   "sheetNote": "En pleine lumière dès le semis selon la fiche.",
+   "packs": [
+    {
+     "grams": 500,
+     "price": 7.0
+    },
+    {
+     "grams": 1000,
+     "price": 12.0
+    },
+    {
+     "grams": 2500,
+     "price": 25.0
+    },
+    {
+     "grams": 10000,
+     "price": 85.0
+    },
+    {
+     "grams": 20000,
+     "price": 150.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 10,
+    "yieldGramsPerTray": 283,
+    "darkDays": null,
+    "source": "Johnny's Selected Seeds, essais 2017 (Arugula)"
+   },
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2024/10/ORGANIC-ROCKET-GOL0963-LOT.BM2532.pdf",
+     "batch": "BM2532",
+     "ref": "GOL0963",
+     "date": "2026-09-29",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "absence",
+     "residues": "aucun"
+    }
+   ]
+  },
+  {
+   "nameFr": "Sarrasin",
+   "code": "SAR",
+   "supplierName": "Buckwheat",
+   "botanicalName": "Fagopyrum esculentum",
+   "reference": "GOL0701",
+   "priority": true,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/grano-saraceno/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 10,
+    "max": 12
+   },
+   "darkDays": {
+    "min": 4,
+    "max": 6
+   },
+   "totalDays": {
+    "min": 10,
+    "max": 12
+   },
+   "sheetNote": "Fiche contradictoire : couvrir 3 à 4 j, mise en lumière après 4 à 6 j (retenu).",
+   "packs": [
+    {
+     "grams": 1000,
+     "price": 10.0
+    },
+    {
+     "grams": 2500,
+     "price": 22.5
+    },
+    {
+     "grams": 10000,
+     "price": 80.0
+    },
+    {
+     "grams": 20000,
+     "price": 130.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 100,
+    "yieldGramsPerTray": null,
+    "darkDays": null,
+    "source": "Bootstrap Farmer, guide (Buckwheat, 100 g)"
+   },
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2025/10/ORGANIC-BUCKWHEAT-GOL0701-LOT.-BM7311-ENG.pdf",
+     "batch": "BM7311",
+     "ref": "GOL0701",
+     "date": "2025-10-20",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "non testé",
+     "residues": "non testé"
+    }
+   ]
+  },
+  {
+   "nameFr": "Sauge",
+   "code": "SAU",
+   "supplierName": "Sage",
+   "botanicalName": "Salvia officinalis",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/salvia-2/",
+   "coldDays": null,
+   "soakHours": null,
+   "darkDays": {
+    "min": 10,
+    "max": 12
+   },
+   "totalDays": {
+    "min": 20,
+    "max": 24
+   },
+   "sheetNote": null,
+   "packs": [
+    {
+     "grams": 50,
+     "price": 16.0
+    },
+    {
+     "grams": 100,
+     "price": 28.5
+    },
+    {
+     "grams": 250,
+     "price": 62.0
+    },
+    {
+     "grams": 500,
+     "price": 110.0
+    },
+    {
+     "grams": 1000,
+     "price": 195.0
+    }
+   ],
+   "estimate": null,
+   "labReports": []
+  },
+  {
+   "nameFr": "Shiso bicolore",
+   "code": "SHI",
+   "supplierName": "Perilla Bicolor",
+   "botanicalName": "Perilla frutescens",
+   "reference": "GOL0020",
+   "priority": true,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/perilla-shiso-bicolore/",
+   "coldDays": {
+    "min": 3,
+    "max": 4
+   },
+   "soakHours": {
+    "min": 2,
+    "max": 4
+   },
+   "darkDays": {
+    "min": 6,
+    "max": 8
+   },
+   "totalDays": {
+    "min": 10,
+    "max": 14
+   },
+   "sheetNote": "10 à 14 j pour la première récolte ; 16 à 20 j pour des feuilles plus larges.",
+   "packs": [
+    {
+     "grams": 50,
+     "price": 29.0
+    },
+    {
+     "grams": 100,
+     "price": 52.5
+    },
+    {
+     "grams": 250,
+     "price": 115.0
+    },
+    {
+     "grams": 500,
+     "price": 205.0
+    },
+    {
+     "grams": 1000,
+     "price": 370.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 11.5,
+    "yieldGramsPerTray": 184,
+    "darkDays": null,
+    "source": "Johnny's Selected Seeds, essais 2017 (Shiso, Britton)"
+   },
+   "labReports": []
+  },
+  {
+   "nameFr": "Shiso rouge",
+   "code": "SHR",
+   "supplierName": "Perilla Red",
+   "botanicalName": "Perilla frutescens",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/perilla-shiso-rossa/",
+   "coldDays": {
+    "min": 3,
+    "max": 4
+   },
+   "soakHours": {
+    "min": 2,
+    "max": 4
+   },
+   "darkDays": {
+    "min": 6,
+    "max": 8
+   },
+   "totalDays": {
+    "min": 10,
+    "max": 14
+   },
+   "sheetNote": "10 à 14 j pour la première récolte ; 16 à 20 j pour des feuilles plus larges.",
+   "packs": [
+    {
+     "grams": 50,
+     "price": 20.0
+    },
+    {
+     "grams": 100,
+     "price": 36.5
+    },
+    {
+     "grams": 250,
+     "price": 80.0
+    },
+    {
+     "grams": 500,
+     "price": 145.0
+    },
+    {
+     "grams": 1000,
+     "price": 260.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 11.5,
+    "yieldGramsPerTray": 184,
+    "darkDays": null,
+    "source": "Johnny's Selected Seeds, essais 2017 (par analogie : Shiso, Britton)"
+   },
+   "labReports": []
+  },
+  {
+   "nameFr": "Shiso vert",
+   "code": "SHV",
+   "supplierName": "Perilla Green",
+   "botanicalName": "Perilla frutescens",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/perilla-shiso-verde/",
+   "coldDays": {
+    "min": 3,
+    "max": 4
+   },
+   "soakHours": {
+    "min": 2,
+    "max": 4
+   },
+   "darkDays": {
+    "min": 6,
+    "max": 8
+   },
+   "totalDays": {
+    "min": 10,
+    "max": 14
+   },
+   "sheetNote": "10 à 14 j pour la première récolte ; 16 à 20 j pour des feuilles plus larges.",
+   "packs": [
+    {
+     "grams": 50,
+     "price": 20.0
+    },
+    {
+     "grams": 100,
+     "price": 36.5
+    },
+    {
+     "grams": 250,
+     "price": 80.0
+    },
+    {
+     "grams": 500,
+     "price": 145.0
+    },
+    {
+     "grams": 1000,
+     "price": 260.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 11.5,
+    "yieldGramsPerTray": 184,
+    "darkDays": null,
+    "source": "Johnny's Selected Seeds, essais 2017 (par analogie : Shiso, Britton)"
+   },
+   "labReports": []
+  },
+  {
+   "nameFr": "Shungiku",
+   "code": "SHU",
+   "supplierName": "Shungiku Garland",
+   "botanicalName": "Chrysanthemum coronarium",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/shungiku-garland/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 0,
+    "max": 0
+   },
+   "darkDays": {
+    "min": 3,
+    "max": 5
+   },
+   "totalDays": {
+    "min": 15,
+    "max": 17
+   },
+   "sheetNote": null,
+   "packs": [
+    {
+     "grams": 100,
+     "price": 10.0
+    },
+    {
+     "grams": 250,
+     "price": 22.0
+    },
+    {
+     "grams": 500,
+     "price": 40.0
+    },
+    {
+     "grams": 1000,
+     "price": 70.0
+    },
+    {
+     "grams": 2500,
+     "price": 162.5
+    }
+   ],
+   "estimate": null,
+   "labReports": []
+  },
+  {
+   "nameFr": "Soja",
+   "code": "SOJ",
+   "supplierName": "Soya Bean",
+   "botanicalName": "Glycine max",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": null,
+   "coldDays": null,
+   "soakHours": null,
+   "darkDays": null,
+   "totalDays": null,
+   "sheetNote": "Pas de fiche sur le site du fournisseur : prix seulement.",
+   "packs": [
+    {
+     "grams": 1000,
+     "price": 8.0
+    },
+    {
+     "grams": 2500,
+     "price": 18.75
+    },
+    {
+     "grams": 10000,
+     "price": 60.0
+    },
+    {
+     "grams": 20000,
+     "price": 110.0
+    }
+   ],
+   "estimate": null,
+   "labReports": []
+  },
+  {
+   "nameFr": "Tagète citron",
+   "code": "TAL",
+   "supplierName": "Tagete Lemon",
+   "botanicalName": "Tagetes tenuifolia",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/tagete-limone-2/",
+   "coldDays": null,
+   "soakHours": null,
+   "darkDays": null,
+   "totalDays": {
+    "min": 10,
+    "max": 14
+   },
+   "sheetNote": "Obscurité non précisée ; couvrir d'une fine couche de terreau.",
+   "packs": [
+    {
+     "grams": 25,
+     "price": 16.0
+    },
+    {
+     "grams": 50,
+     "price": 28.0
+    },
+    {
+     "grams": 100,
+     "price": 50.0
+    },
+    {
+     "grams": 250,
+     "price": 110.0
+    },
+    {
+     "grams": 500,
+     "price": 195.0
+    },
+    {
+     "grams": 1000,
+     "price": 350.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 4,
+    "yieldGramsPerTray": 170,
+    "darkDays": null,
+    "source": "Johnny's Selected Seeds, essais 2017 (Marigold, Gem)"
+   },
+   "labReports": []
+  },
+  {
+   "nameFr": "Tagète patula",
+   "code": "TAP",
+   "supplierName": "Tagete Patula",
+   "botanicalName": "Tagetes patula nana",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/tagete-patula-3/",
+   "coldDays": null,
+   "soakHours": null,
+   "darkDays": null,
+   "totalDays": {
+    "min": 10,
+    "max": 12
+   },
+   "sheetNote": "Obscurité non précisée ; aime la lumière, 18 à 25 °C.",
+   "packs": [
+    {
+     "grams": 50,
+     "price": 9.0
+    },
+    {
+     "grams": 100,
+     "price": 16.0
+    },
+    {
+     "grams": 250,
+     "price": 35.0
+    },
+    {
+     "grams": 500,
+     "price": 65.0
+    },
+    {
+     "grams": 1000,
+     "price": 120.0
+    }
+   ],
+   "estimate": null,
+   "labReports": []
+  },
+  {
+   "nameFr": "Tagète tenuifolia",
+   "code": "TAT",
+   "supplierName": "Tagete Tenuifolia",
+   "botanicalName": "Tagetes tenuifolia",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": null,
+   "coldDays": null,
+   "soakHours": null,
+   "darkDays": null,
+   "totalDays": null,
+   "sheetNote": "Pas de fiche sur le site du fournisseur : prix seulement.",
+   "packs": [
+    {
+     "grams": 25,
+     "price": 16.0
+    },
+    {
+     "grams": 50,
+     "price": 28.0
+    },
+    {
+     "grams": 100,
+     "price": 50.0
+    },
+    {
+     "grams": 250,
+     "price": 110.0
+    },
+    {
+     "grams": 500,
+     "price": 195.0
+    },
+    {
+     "grams": 1000,
+     "price": 350.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 4,
+    "yieldGramsPerTray": 170,
+    "darkDays": null,
+    "source": "Johnny's Selected Seeds, essais 2017 (Marigold, Gem)"
+   },
+   "labReports": []
+  },
+  {
+   "nameFr": "Tatsoi",
+   "code": "TAO",
+   "supplierName": "Tatsoi",
+   "botanicalName": "Brassica rapa narinosa",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": null,
+   "coldDays": null,
+   "soakHours": null,
+   "darkDays": null,
+   "totalDays": null,
+   "sheetNote": "Pas de fiche sur le site du fournisseur : prix seulement.",
+   "packs": [
+    {
+     "grams": 250,
+     "price": 10.0
+    },
+    {
+     "grams": 500,
+     "price": 16.5
+    },
+    {
+     "grams": 1000,
+     "price": 30.0
+    },
+    {
+     "grams": 2500,
+     "price": 71.25
+    },
+    {
+     "grams": 10000,
+     "price": 275.0
+    },
+    {
+     "grams": 20000,
+     "price": 520.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 7.5,
+    "yieldGramsPerTray": 241,
+    "darkDays": null,
+    "source": "Johnny's Selected Seeds, essais 2017 (Tatsoi)"
+   },
+   "labReports": []
+  },
+  {
+   "nameFr": "Tournesol",
+   "code": "TOU",
+   "supplierName": "Sunflower",
+   "botanicalName": "Helianthus annuus",
+   "reference": "GOL0968",
+   "priority": true,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/girasole/",
+   "coldDays": {
+    "min": 2,
+    "max": 3
+   },
+   "soakHours": {
+    "min": 10,
+    "max": 12
+   },
+   "darkDays": {
+    "min": 4,
+    "max": 6
+   },
+   "totalDays": {
+    "min": 12,
+    "max": 14
+   },
+   "sheetNote": null,
+   "packs": [
+    {
+     "grams": 1000,
+     "price": 6.5
+    },
+    {
+     "grams": 2500,
+     "price": 13.75
+    },
+    {
+     "grams": 10000,
+     "price": 45.0
+    },
+    {
+     "grams": 20000,
+     "price": 76.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 150,
+    "yieldGramsPerTray": 400,
+    "darkDays": null,
+    "source": "Semis : Bootstrap Farmer, guide (Sunflower, 150 g). Rendement : Business plan v2 (données QSF), 400 à 500 g"
+   },
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2024/10/ORGANIC-SUNFLOWER-GOL0968-BM7483-ENG.pdf",
+     "batch": "BM7483",
+     "ref": "GOL0968",
+     "date": "2025-10-21",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "non testé",
+     "residues": "non testé"
+    }
+   ]
+  },
+  {
+   "nameFr": "Tournesol micro-graine",
+   "code": "TOM",
+   "supplierName": "Sunflower - Micro seed",
+   "botanicalName": "Helianthus annuus",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": null,
+   "coldDays": null,
+   "soakHours": null,
+   "darkDays": null,
+   "totalDays": null,
+   "sheetNote": "Pas de fiche sur le site du fournisseur : prix seulement.",
+   "packs": [
+    {
+     "grams": 1000,
+     "price": 8.5
+    },
+    {
+     "grams": 2500,
+     "price": 18.75
+    },
+    {
+     "grams": 10000,
+     "price": 60.0
+    },
+    {
+     "grams": 20000,
+     "price": 110.0
+    }
+   ],
+   "estimate": null,
+   "labReports": []
+  },
+  {
+   "nameFr": "Tournesol petite graine",
+   "code": "TOP",
+   "supplierName": "Sunflower - Small seed",
+   "botanicalName": "Helianthus annuus",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": null,
+   "coldDays": null,
+   "soakHours": null,
+   "darkDays": null,
+   "totalDays": null,
+   "sheetNote": "Pas de fiche sur le site du fournisseur : prix seulement.",
+   "packs": [
+    {
+     "grams": 1000,
+     "price": 8.0
+    },
+    {
+     "grams": 2500,
+     "price": 16.25
+    },
+    {
+     "grams": 10000,
+     "price": 55.0
+    },
+    {
+     "grams": 20000,
+     "price": 100.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 150,
+    "yieldGramsPerTray": null,
+    "darkDays": null,
+    "source": "Bootstrap Farmer, guide (Sunflower, 150 g)"
+   },
+   "labReports": []
+  },
+  {
+   "nameFr": "Trèfle rouge",
+   "code": "TRE",
+   "supplierName": "Clover Red",
+   "botanicalName": "Trifolium pratense",
+   "reference": "GOL0924",
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/trifoglio-rosso/",
+   "coldDays": null,
+   "soakHours": {
+    "min": 4,
+    "max": 5
+   },
+   "darkDays": {
+    "min": 0,
+    "max": 0
+   },
+   "totalDays": {
+    "min": 8,
+    "max": 11
+   },
+   "sheetNote": "Pas besoin d'obscurité. Total calculé : 3 à 4 j puis 5 à 7 j.",
+   "packs": [
+    {
+     "grams": 500,
+     "price": 10.0
+    },
+    {
+     "grams": 1000,
+     "price": 18.0
+    },
+    {
+     "grams": 2500,
+     "price": 41.25
+    },
+    {
+     "grams": 10000,
+     "price": 140.0
+    },
+    {
+     "grams": 20000,
+     "price": 250.0
+    }
+   ],
+   "estimate": {
+    "seedGramsPerTray": 17.5,
+    "yieldGramsPerTray": null,
+    "darkDays": null,
+    "source": "Bootstrap Farmer, guide (Clover, 15-20 g)"
+   },
+   "labReports": [
+    {
+     "url": "https://golinucciorganic.it/wp-content/uploads/2024/12/ORGANIC-CLOVER-RED-GOL0924-LOT.-BM7439.pdf",
+     "batch": "BM7439",
+     "ref": "GOL0924",
+     "date": "2026-01-20",
+     "salmonella": "absence",
+     "listeria": "absence",
+     "stec": "non testé",
+     "residues": "non testé"
+    }
+   ]
+  },
+  {
+   "nameFr": "Échinacée pourpre",
+   "code": "ECH",
+   "supplierName": "Echinacea Purpurea",
+   "botanicalName": "Echinacea purpurea",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/echinacea-purpurea/",
+   "coldDays": null,
+   "soakHours": null,
+   "darkDays": {
+    "min": 12,
+    "max": 15
+   },
+   "totalDays": {
+    "min": 30,
+    "max": 30
+   },
+   "sheetNote": "« Un mois » selon la fiche.",
+   "packs": [],
+   "estimate": null,
+   "labReports": []
+  },
+  {
+   "nameFr": "Épinard",
+   "code": "EPI",
+   "supplierName": "Spinach",
+   "botanicalName": "Spinacia oleracea",
+   "reference": null,
+   "priority": false,
+   "sheetUrl": "https://golinucciorganic.it/en/shop/spinacio/",
+   "coldDays": null,
+   "soakHours": null,
+   "darkDays": {
+    "min": 4,
+    "max": 5
+   },
+   "totalDays": {
+    "min": 8,
+    "max": 10
+   },
+   "sheetNote": null,
+   "packs": [
+    {
+     "grams": 250,
+     "price": 12.5
+    },
+    {
+     "grams": 500,
+     "price": 20.0
+    },
+    {
+     "grams": 1000,
+     "price": 35.0
+    },
+    {
+     "grams": 2500,
+     "price": 85.0
+    },
+    {
+     "grams": 10000,
+     "price": 335.0
+    },
+    {
+     "grams": 20000,
+     "price": 620.0
+    }
+   ],
+   "estimate": null,
+   "labReports": []
+  }
+ ]
+}

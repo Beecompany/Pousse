@@ -17,6 +17,7 @@ import { orderRoutes } from './routes/orders';
 import { planningRoutes } from './routes/planning';
 import { portalRoutes } from './routes/portal';
 import { productionRoutes } from './routes/production';
+import { seedCatalogRoutes } from './routes/seedCatalog';
 import { shelfRoutes } from './routes/shelves';
 import { stockRoutes } from './routes/stock';
 import { varietyRoutes } from './routes/varieties';
@@ -108,6 +109,7 @@ export async function buildApp(opts: AppOptions) {
       await api.register(varietyRoutes);
       await api.register(productionRoutes);
       await api.register(shelfRoutes);
+      await api.register(seedCatalogRoutes);
       await api.register(stockRoutes);
       await api.register(catalogRoutes);
       await api.register(customerRoutes);

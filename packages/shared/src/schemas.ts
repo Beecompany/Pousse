@@ -171,6 +171,10 @@ export const completeStepSchema = z.object({
   totalWeightGrams: z.number().positive().max(1_000_000).optional(),
 });
 
+/** Annulation d'une validation groupée : les plateaux que cette validation a fait avancer. */
+export const undoStepSchema = z.object({ step: z.enum(STEPS), trayIds: z.array(z.uuid()).min(1).max(500) });
+export const undoTraySchema = z.object({ code: z.string().trim().toUpperCase().min(3).max(20) });
+
 /** Article de stock (substrat, emballage, étiquettes…). Les semences sont créées avec leurs lots. */
 export const stockItemInputSchema = z.object({
   kind: z.enum(STOCK_KINDS).exclude(['seed']),
@@ -459,4 +463,13 @@ export const teamRoleSchema = z.object({ role: z.enum(TEAM_ROLES) });
 export const passwordChangeSchema = z.object({
   current: z.string().min(1).max(200),
   next: z.string().min(10).max(200),
+});
+/** Nouveau mot de passe donné par le dirigeant (équipe, portail). */
+export const passwordResetSchema = z.object({ password: z.string().min(10).max(200) });
+
+/** Règles de commande et de récolte. */
+export const operationsSettingsSchema = z.object({
+  orderCutoffDaysBefore: z.number().int().min(0).max(30),
+  orderCutoffHour: z.number().int().min(0).max(23),
+  harvestLeadDays: z.number().int().min(0).max(7),
 });

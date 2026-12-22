@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../lib/api';
 import { longDate, shortDate, todayIso } from '../lib/format';
+import { errorText } from '../lib/sales';
 
 interface Task {
   sowingId: string;
@@ -18,12 +19,20 @@ interface CompleteResult {
   updated: number;
   skipped: number;
   harvestLot?: string;
+  trayIds: string[];
+}
+
+/** Dernière validation, affichée en haut : la tâche terminée disparaît de la liste. */
+interface Done {
+  task: Task;
+  result: CompleteResult;
 }
 
 export function TodayPage({ name }: { name: string }) {
   const { t } = useTranslation();
   const [date, setDate] = useState(todayIso);
   const tasks = useQuery({ queryKey: ['tasks', date], queryFn: () => api<{ tasks: Task[] }>(`/tasks?date=${date}`) });
+  const [done, setDone] = useState<Done | null>(null);
   const isToday = date === todayIso();
 
   return (
@@ -37,21 +46,47 @@ export function TodayPage({ name }: { name: string }) {
           <button className="secondary" onClick={() => setDate(addDays(date, 1))} aria-label={t('today.next')}>→</button>
         </div>
       </div>
+      {done && <DoneNotice key={`${done.task.sowingId}-${done.task.step}`} done={done} onClose={() => setDone(null)} />}
       {tasks.isLoading && <p>{t('common.loading')}</p>}
       {tasks.isError && <p className="error">{t('common.error')}</p>}
       {tasks.data?.tasks.length === 0 && <p className="muted">{t('today.empty')}</p>}
       <div className="tasks">
-        {tasks.data?.tasks.map((task) => <TaskCard key={`${task.sowingId}-${task.step}`} task={task} />)}
+        {tasks.data?.tasks.map((task) => <TaskCard key={`${task.sowingId}-${task.step}`} task={task} onDone={(result) => setDone({ task, result })} />)}
       </div>
     </section>
   );
 }
 
-function TaskCard({ task }: { task: Task }) {
+function DoneNotice({ done: { task, result }, onClose }: { done: Done; onClose: () => void }) {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const undo = useMutation({
+    mutationFn: () => api<{ undone: number }>(`/sowings/${task.sowingId}/undo`, { method: 'POST', json: { step: task.step, trayIds: result.trayIds } }),
+    onSuccess: () => Promise.all([qc.invalidateQueries({ queryKey: ['tasks'] }), qc.invalidateQueries({ queryKey: ['stock'] })]),
+  });
+  return (
+    <div className="card row" role="status">
+      <span>
+        <strong>{task.variety} · {t(`steps.${task.step}`)}</strong> :{' '}
+        {undo.data ? t('today.undone', { count: undo.data.undone }) : t('today.result', { updated: result.updated })}
+        {!undo.data && result.skipped > 0 && <> {t('today.skipped', { skipped: result.skipped })}</>}
+        {!undo.data && result.harvestLot && <> {t('today.lot', { lot: result.harvestLot })}</>}
+        {undo.isError && <span className="error"> {errorText(t, undo.error)}</span>}
+      </span>
+      <span className="actions">
+        {!undo.data && result.trayIds.length > 0 && (
+          <button className="secondary" disabled={undo.isPending} onClick={() => undo.mutate()}>{t('today.undo')}</button>
+        )}
+        <button className="link" onClick={onClose}>{t('common.close')}</button>
+      </span>
+    </div>
+  );
+}
+
+function TaskCard({ task, onDone }: { task: Task; onDone: (r: CompleteResult) => void }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [weight, setWeight] = useState('');
-  const [result, setResult] = useState<CompleteResult | null>(null);
   const complete = useMutation({
     mutationFn: () =>
       api<CompleteResult>(`/sowings/${task.sowingId}/complete`, {
@@ -59,7 +94,7 @@ function TaskCard({ task }: { task: Task }) {
         json: { step: task.step, ...(weight ? { totalWeightGrams: Number(weight) } : {}) },
       }),
     onSuccess: async (r) => {
-      setResult(r);
+      onDone(r);
       await qc.invalidateQueries({ queryKey: ['tasks'] });
     },
   });
@@ -87,13 +122,6 @@ function TaskCard({ task }: { task: Task }) {
         <button onClick={() => complete.mutate()} disabled={complete.isPending}>{t('today.done')}</button>
       </div>
       {complete.isError && <p className="error">{t('common.error')}</p>}
-      {result && (
-        <p className="muted">
-          {t('today.result', { updated: result.updated })}
-          {result.skipped > 0 && <> {t('today.skipped', { skipped: result.skipped })}</>}
-          {result.harvestLot && <> {t('today.lot', { lot: result.harvestLot })}</>}
-        </p>
-      )}
     </div>
   );
 }

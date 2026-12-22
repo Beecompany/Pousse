@@ -1,9 +1,10 @@
-import { passwordChangeSchema, teamMemberInputSchema, teamRoleSchema } from '@pousse/shared';
+import { passwordChangeSchema, passwordResetSchema, teamMemberInputSchema, teamRoleSchema } from '@pousse/shared';
 import { and, asc, eq, ne, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { memberships, sessions, users } from '../db/schema';
 import { hashPassword, SESSION_COOKIE, sha256, verifyPassword } from '../lib/auth';
 import { HttpError } from '../lib/errors';
+import { resetPassword } from '../lib/passwords';
 
 /**
  * Équipe du producteur (dirigeant) et mot de passe de chacun.
@@ -69,6 +70,14 @@ export async function teamRoutes(app: FastifyInstance) {
       .returning();
     if (!m) throw new HttpError(404, 'not_found');
     return { ok: true };
+  });
+
+  /** Mot de passe oublié : le dirigeant en donne un nouveau. */
+  app.post<{ Params: { userId: string } }>('/team/:userId/password', { preHandler: ownerOnly }, async (req) => {
+    const body = passwordResetSchema.safeParse(req.body);
+    if (!body.success) throw new HttpError(400, 'invalid_input');
+    if (req.params.userId === req.auth.userId) throw new HttpError(409, 'use_account_page');
+    return resetPassword(app.db, req.auth.tenantId, req.params.userId, 'team', body.data.password);
   });
 
   app.delete<{ Params: { userId: string } }>('/team/:userId', { preHandler: ownerOnly }, async (req) => {

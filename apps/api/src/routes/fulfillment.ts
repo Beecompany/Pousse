@@ -1,4 +1,4 @@
-import { addDays, harvestLotCode, STAFF_ROLES } from '@pousse/shared';
+import { addDays, gramsPerUnit, harvestLotCode, STAFF_ROLES } from '@pousse/shared';
 import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
@@ -9,7 +9,6 @@ import {
   orders,
   productComponents,
   products,
-  seedLots,
   sowings,
   stockMovements,
   trays,
@@ -22,6 +21,7 @@ import { deliverOrder } from '../lib/delivery';
 import { farmOf } from '../lib/farm';
 import { nextNumber } from '../lib/numbering';
 import { getOrder } from '../lib/orders';
+import { type HarvestedLot, harvestedLots, trace } from '../lib/trace';
 
 const isIsoDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
 
@@ -29,6 +29,14 @@ const quantitiesSchema = z.object({
   lines: z.array(z.object({ lineId: z.uuid(), quantity: z.number().min(0) })).optional(),
   note: z.string().max(500).optional(),
 });
+const prepareSchema = quantitiesSchema.extend({
+  /** Lots de récolte mis en boîte, par variété ; sinon le plus récent. */
+  lots: z.record(z.uuid(), z.array(z.string().max(20)).min(1).max(10)).optional(),
+});
+
+/** Lots utilisables pour une livraison : récoltés au plus tard ce jour-là et pas encore périmés. */
+const usableLots = (lots: HarvestedLot[], varietyId: string, shelfLifeDays: number, deliveryDate: string) =>
+  lots.filter((l) => l.varietyId === varietyId && l.harvestDate <= deliveryDate && addDays(l.harvestDate, shelfLifeDays) >= deliveryDate);
 
 const customerParty = (c: typeof customers.$inferSelect): Party => ({
   name: c.name,
@@ -116,6 +124,7 @@ export async function fulfillmentRoutes(app: FastifyInstance) {
               netGrams: products.netGrams,
               quantity: orderLines.quantity,
               deliveredQuantity: orderLines.deliveredQuantity,
+              harvestLots: orderLines.harvestLots,
             })
             .from(orderLines)
             .innerJoin(products, eq(products.id, orderLines.productId))
@@ -127,13 +136,15 @@ export async function fulfillmentRoutes(app: FastifyInstance) {
       const harvest = new Map<string, { varietyId: string; variety: string; lot: string; grams: number }>();
       for (const l of ls) {
         const q = l.deliveredQuantity ?? l.quantity;
-        const grams = l.unit === 'bulk_kg' ? q * 1000 : q * l.netGrams;
+        const grams = q * gramsPerUnit(l.unit, l.netGrams);
         for (const c of comps.filter((x) => x.productId === l.productId)) {
           const h = harvest.get(c.varietyId) ?? { varietyId: c.varietyId, variety: c.variety, lot: harvestLotCode(c.code, harvestDate), grams: 0 };
           h.grams += (grams * c.sharePercent) / 100;
           harvest.set(c.varietyId, h);
         }
       }
+      const actual = await harvestedLots(tx, [...new Set(comps.map((c) => c.varietyId))]);
+      const lotsFor = (c: (typeof comps)[number]) => usableLots(actual, c.varietyId, c.shelfLifeDays, date).map(({ lot, harvestDate: on, trays: n, grams }) => ({ lot, harvestDate: on, trays: n, grams: Math.round(grams) }));
       // Plateaux prêts pour cette récolte, par variété.
       const ready = await tx
         .select({ varietyId: sowings.varietyId, trays: sql<number>`count(*)::int` })
@@ -147,7 +158,32 @@ export async function fulfillmentRoutes(app: FastifyInstance) {
         harvest: [...harvest.values()]
           .map((h) => ({ ...h, grams: Math.round(h.grams), trays: ready.find((r) => r.varietyId === h.varietyId)?.trays ?? 0 }))
           .sort((a, b) => a.variety.localeCompare(b.variety, 'fr')),
-        orders: os.map((o) => ({ ...o, lines: ls.filter((l) => l.orderId === o.id) })),
+        orders: os.map((o) => {
+          const lines = ls.filter((l) => l.orderId === o.id);
+          const cs = comps.filter((c) => lines.some((l) => l.productId === c.productId));
+          const printed = new Set(lines.flatMap((l) => l.harvestLots));
+          return {
+            ...o,
+            lines,
+            /** Lots récoltés à choisir, par variété ; `selected` = déjà imprimés, sinon le plus récent. */
+            lots: [...new Map(cs.map((c) => [c.varietyId, c])).values()]
+              .map((c) => {
+                const options = lotsFor(c);
+                const already = options.filter((x) => printed.has(x.lot)).map((x) => x.lot);
+                const planned = harvestLotCode(c.code, harvestDate);
+                return {
+                  varietyId: c.varietyId,
+                  variety: c.variety,
+                  planned,
+                  options,
+                  selected: already.length ? already : options.slice(0, 1).map((x) => x.lot),
+                  /** La commande est préparée avec un lot qu'aucune récolte enregistrée ne confirme. */
+                  unconfirmed: o.status !== 'confirmed' && !actual.some((a) => a.varietyId === c.varietyId && printed.has(a.lot)),
+                };
+              })
+              .sort((a, b) => a.variety.localeCompare(b.variety, 'fr')),
+          };
+        }),
       };
     });
   });
@@ -157,7 +193,7 @@ export async function fulfillmentRoutes(app: FastifyInstance) {
    * figés sur chaque ligne, emballages déduits du stock, n° de BL attribué.
    */
   app.post<{ Params: { id: string } }>('/orders/:id/prepare', async (req) => {
-    const body = quantitiesSchema.safeParse(req.body ?? {});
+    const body = prepareSchema.safeParse(req.body ?? {});
     if (!body.success) throw new HttpError(400, 'invalid_input', { issues: body.error.issues });
     return withTenant(app.db, req.auth.tenantId, async (tx) => {
       const [o] = await tx.select().from(orders).where(eq(orders.id, req.params.id)).for('update');
@@ -171,16 +207,28 @@ export async function fulfillmentRoutes(app: FastifyInstance) {
         .innerJoin(products, eq(products.id, orderLines.productId))
         .where(eq(orderLines.orderId, o.id));
       const comps = await componentsOf(tx, ls.map((l) => l.line.productId));
+      const actual = await harvestedLots(tx, [...new Set(comps.map((c) => c.varietyId))]);
+      // Lots réels par variété. Récolte pas encore enregistrée : lot prévu, signalé à l'écran.
+      const chosen = new Map(
+        comps.map((c) => {
+          const options = usableLots(actual, c.varietyId, c.shelfLifeDays, o.deliveryDate);
+          const asked = body.data.lots?.[c.varietyId];
+          if (asked && !asked.every((l) => options.some((x) => x.lot === l))) throw new HttpError(400, 'unknown_lot');
+          const lots = asked ? options.filter((x) => asked.includes(x.lot)) : options.slice(0, 1);
+          return [c.varietyId, lots.length ? lots : [{ lot: harvestLotCode(c.code, harvestDate), harvestDate }]] as const;
+        }),
+      );
       for (const { line, unit, packagingItemId } of ls) {
         const given = body.data.lines?.find((x) => x.lineId === line.id);
         const quantity = given ? given.quantity : line.quantity;
         const cs = comps.filter((c) => c.productId === line.productId);
-        const lots = cs.map((c) => harvestLotCode(c.code, harvestDate)).sort();
-        const shelf = cs.length ? Math.min(...cs.map((c) => c.shelfLifeDays)) : null;
+        const lots = [...new Set(cs.flatMap((c) => chosen.get(c.varietyId)!.map((x) => x.lot)))].sort();
+        // Date limite : la plus courte, d'après la récolte la plus ancienne de chaque variété.
+        const bestBefore = cs.flatMap((c) => chosen.get(c.varietyId)!.map((x) => addDays(x.harvestDate, c.shelfLifeDays))).sort()[0] ?? null;
         const previous = line.deliveredQuantity ?? 0;
         await tx
           .update(orderLines)
-          .set({ deliveredQuantity: quantity, harvestLots: lots, bestBefore: shelf === null ? null : addDays(harvestDate, shelf) })
+          .set({ deliveredQuantity: quantity, harvestLots: lots, bestBefore })
           .where(eq(orderLines.id, line.id));
         // Emballages : une unité par boîte ou pièce (différence si re-préparation).
         const countable = unit === 'box' || unit === 'piece';
@@ -253,56 +301,7 @@ export async function fulfillmentRoutes(app: FastifyInstance) {
    */
   app.get<{ Querystring: { lot?: string; seedLotId?: string } }>('/trace', async (req) => {
     const { lot, seedLotId } = req.query;
-    if (!lot && !seedLotId) throw new HttpError(400, 'invalid_input');
-    return withTenant(app.db, req.auth.tenantId, async (tx) => {
-      let harvestLots: string[] = [];
-      if (lot) harvestLots = [lot.toUpperCase()];
-      else {
-        const rows = await tx
-          .select({ code: varieties.code, harvestDate: sowings.harvestDate })
-          .from(sowings)
-          .innerJoin(varieties, eq(varieties.id, sowings.varietyId))
-          .where(eq(sowings.seedLotId, seedLotId!));
-        harvestLots = [...new Set(rows.map((r) => harvestLotCode(r.code, r.harvestDate)))];
-      }
-      if (!harvestLots.length) return { harvestLots, sowings: [], deliveries: [] };
-      // Semis d'origine : variété dont le code et la date de récolte forment le lot.
-      const sowingRows = await tx
-        .select({
-          id: sowings.id,
-          variety: varieties.name,
-          code: varieties.code,
-          sowDate: sowings.sowDate,
-          harvestDate: sowings.harvestDate,
-          trayCount: sowings.trayCount,
-          seedLot: seedLots.lotCode,
-          supplier: seedLots.supplier,
-        })
-        .from(sowings)
-        .innerJoin(varieties, eq(varieties.id, sowings.varietyId))
-        .leftJoin(seedLots, eq(seedLots.id, sowings.seedLotId))
-        .orderBy(asc(sowings.harvestDate));
-      const matching = sowingRows.filter((s) => harvestLots.includes(harvestLotCode(s.code, s.harvestDate)));
-      const deliveries = await tx
-        .select({
-          orderId: orders.id,
-          number: orders.number,
-          deliveryNoteNumber: orders.deliveryNoteNumber,
-          deliveryDate: orders.deliveryDate,
-          customer: customers.name,
-          phone: customers.phone,
-          email: customers.email,
-          product: products.name,
-          quantity: orderLines.deliveredQuantity,
-          lots: orderLines.harvestLots,
-        })
-        .from(orderLines)
-        .innerJoin(orders, eq(orders.id, orderLines.orderId))
-        .innerJoin(customers, eq(customers.id, orders.customerId))
-        .innerJoin(products, eq(products.id, orderLines.productId))
-        .where(sql`${orderLines.harvestLots} && ${sql.param(harvestLots)}::text[]`)
-        .orderBy(asc(orders.deliveryDate), asc(customers.name));
-      return { harvestLots, sowings: matching, deliveries };
-    });
+    if (!lot?.trim() && !z.uuid().safeParse(seedLotId).success) throw new HttpError(400, 'invalid_input');
+    return withTenant(app.db, req.auth.tenantId, (tx) => trace(tx, lot?.trim() ? { lot } : { seedLotId }));
   });
 }

@@ -21,6 +21,7 @@ import { SeedCatalogPage } from './pages/SeedCatalogPage';
 import { ShelvesPage } from './pages/ShelvesPage';
 import { IrrigationPage } from './pages/IrrigationPage';
 import { StockPage } from './pages/StockPage';
+import { TracePage } from './pages/TracePage';
 import { TodayPage } from './pages/TodayPage';
 import { VarietiesPage } from './pages/VarietiesPage';
 
@@ -58,7 +59,6 @@ export function App() {
   if (me.data.role === 'customer') return <PortalApp name={me.data.name} />;
   const role = me.data.role;
   const isOwner = role === 'owner';
-  const canSeeFigures = isOwner || role === 'accountant';
 
   return (
     <div className="shell">
@@ -71,6 +71,11 @@ export function App() {
             <NavLink to="/preparation">{t('nav.preparation')}</NavLink>
             <NavLink to="/scanner">{t('nav.scan')}</NavLink>
           </nav>
+        ) : role === 'accountant' ? (
+          <nav>
+            <NavLink to="/tableau-de-bord">{t('nav.dashboard')}</NavLink>
+            <NavLink to="/factures">{t('nav.invoices')}</NavLink>
+          </nav>
         ) : (
           <nav>
             <NavLink to="/" end>{t('nav.today')}</NavLink>
@@ -81,6 +86,7 @@ export function App() {
             <NavLink to="/varietes">{t('nav.varieties')}</NavLink>
             <NavLink to="/planificateur">{t('nav.planner')}</NavLink>
             <NavLink to="/hygiene">{t('nav.hygiene')}</NavLink>
+            <NavLink to="/tracabilite">{t('nav.trace')}</NavLink>
             <span className="nav-sep" />
             <NavLink to="/commandes">{t('nav.orders')}</NavLink>
             <NavLink to="/preparation">{t('nav.preparation')}</NavLink>
@@ -88,7 +94,7 @@ export function App() {
             <NavLink to="/livraisons">{t('nav.driver')}</NavLink>
             <NavLink to="/clients">{t('nav.customers')}</NavLink>
             <NavLink to="/catalogue">{t('nav.catalog')}</NavLink>
-            {canSeeFigures && <NavLink to="/tableau-de-bord">{t('nav.dashboard')}</NavLink>}
+            {isOwner && <NavLink to="/tableau-de-bord">{t('nav.dashboard')}</NavLink>}
             {isOwner && <NavLink to="/factures">{t('nav.invoices')}</NavLink>}
             {isOwner && <NavLink to="/parametres">{t('nav.settings')}</NavLink>}
           </nav>
@@ -98,11 +104,19 @@ export function App() {
       </header>
       {!online && <div className="banner">{t('common.offline')}</div>}
       <main>
+        {role === 'accountant' ? (
+          <Routes>
+            <Route path="/tableau-de-bord" element={<DashboardPage canEdit={false} />} />
+            <Route path="/factures" element={<InvoicesPage canEdit={false} />} />
+            <Route path="/compte" element={<AccountPage name={me.data.name} email={me.data.email} />} />
+            <Route path="*" element={<Navigate to="/tableau-de-bord" replace />} />
+          </Routes>
+        ) : (
         <Routes>
           <Route path="/" element={role === 'driver' ? <DriverPage /> : <TodayPage name={me.data.name} />} />
           <Route path="/varietes" element={<VarietiesPage canEdit={['owner', 'grower'].includes(me.data.role)} />} />
           <Route path="/semences" element={<SeedCatalogPage canEdit={['owner', 'grower'].includes(me.data.role)} currency={me.data.currency} />} />
-          <Route path="/planificateur" element={<PlannerPage />} />
+          <Route path="/planificateur" element={<PlannerPage canEdit={['owner', 'grower'].includes(me.data.role)} />} />
           <Route path="/scanner" element={<ScanPage />} />
           <Route path="/arrosage" element={<IrrigationPage isOwner={isOwner} canEdit={['owner', 'grower'].includes(me.data.role)} />} />
           <Route path="/etageres" element={<ShelvesPage canEdit={['owner', 'grower'].includes(me.data.role)} />} />
@@ -116,13 +130,15 @@ export function App() {
           <Route path="/preparation" element={<PreparationPage canEdit />} />
           <Route path="/tournees" element={<RoutesPage canEdit={isOwner} />} />
           <Route path="/livraisons" element={<DriverPage />} />
+          <Route path="/tracabilite" element={<TracePage />} />
           <Route path="/hygiene" element={<HygienePage isOwner={isOwner} />} />
-          {canSeeFigures && <Route path="/tableau-de-bord" element={<DashboardPage canEdit={isOwner} />} />}
+          {isOwner && <Route path="/tableau-de-bord" element={<DashboardPage canEdit />} />}
           {isOwner && <Route path="/factures" element={<InvoicesPage canEdit />} />}
           {isOwner && <Route path="/parametres" element={<BillingSettingsPage selfId={me.data.userId} />} />}
           <Route path="/compte" element={<AccountPage name={me.data.name} email={me.data.email} />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        )}
       </main>
     </div>
   );

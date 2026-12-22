@@ -35,7 +35,7 @@ export function smsFromEnv(env = process.env, log: (msg: string) => void = conso
   return {
     async send(to, text) {
       log(`[sms] ${to} : ${text}`);
-      return true;
+      return false; // rien n'est parti : l'alerte doit afficher 0 SMS
     },
   };
 }

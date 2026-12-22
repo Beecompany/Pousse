@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PasswordForm } from '../components/PasswordForm';
 import { api } from '../lib/api';
 import { dateWithYear } from '../lib/format';
 import { chf, type Customer, errorText, usePriceLists, useProducts } from '../lib/sales';
@@ -160,6 +161,12 @@ function CustomerDetailCard({ id, canEdit }: { id: string; canEdit: boolean }) {
   const addPrice = useMutation({ mutationFn: (json: unknown) => api(`/customers/${id}/prices`, { method: 'POST', json }), onSuccess: refresh });
   const delPrice = useMutation({ mutationFn: (pid: string) => api(`/customers/${id}/prices/${pid}`, { method: 'DELETE' }), onSuccess: refresh });
   const invite = useMutation({ mutationFn: (json: unknown) => api('/portal-users', { method: 'POST', json }), onSuccess: refresh });
+  const [resetting, setResetting] = useState<string | null>(null);
+  const reset = useMutation({
+    mutationFn: ({ uid, password }: { uid: string; password: string }) => api(`/portal-users/${uid}/password`, { method: 'POST', json: { password } }),
+    onSuccess: () => setResetting(null),
+  });
+  const revoke = useMutation({ mutationFn: (uid: string) => api(`/portal-users/${uid}`, { method: 'DELETE' }), onSuccess: refresh });
   const locate = useMutation({
     mutationFn: () => api(`/customers/${id}/geocode`, { method: 'POST' }),
     onSuccess: async () => {
@@ -216,7 +223,24 @@ function CustomerDetailCard({ id, canEdit }: { id: string; canEdit: boolean }) {
       )}
       <h3>{t('customers.portal')}</h3>
       {d.portalUsers.length === 0 && <p className="muted">{t('customers.portalNone')}</p>}
-      <ul>{d.portalUsers.map((u) => <li key={u.id}>{u.name} · {u.email}</li>)}</ul>
+      <ul>
+        {d.portalUsers.map((u) => (
+          <li key={u.id}>
+            {u.name} · {u.email}
+            {canEdit &&
+              (resetting === u.id ? (
+                <PasswordForm busy={reset.isPending} onCancel={() => setResetting(null)} onSubmit={(password) => reset.mutate({ uid: u.id, password })} />
+              ) : (
+                <>
+                  <button className="link" onClick={() => { reset.reset(); setResetting(u.id); }}>{t('team.resetPassword')}</button>
+                  <button className="link" onClick={() => revoke.mutate(u.id)}>{t('customers.portalRevoke')}</button>
+                </>
+              ))}
+          </li>
+        ))}
+      </ul>
+      {reset.isSuccess && <p className="muted">{t('team.resetDone')}</p>}
+      {(reset.isError || revoke.isError) && <p className="error">{errorText(t, reset.error ?? revoke.error)}</p>}
       {canEdit && (
         <form
           className="inline wrap-form"

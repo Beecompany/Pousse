@@ -122,8 +122,8 @@ export function fecLines(invoices: FecInvoice[], payments: FecPayment[], validDa
     b++;
     const piece = p.invoiceNumber ?? `PAI-${p.id.slice(0, 8)}`;
     const text = `Règlement ${p.invoiceNumber ?? 'non attribué'}${p.customerName ? ` ${p.customerName}` : ''}`;
-    push('BQ', b, p.paidOn, a.bank, 'Banque', null, piece, text, p.amount, 0);
-    push('BQ', b, p.paidOn, a.customers, 'Clients', p.customerCode ? [p.customerCode, p.customerName ?? ''] : null, piece, text, 0, p.amount);
+    push('BQ', b, p.paidOn, a.bank, 'Banque', null, piece, text, ...dc(p.amount));
+    push('BQ', b, p.paidOn, a.customers, 'Clients', p.customerCode ? [p.customerCode, p.customerName ?? ''] : null, piece, text, ...dc(-p.amount));
   }
   return [FEC_COLUMNS.join('\t'), ...rows.map((r) => r.join('\t'))];
 }

@@ -11,7 +11,7 @@ export function StockPage({ canEdit, canMove }: { canEdit: boolean; canMove: boo
   const { t } = useTranslation();
   const stock = useStock();
   const lots = useSeedLots();
-  const [adding, setAdding] = useState<'item' | 'lot' | null>(null);
+  const [adding, setAdding] = useState<'item' | 'lot' | StockItem | null>(null);
   const consumables = stock.data?.items.filter((i) => i.kind !== 'seed') ?? [];
   const seeds = stock.data?.items.filter((i) => i.kind === 'seed') ?? [];
   const alerts = stock.data?.items.filter((i) => i.active && i.level !== 'ok') ?? [];
@@ -50,6 +50,7 @@ export function StockPage({ canEdit, canMove }: { canEdit: boolean; canMove: boo
       )}
       {stock.data && <p className="muted">{t('stock.forecast', { days, trays: stock.data.plannedTrays })}</p>}
       {adding === 'item' && <ItemForm onDone={() => setAdding(null)} />}
+      {adding !== null && typeof adding === 'object' && <ItemForm key={adding.id} item={adding} onDone={() => setAdding(null)} />}
       {adding === 'lot' && <SeedLotForm onDone={() => setAdding(null)} />}
 
       <h2>{t('stock.consumables')}</h2>
@@ -72,7 +73,7 @@ export function StockPage({ canEdit, canMove }: { canEdit: boolean; canMove: boo
             </thead>
             <tbody>
               {consumables.map((i) => (
-                <ItemRow key={i.id} item={i} canMove={canMove} canEdit={canEdit} details />
+                <ItemRow key={i.id} item={i} canMove={canMove} canEdit={canEdit} details onEdit={() => setAdding(i)} />
               ))}
             </tbody>
           </table>
@@ -118,7 +119,7 @@ export function StockPage({ canEdit, canMove }: { canEdit: boolean; canMove: boo
               </tr>
             </thead>
             <tbody>
-              {seeds.map((i) => <ItemRow key={i.id} item={i} canMove={false} />)}
+              {seeds.map((i) => <ItemRow key={i.id} item={i} canMove={false} canEdit={canEdit} />)}
             </tbody>
           </table>
         </div>
@@ -133,7 +134,7 @@ function useRefresh() {
 }
 
 /** Ligne d'article ; « details » ajoute le type et la consommation par plateau. */
-function ItemRow({ item, canMove, canEdit = false, details = false }: { item: StockItem; canMove: boolean; canEdit?: boolean; details?: boolean }) {
+function ItemRow({ item, canMove, canEdit = false, details = false, onEdit }: { item: StockItem; canMove: boolean; canEdit?: boolean; details?: boolean; onEdit?: () => void }) {
   const { t } = useTranslation();
   const refresh = useRefresh();
   const [action, setAction] = useState<'receive' | 'count' | null>(null);
@@ -161,7 +162,7 @@ function ItemRow({ item, canMove, canEdit = false, details = false }: { item: St
       <td className="num">{qty(item.plannedConsumption)} {unit}</td>
       {details && <td className="num">{qty(item.perTray)} {unit}</td>}
       {details && <CostCell value={item.unitCost} path={`/stock/items/${item.id}/cost`} canEdit={canEdit} suffix={`/ ${unit}`} />}
-      <td className="num">{qty(item.alertThreshold)} {unit}</td>
+      {details ? <td className="num">{qty(item.alertThreshold)} {unit}</td> : <ThresholdCell item={item} canEdit={canEdit} unit={unit} />}
       <td><span className={`level level-${item.level}`}>{t(`stock.levels.${item.level}`)}</span></td>
       {canMove && (
         <td>
@@ -176,6 +177,7 @@ function ItemRow({ item, canMove, canEdit = false, details = false }: { item: St
             <>
               <button className="link" onClick={() => setAction('receive')}>{t('stock.receive')}</button>
               <button className="link" onClick={() => setAction('count')}>{t('stock.count')}</button>
+              {canEdit && onEdit && <button className="link" onClick={onEdit}>{t('common.edit')}</button>}
             </>
           )}
         </td>
@@ -225,12 +227,12 @@ function LotRow({ lot, seedItem, canMove, canEdit }: { lot: SeedLot; seedItem?: 
   );
 }
 
-function ItemForm({ onDone }: { onDone: () => void }) {
+function ItemForm({ item, onDone }: { item?: StockItem; onDone: () => void }) {
   const { t } = useTranslation();
   const refresh = useRefresh();
   const [error, setError] = useState<string | null>(null);
   const save = useMutation({
-    mutationFn: (json: unknown) => api('/stock/items', { method: 'POST', json }),
+    mutationFn: (json: unknown) => (item ? api(`/stock/items/${item.id}`, { method: 'PUT', json }) : api('/stock/items', { method: 'POST', json })),
     onSuccess: async () => {
       await refresh();
       onDone();
@@ -243,7 +245,9 @@ function ItemForm({ onDone }: { onDone: () => void }) {
     save.mutate({
       kind: f.get('kind'),
       name: f.get('name'),
-      unit: f.get('unit'),
+      // L'unité ne change plus ensuite : le stock compté deviendrait faux.
+      unit: item?.unit ?? f.get('unit'),
+      active: item ? f.get('active') === 'on' : true,
       perTray: Number(f.get('perTray') || 0),
       alertThreshold: Number(f.get('alertThreshold') || 0),
       unitCost: f.get('unitCost') ? Number(f.get('unitCost')) : null,
@@ -252,12 +256,13 @@ function ItemForm({ onDone }: { onDone: () => void }) {
   const kinds = STOCK_KINDS.filter((k): k is Exclude<StockKind, 'seed'> => k !== 'seed');
   return (
     <form className="card grid-form" onSubmit={onSubmit}>
-      <label>{t('stock.f.kind')}<select name="kind">{kinds.map((k) => <option key={k} value={k}>{t(`stock.kinds.${k}`)}</option>)}</select></label>
-      <label className="wide">{t('stock.f.name')}<input name="name" required /></label>
-      <label>{t('stock.f.unit')}<select name="unit">{STOCK_UNITS.map((u) => <option key={u} value={u}>{t(`stock.units.${u}`)}</option>)}</select></label>
-      <label>{t('stock.f.perTray')}<input name="perTray" type="number" step="any" min={0} defaultValue={0} /></label>
-      <label>{t('stock.f.alertThreshold')}<input name="alertThreshold" type="number" step="any" min={0} defaultValue={0} /></label>
-      <label>{t('stock.f.unitCost')}<input name="unitCost" type="number" step="any" min={0} /></label>
+      <label>{t('stock.f.kind')}<select name="kind" defaultValue={item?.kind}>{kinds.map((k) => <option key={k} value={k}>{t(`stock.kinds.${k}`)}</option>)}</select></label>
+      <label className="wide">{t('stock.f.name')}<input name="name" defaultValue={item?.name} required /></label>
+      <label>{t('stock.f.unit')}<select name="unit" defaultValue={item?.unit} disabled={Boolean(item)}>{STOCK_UNITS.map((u) => <option key={u} value={u}>{t(`stock.units.${u}`)}</option>)}</select></label>
+      <label>{t('stock.f.perTray')}<input name="perTray" type="number" step="any" min={0} defaultValue={item?.perTray ?? 0} /></label>
+      <label>{t('stock.f.alertThreshold')}<input name="alertThreshold" type="number" step="any" min={0} defaultValue={item?.alertThreshold ?? 0} /></label>
+      <label>{t('stock.f.unitCost')}<input name="unitCost" type="number" step="any" min={0} defaultValue={item?.unitCost ?? ''} /></label>
+      {item && <label className="check"><input name="active" type="checkbox" defaultChecked={item.active} />{t('catalog.f.active')}</label>}
       {error && <p className="error wide">{error}</p>}
       <div className="actions wide">
         <button type="button" className="secondary" onClick={onDone}>{t('stock.cancel')}</button>
@@ -311,6 +316,34 @@ function SeedLotForm({ onDone }: { onDone: () => void }) {
         <button disabled={save.isPending}>{t('stock.save')}</button>
       </div>
     </form>
+  );
+}
+
+/** Seuil d'alerte des semences d'une variété, modifiable en ligne. */
+function ThresholdCell({ item, canEdit, unit }: { item: StockItem; canEdit: boolean; unit: string }) {
+  const { t } = useTranslation();
+  const refresh = useRefresh();
+  const [draft, setDraft] = useState<string | null>(null);
+  const save = useMutation({
+    mutationFn: () => api(`/stock/items/${item.id}/threshold`, { method: 'PATCH', json: { alertThreshold: Number(draft) } }),
+    onSuccess: async () => {
+      setDraft(null);
+      await refresh();
+    },
+  });
+  const shown = `${qty(item.alertThreshold)} ${unit}`;
+  if (!canEdit) return <td className="num">{shown}</td>;
+  return (
+    <td className="num">
+      {draft !== null ? (
+        <form className="inline" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
+          <input type="number" step="any" min={0} required inputMode="decimal" autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} aria-label={t('stock.f.alertThreshold')} />
+          <button disabled={save.isPending}>{t('stock.ok')}</button>
+        </form>
+      ) : (
+        <button className="link" title={t('stock.editThreshold')} onClick={() => setDraft(String(item.alertThreshold))}>{shown}</button>
+      )}
+    </td>
   );
 }
 

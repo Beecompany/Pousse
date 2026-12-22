@@ -67,9 +67,11 @@ button.danger { background: var(--danger); }
 .segmented { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
 input.big { font-size: 1.4rem; letter-spacing: 0.08em; }
 .camera { width: 100%; max-height: 320px; border-radius: 8px; background: #000; }
+.lots { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.2rem; padding: 0.5rem 0.75rem; font-size: 0.95rem; }
 .scan-log { list-style: none; padding: 0; display: grid; gap: 0.4rem; }
 .scan-log li { padding: 0.55rem 0.8rem; border-radius: 8px; background: #fff; }
 .scan-log li.ok { border-left: 5px solid var(--green); }
+.scan-log li.warn { border-left: 5px solid #c77700; }
 .scan-log li.ko { border-left: 5px solid var(--danger); color: var(--danger); }
 .alert-box { border-left: 6px solid var(--danger); }
 .alert-box ul { margin: 0.5rem 0 0; padding-left: 1.2rem; }
@@ -134,7 +136,7 @@ pre.token { white-space: pre-wrap; word-break: break-all; background: #f3f5f2; p
 .segmented { display: flex; gap: 0.4rem; flex-wrap: wrap; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
 .tiles .tile { margin-bottom: 0; padding: 1rem; }
-.tile .big-value { font-size: 1.6rem; font-weight: 600; margin: 0.25rem 0; font-variant-numeric: tabular-nums; }
+.tile .big-value { font-size: 1.3rem; font-weight: 600; margin: 0.25rem 0; font-variant-numeric: tabular-nums; }
 .two-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; }
 .chart { position: relative; }
 .chart svg { width: 100%; height: auto; display: block; }
@@ -172,3 +174,10 @@ main:has(.wide-page) { max-width: 1700px; }
 .row-actions { white-space: nowrap; }
 .row-actions button { margin-left: 0.4rem; }
 code.token { display: block; word-break: break-all; background: #fff; padding: 0.5rem; border-radius: 6px; }
+
+@media print {
+  .topbar, .banner, button, form, select { display: none !important; }
+  main { max-width: none; padding: 0; }
+  .table-wrap { overflow: visible; box-shadow: none; }
+  th, td { white-space: normal; }
+}

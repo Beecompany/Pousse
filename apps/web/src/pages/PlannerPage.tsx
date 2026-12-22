@@ -2,6 +2,7 @@ import { addDays, planHarvest } from '@pousse/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PlannedSowings } from '../components/PlannedSowings';
 import { PlanningSuggestions } from '../components/PlanningSuggestions';
 import { SalesForecast } from '../components/SalesForecast';
 import { api } from '../lib/api';
@@ -9,7 +10,7 @@ import { longDate as fmt, todayIso } from '../lib/format';
 import { useSeedLots } from '../lib/stock';
 import { useVarieties } from '../lib/varieties';
 
-export function PlannerPage() {
+export function PlannerPage({ canEdit }: { canEdit: boolean }) {
   const { t } = useTranslation();
   const varieties = useVarieties();
   const active = varieties.data?.filter((v) => v.active) ?? [];
@@ -23,7 +24,7 @@ export function PlannerPage() {
   const create = useMutation({
     mutationFn: (input: { varietyId: string; harvestDate: string; trayCount: number; seedLotId: string | null }) =>
       api<{ id: string; trayCount: number }>('/sowings', { method: 'POST', json: input }),
-    onSuccess: () => Promise.all([qc.invalidateQueries({ queryKey: ['tasks'] }), qc.invalidateQueries({ queryKey: ['stock'] })]),
+    onSuccess: () => Promise.all([qc.invalidateQueries({ queryKey: ['tasks'] }), qc.invalidateQueries({ queryKey: ['sowings'] }), qc.invalidateQueries({ queryKey: ['stock'] })]),
   });
 
   const variety = active.find((v) => v.id === varietyId) ?? active[0];
@@ -43,6 +44,7 @@ export function PlannerPage() {
   return (
     <section>
       <PlanningSuggestions />
+      <PlannedSowings canEdit={canEdit} />
       <SalesForecast />
       <h1>{t('planner.title')}</h1>
       <p className="muted">{t('planner.intro')}</p>

@@ -1,10 +1,12 @@
-import { customerInputSchema, negotiatedPriceInputSchema, portalInviteSchema, STAFF_ROLES } from '@pousse/shared';
+import { customerInputSchema, negotiatedPriceInputSchema, passwordResetSchema, portalInviteSchema, STAFF_ROLES } from '@pousse/shared';
 import { and, asc, eq, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
+import { z } from 'zod';
 import { withTenant } from '../db/client';
-import { customerPrices, customers, memberships, users } from '../db/schema';
+import { customerPrices, customers, memberships, sessions, users } from '../db/schema';
 import { hashPassword } from '../lib/auth';
 import { HttpError } from '../lib/errors';
+import { resetPassword } from '../lib/passwords';
 
 const isUniqueViolation = (e: unknown) =>
   typeof e === 'object' && e !== null && 'cause' in e && (e.cause as { code?: string })?.code === '23505';
@@ -92,5 +94,23 @@ export async function customerRoutes(app: FastifyInstance) {
       return { id: u.id, name: u.name, email: u.email, existing: !!existing };
     });
     return reply.code(201).send(user);
+  });
+
+  app.post<{ Params: { userId: string } }>('/portal-users/:userId/password', async (req) => {
+    const body = passwordResetSchema.safeParse(req.body);
+    if (!body.success || !z.uuid().safeParse(req.params.userId).success) throw new HttpError(400, 'invalid_input');
+    return resetPassword(app.db, req.auth.tenantId, req.params.userId, 'customer', body.data.password);
+  });
+
+  /** Retire l'accès au portail et ferme les sessions ouvertes. */
+  app.delete<{ Params: { userId: string } }>('/portal-users/:userId', async (req) => {
+    if (!z.uuid().safeParse(req.params.userId).success) throw new HttpError(404, 'not_found');
+    const [m] = await app.db
+      .delete(memberships)
+      .where(and(eq(memberships.tenantId, req.auth.tenantId), eq(memberships.userId, req.params.userId), eq(memberships.role, 'customer')))
+      .returning();
+    if (!m) throw new HttpError(404, 'not_found');
+    await app.db.delete(sessions).where(and(eq(sessions.userId, req.params.userId), eq(sessions.tenantId, req.auth.tenantId)));
+    return { ok: true };
   });
 }

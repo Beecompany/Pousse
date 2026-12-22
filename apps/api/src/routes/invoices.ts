@@ -219,6 +219,27 @@ export async function invoiceRoutes(app: FastifyInstance) {
   });
 
   /**
+   * Annule un paiement saisi à la main par une contre-écriture du même
+   * montant : rien n'est effacé, l'export comptable garde les deux lignes.
+   */
+  app.post<{ Params: { id: string; paymentId: string } }>('/invoices/:id/payments/:paymentId/reverse', async (req, reply) => {
+    const inv = await withTenant(app.db, req.auth.tenantId, async (tx) => {
+      const [p] = await tx
+        .select()
+        .from(payments)
+        .where(and(eq(payments.id, req.params.paymentId), eq(payments.invoiceId, req.params.id)))
+        .for('update');
+      if (!p) throw new HttpError(404, 'not_found');
+      if (p.source !== 'manual' || p.reversalOf) throw new HttpError(409, 'payment_not_reversible');
+      const [done] = await tx.select({ id: payments.id }).from(payments).where(eq(payments.reversalOf, p.id));
+      if (done) throw new HttpError(409, 'payment_not_reversible');
+      await tx.insert(payments).values({ invoiceId: p.invoiceId, amount: -p.amount, paidOn: todayIso(), source: 'manual', reversalOf: p.id });
+      return applyPayment(tx, req.params.id, -p.amount);
+    });
+    return reply.code(201).send({ status: inv.status, paidAmount: inv.paidAmount, balance: balanceOf(inv) });
+  });
+
+  /**
    * Import d'un avis de crédit camt.054 (XML de la banque) : chaque crédit
    * dont la référence correspond à une facture est imputé ; les doublons
    * (même référence bancaire) sont ignorés.

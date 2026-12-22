@@ -1,4 +1,4 @@
-import { addDays, type DailySales, forecastDemand } from '@pousse/shared';
+import { addDays, type DailySales, forecastDemand, gramsPerUnit } from '@pousse/shared';
 import { and, eq, gte, inArray, lte } from 'drizzle-orm';
 import type { Tx } from '../db/client';
 import { orderLines, orders, productComponents, products } from '../db/schema';
@@ -26,7 +26,7 @@ export async function salesHistory(tx: Tx, from: string, to: string): Promise<Da
   const out: DailySales[] = [];
   for (const l of lines) {
     const q = l.delivered ?? l.quantity;
-    const grams = l.unit === 'bulk_kg' ? q * 1000 : q * l.netGrams;
+    const grams = q * gramsPerUnit(l.unit, l.netGrams);
     for (const c of comps.filter((x) => x.productId === l.productId)) {
       out.push({ date: l.date, varietyId: c.varietyId, grams: (grams * c.sharePercent) / 100 });
     }

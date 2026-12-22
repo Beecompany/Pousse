@@ -122,6 +122,7 @@ function InvoiceCard({ id, canEdit, onClose }: { id: string; canEdit: boolean; o
     await qc.invalidateQueries({ queryKey: ['invoice', id] });
   };
   const pay = useMutation({ mutationFn: (json: unknown) => api(`/invoices/${id}/payments`, { method: 'POST', json }), onSuccess: refresh });
+  const reverse = useMutation({ mutationFn: (pid: string) => api(`/invoices/${id}/payments/${pid}/reverse`, { method: 'POST' }), onSuccess: refresh });
   const credit = useMutation({ mutationFn: (json: unknown) => api(`/invoices/${id}/credit-note`, { method: 'POST', json }), onSuccess: refresh });
   if (!inv.data) return null;
   const i = inv.data;
@@ -180,10 +181,14 @@ function InvoiceCard({ id, canEdit, onClose }: { id: string; canEdit: boolean; o
           <ul>
             {i.payments.map((p) => (
               <li key={p.id}>
-                {dateWithYear(p.paidOn)} · {chf(p.amount, i.currency)} · {t(`billing.source.${p.source}`)} {p.note ? `· ${p.note}` : ''}
+                {dateWithYear(p.paidOn)} · {chf(p.amount, i.currency)} · {t(`billing.source.${p.source}`)} {p.reversalOf ? `· ${t('billing.reversal')}` : p.note ? `· ${p.note}` : ''}
+                {canEdit && p.source === 'manual' && !p.reversalOf && !i.payments.some((x) => x.reversalOf === p.id) && (
+                  <button className="link" disabled={reverse.isPending} onClick={() => reverse.mutate(p.id)}>{t('billing.reverse')}</button>
+                )}
               </li>
             ))}
           </ul>
+          {reverse.isError && <p className="error">{errorText(t, reverse.error)}</p>}
         </>
       )}
       {canEdit && isOpen && (

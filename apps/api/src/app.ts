@@ -18,6 +18,7 @@ import { planningRoutes } from './routes/planning';
 import { portalRoutes } from './routes/portal';
 import { productionRoutes } from './routes/production';
 import { seedCatalogRoutes } from './routes/seedCatalog';
+import { settingsRoutes } from './routes/settings';
 import { shelfRoutes } from './routes/shelves';
 import { irrigationRoutes } from './routes/irrigation';
 import { stockRoutes } from './routes/stock';
@@ -118,6 +119,7 @@ export async function buildApp(opts: AppOptions) {
       await api.register(planningRoutes);
       await api.register(portalRoutes);
       await api.register(fulfillmentRoutes);
+      await api.register(settingsRoutes);
       await api.register(invoiceRoutes);
       await api.register(deliveryRouteRoutes);
       await api.register(hygieneRoutes);

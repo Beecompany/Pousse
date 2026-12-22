@@ -388,6 +388,9 @@ export const trayEvents = pgTable(
     shelfLevelId: uuid('shelf_level_id').references(() => shelfLevels.id, { onDelete: 'set null' }),
     userId: uuid('user_id').notNull().references(() => users.id),
     at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
+    /** Saisie annulée : gardée pour l'historique, ignorée dans les calculs. */
+    undoneAt: timestamp('undone_at', { withTimezone: true }),
+    undoneBy: uuid('undone_by').references(() => users.id),
   },
   (t) => [index('tray_events_tray_idx').on(t.trayId)],
 );
@@ -712,10 +715,15 @@ export const payments = pgTable(
     source: paymentSourceEnum('source').notNull(),
     /** Identifiant bancaire de l'écriture (évite de l'importer deux fois). */
     bankRef: text('bank_ref'),
+    /** Contre-écriture : le paiement saisi par erreur qu'elle annule. */
+    reversalOf: uuid('reversal_of').references((): AnyPgColumn => payments.id),
     note: text('note'),
     createdAt: createdAt(),
   },
-  (t) => [uniqueIndex('payments_tenant_bankref_idx').on(t.tenantId, t.bankRef)],
+  (t) => [
+    uniqueIndex('payments_tenant_bankref_idx').on(t.tenantId, t.bankRef),
+    uniqueIndex('payments_reversal_idx').on(t.reversalOf),
+  ],
 );
 
 // ---------------------------------------------------------------------------

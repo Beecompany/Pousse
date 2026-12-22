@@ -7,8 +7,8 @@ describe('coût de revient', () => {
   it('répartit main-d’œuvre et frais fixes, les pertes renchérissent le plateau', () => {
     const [rad, pois] = productionCosts(
       [
-        { varietyId: 'rad', traysSown: 20, traysHarvested: 18, gramsHarvested: 18 * 300, seedCost: 20 * 1.2, consumableCost: 20 * 0.8 },
-        { varietyId: 'pois', traysSown: 10, traysHarvested: 10, gramsHarvested: 10 * 450, seedCost: 10 * 2.5, consumableCost: 10 * 0.8 },
+        { varietyId: 'rad', traysSown: 20, traysHarvested: 18, traysLost: 2, gramsHarvested: 18 * 300, seedCost: 20 * 1.2, consumableCost: 20 * 0.8 },
+        { varietyId: 'pois', traysSown: 10, traysHarvested: 10, traysLost: 0, gramsHarvested: 10 * 450, seedCost: 10 * 2.5, consumableCost: 10 * 0.8 },
       ],
       settings,
     );
@@ -16,6 +16,24 @@ describe('coût de revient', () => {
     expect(rad).toMatchObject({ labourCost: 120, overheadCost: 200, totalCost: 360, costPerHarvestedTray: 20, lossRate: 0.1 });
     expect(rad!.costPerGram).toBeCloseTo(360 / 5400);
     expect(pois).toMatchObject({ totalCost: 25 + 8 + 60 + 100, costPerHarvestedTray: 19.3, lossRate: 0 });
+  });
+});
+
+describe('plateaux en culture', () => {
+  it('ne comptent ni comme pertes ni dans le coût du plateau récolté', () => {
+    // 25 semés, 7 récoltés, 1 perdu, 17 encore en culture.
+    const [r] = productionCosts(
+      [{ varietyId: 'rad', traysSown: 25, traysHarvested: 7, traysLost: 1, gramsHarvested: 2100, seedCost: 25, consumableCost: 0 }],
+      { labourHourlyRate: 0, labourMinutesPerTray: 0, overhead: 0 },
+    );
+    expect(r).toMatchObject({ lossRate: 0.125, costPerHarvestedTray: 1.14 });
+    expect(r!.costPerGram).toBeCloseTo(1 / 0.875 / 300);
+  });
+
+  it('sans récolte ni semis, pas de coût au gramme', () => {
+    const base = { varietyId: 'rad', traysLost: 0, seedCost: 0, consumableCost: 0 };
+    const [a, b] = productionCosts([{ ...base, traysSown: 0, traysHarvested: 5, gramsHarvested: 1500 }, { ...base, traysSown: 5, traysHarvested: 0, gramsHarvested: 0 }], settings);
+    expect([a!.costPerGram, a!.lossRate, b!.costPerGram, b!.lossRate]).toEqual([null, 0, null, null]);
   });
 });
 

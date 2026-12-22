@@ -1,4 +1,4 @@
-import { LOSS_CAUSES, type LossCause, type Step, STEPS } from '@pousse/shared';
+import { isLevelCode, LOSS_CAUSES, type LossCause, type Step, STEPS } from '@pousse/shared';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, ApiError } from '../lib/api';
@@ -10,7 +10,25 @@ interface LogEntry {
   text: string;
 }
 
-type Mode = Step | 'loss';
+type Mode = Step | 'loss' | 'place';
+
+/** Niveau d'étagère scanné : les plateaux suivants y sont posés. */
+interface CurrentLevel {
+  code: string;
+  name?: string;
+  count?: number;
+  capacity?: number;
+}
+interface LevelLoad {
+  code: string;
+  name: string;
+  count: number;
+  capacity: number;
+  over: boolean;
+}
+
+/** Étapes où l'on peut poser les plateaux sur un niveau (pas la récolte). */
+const placeable = (m: Mode) => m !== 'harvest' && m !== 'loss';
 
 /**
  * Écran de scan pour la tablette de culture. Une douchette USB ou Bluetooth
@@ -23,6 +41,7 @@ export function ScanPage() {
   const [mode, setMode] = useState<Mode>('sow');
   const [cause, setCause] = useState<LossCause>('mold');
   const [weight, setWeight] = useState('');
+  const [level, setLevel] = useState<CurrentLevel | null>(null);
   const [log, setLog] = useState<LogEntry[]>([]);
   const input = useRef<HTMLInputElement>(null);
   const seq = useRef(0);
@@ -55,12 +74,34 @@ export function ScanPage() {
 
   async function record(code: string) {
     const entry = (ok: boolean, text: string) => setLog((l) => [{ id: ++seq.current, ok, text }, ...l].slice(0, 30));
+    // Étiquette d'un niveau : on le retient pour les plateaux suivants.
+    if (isLevelCode(code)) {
+      if (!placeable(mode)) {
+        entry(false, t('scan.levelNotHere'));
+        return;
+      }
+      setLevel({ code });
+      entry(true, t('scan.levelSelected', { code }));
+      return;
+    }
+    if (mode === 'place' && !level) {
+      entry(false, t('scan.levelFirst'));
+      return;
+    }
     const scannedAt = new Date().toISOString();
-    const path = mode === 'loss' ? ('/trays/loss' as const) : ('/trays/scan' as const);
+    const levelCode = placeable(mode) && level ? level.code : undefined;
+    const path = mode === 'loss' ? ('/trays/loss' as const) : mode === 'place' ? ('/trays/place' as const) : ('/trays/scan' as const);
     const body =
       mode === 'loss'
         ? { code, cause, scannedAt }
-        : { code, step: mode, scannedAt, ...(mode === 'harvest' && weight ? { weightGrams: Number(weight) } : {}) };
+        : mode === 'place'
+          ? { code, levelCode: levelCode!, scannedAt }
+          : { code, step: mode, scannedAt, ...(levelCode ? { levelCode } : {}), ...(mode === 'harvest' && weight ? { weightGrams: Number(weight) } : {}) };
+    const levelText = (l?: LevelLoad) => {
+      if (!l) return '';
+      setLevel({ code: l.code, name: l.name, count: l.count, capacity: l.capacity });
+      return ` · ${t('scan.onLevel', { name: l.name, count: l.count, capacity: l.capacity })}${l.over ? ` ⚠ ${t('scan.levelFull')}` : ''}`;
+    };
     // Hors ligne, ou d'autres scans attendent déjà : on garde l'ordre.
     if (!navigator.onLine || readQueue().length > 0) {
       enqueue({ path, body });
@@ -72,10 +113,13 @@ export function ScanPage() {
       if (mode === 'loss') {
         await api(path, { method: 'POST', json: body });
         entry(true, t('scan.lostOk', { code }));
+      } else if (mode === 'place') {
+        const r = await api<{ code: string; variety: string; level: LevelLoad }>(path, { method: 'POST', json: body });
+        entry(!r.level.over, t('scan.placed', { code: r.code, variety: r.variety }) + levelText(r.level));
       } else {
-        const r = await api<{ code: string; variety: string; harvestLot?: string }>(path, { method: 'POST', json: body });
+        const r = await api<{ code: string; variety: string; harvestLot?: string; level?: LevelLoad }>(path, { method: 'POST', json: body });
         const lot = r.harvestLot ? ` · ${t('scan.okLot', { lot: r.harvestLot })}` : '';
-        entry(true, t('scan.ok', { code: r.code, variety: r.variety, step: t(`steps.${mode}`) }) + lot);
+        entry(!r.level?.over, t('scan.ok', { code: r.code, variety: r.variety, step: t(`steps.${mode}`) }) + lot + levelText(r.level));
         setWeight('');
       }
     } catch (e) {
@@ -106,8 +150,22 @@ export function ScanPage() {
         {STEPS.map((s) => (
           <button key={s} className={mode === s ? '' : 'secondary'} onClick={() => setMode(s)}>{t(`steps.${s}`)}</button>
         ))}
+        <button className={mode === 'place' ? '' : 'secondary'} onClick={() => setMode('place')}>{t('scan.place')}</button>
         <button className={mode === 'loss' ? 'danger' : 'secondary'} onClick={() => setMode('loss')}>{t('scan.loss')}</button>
       </div>
+      {placeable(mode) && (
+        <div className={`card level-banner${level ? '' : ' muted'}`}>
+          {level ? (
+            <>
+              <strong>{level.name ?? level.code}</strong>
+              {level.count !== undefined && <span> · {t('scan.levelLoad', { count: level.count, capacity: level.capacity })}</span>}
+              <button type="button" className="link" onClick={() => setLevel(null)}>{t('scan.levelClear')}</button>
+            </>
+          ) : (
+            t(mode === 'place' ? 'scan.levelFirst' : 'scan.levelHint')
+          )}
+        </div>
+      )}
       <form className="card grid-form" onSubmit={onSubmit}>
         <label className="wide">
           {t('scan.code')}

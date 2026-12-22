@@ -45,3 +45,37 @@ export async function trayLabelsPdf(labels: TrayLabel[], widthMm = 62, heightMm 
   doc.end();
   return done;
 }
+
+export interface LevelLabel {
+  code: string;
+  room: string;
+  rack: string;
+  level: number;
+}
+
+/**
+ * Étiquettes des niveaux d'étagère, même rouleau 62 × 29 mm que les plateaux.
+ * À coller sur le bord avant du niveau, scannées avant les plateaux qu'on y pose.
+ */
+export async function levelLabelsPdf(labels: LevelLabel[], widthMm = 62, heightMm = 29): Promise<Buffer> {
+  const doc = new PDFDocument({ size: [widthMm * MM, heightMm * MM], margin: 0, autoFirstPage: false });
+  doc.info.Title = 'Étiquettes niveaux';
+  const chunks: Buffer[] = [];
+  doc.on('data', (c: Buffer) => chunks.push(c));
+  const done = new Promise<Buffer>((resolve) => doc.on('end', () => resolve(Buffer.concat(chunks))));
+
+  const pad = 2 * MM;
+  const qrSize = heightMm * MM - 2 * pad;
+  for (const l of labels) {
+    doc.addPage();
+    const png = await QRCode.toBuffer(l.code, { errorCorrectionLevel: 'M', margin: 0, width: 300 });
+    doc.image(png, pad, pad, { width: qrSize, height: qrSize });
+    const x = pad * 2 + qrSize;
+    const w = widthMm * MM - x - pad;
+    doc.font('Helvetica-Bold').fontSize(13).text(`${l.room} · ${l.rack}`, x, pad, { width: w, height: 16, ellipsis: true });
+    doc.font('Helvetica-Bold').fontSize(18).text(`Niveau ${l.level}`, x, pad + 18, { width: w, lineBreak: false });
+    doc.font('Helvetica').fontSize(7.5).text(l.code, x, pad + 44, { width: w, lineBreak: false });
+  }
+  doc.end();
+  return done;
+}

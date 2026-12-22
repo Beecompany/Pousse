@@ -8,6 +8,7 @@
     "planner": "Planificateur",
     "logout": "Se déconnecter",
     "scan": "Scanner",
+    "shelves": "Étagères",
     "stock": "Stocks",
     "orders": "Commandes",
     "customers": "Clients",
@@ -117,7 +118,7 @@
   },
   "scan": {
     "title": "Scanner les plateaux",
-    "intro": "Choisissez l'étape, puis scannez les étiquettes avec la douchette ou la caméra.",
+    "intro": "Choisissez l'étape, puis scannez les étiquettes avec la douchette ou la caméra. Pour poser des plateaux sur une étagère, scannez d'abord l'étiquette du niveau.",
     "code": "Code du plateau",
     "weight": "Poids récolté (g)",
     "submit": "Valider",
@@ -135,13 +136,26 @@
       "already_done": "Étape déjà faite",
       "closed": "Plateau déjà récolté ou perdu",
       "invalid_input": "Code invalide",
-      "unknown": "Erreur"
+      "unknown": "Erreur",
+      "level_not_found": "Niveau inconnu",
+      "level_inactive": "Niveau désactivé",
+      "not_sown": "Plateau pas encore semé"
     },
     "queued": "{{code}} gardé hors ligne, envoi au retour du réseau",
     "pending_one": "{{count}} scan en attente d'envoi (hors ligne)",
     "pending_other": "{{count}} scans en attente d'envoi (hors ligne)",
     "flushed_one": "{{count}} scan hors ligne envoyé",
-    "flushed_other": "{{count}} scans hors ligne envoyés"
+    "flushed_other": "{{count}} scans hors ligne envoyés",
+    "place": "Ranger / déplacer",
+    "placed": "{{code}} · {{variety}} : posé",
+    "onLevel": "{{name}} ({{count}}/{{capacity}})",
+    "levelFull": "niveau trop plein",
+    "levelSelected": "Niveau {{code}} choisi : les plateaux suivants y seront posés",
+    "levelHint": "Facultatif : scannez l'étiquette d'un niveau pour y poser les plateaux suivants.",
+    "levelFirst": "Scannez d'abord l'étiquette du niveau.",
+    "levelNotHere": "Pas d'emplacement pour cette étape : choisissez la mise en lumière ou « Ranger / déplacer ».",
+    "levelLoad": "{{count}} / {{capacity}} plateaux",
+    "levelClear": "Changer de niveau"
   },
   "loss": {
     "mold": "Moisissure",
@@ -288,7 +302,9 @@
     "app_secret_missing": "Le serveur n'a pas de clé de chiffrement (APP_SECRET) : impossible d'enregistrer la clé.",
     "wrong_password": "Mot de passe actuel incorrect.",
     "cannot_change_self": "Vous ne pouvez pas modifier votre propre rôle.",
-    "too_many_attempts": "Trop de tentatives : réessayez dans 15 minutes."
+    "too_many_attempts": "Trop de tentatives : réessayez dans 15 minutes.",
+    "rack_exists": "Cette étagère existe déjà dans cette chambre.",
+    "tray_not_found": "Plateau inconnu."
   },
   "orders": {
     "title": "Commandes",
@@ -775,5 +791,40 @@
     "help": "Vos autres sessions (autres appareils) seront déconnectées.",
     "saved": "Mot de passe changé.",
     "mismatch": "Les deux mots de passe ne correspondent pas."
+  },
+  "trayStatus": {
+    "planned": "prévu",
+    "soaked": "trempé",
+    "sown": "semé",
+    "light": "en lumière",
+    "harvested": "récolté",
+    "lost": "perdu"
+  },
+  "shelves": {
+    "title": "Étagères et emplacements",
+    "intro": "Chaque niveau d'étagère porte une étiquette QR. À la mise en lumière, scannez le niveau puis les plateaux qu'on y pose. Le niveau se libère à la récolte. Ces emplacements serviront à l'arrosage automatique par niveau.",
+    "occupancy": "{{used}} plateaux en place sur {{places}} places.",
+    "allLabels": "Toutes les étiquettes",
+    "labels": "Étiquettes",
+    "add": "Nouvelle étagère",
+    "addHelp": "Les niveaux sont numérotés de 1 (en bas) jusqu'en haut. Une étiquette QR est créée pour chacun ; imprimez-les sur le rouleau des plateaux et collez-les sur le bord avant.",
+    "empty": "Aucune étagère pour l'instant.",
+    "room": "Chambre ou zone",
+    "rack": "Étagère",
+    "levels": "Nombre de niveaux",
+    "capacity": "Plateaux par niveau",
+    "level": "Niveau {{level}}",
+    "free": "libre",
+    "inactive": "désactivé",
+    "deactivate": "Désactiver",
+    "activate": "Réactiver",
+    "find": "Retrouver un plateau (code ou scan)",
+    "noLevel": "pas sur une étagère",
+    "cols": {
+      "level": "Niveau",
+      "trays": "Plateaux",
+      "content": "Contenu",
+      "nextHarvest": "Prochaine récolte"
+    }
   }
 }

@@ -45,7 +45,7 @@ main { padding: 1.25rem; max-width: 1200px; margin: 0 auto; }
 .actions { display: flex; justify-content: flex-end; gap: 0.75rem; }
 .table-wrap { overflow-x: auto; background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgb(0 0 0 / 0.08); }
 table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
-th, td { padding: 0.65rem 0.75rem; border-bottom: 1px solid #eef1ec; text-align: left; white-space: nowrap; }
+th, td { padding: 0.65rem; border-bottom: 1px solid #eef1ec; text-align: left; white-space: nowrap; }
 th { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
 td.num { text-align: right; font-variant-numeric: tabular-nums; }
 tr.dim td { opacity: 0.5; }

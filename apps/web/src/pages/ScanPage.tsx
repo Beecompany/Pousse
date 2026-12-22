@@ -7,10 +7,12 @@ import { enqueue, flushQueue, isNetworkError, onQueueChange, readQueue } from '.
 interface LogEntry {
   id: number;
   ok: boolean;
+  /** Enregistré, avec une remarque (niveau trop plein). */
+  warn?: boolean;
   text: string;
 }
 
-type Mode = Step | 'loss' | 'place';
+type Mode = Step | 'loss' | 'place' | 'undo';
 
 /** Niveau d'étagère scanné : les plateaux suivants y sont posés. */
 interface CurrentLevel {
@@ -28,7 +30,7 @@ interface LevelLoad {
 }
 
 /** Étapes où l'on peut poser les plateaux sur un niveau (pas la récolte). */
-const placeable = (m: Mode) => m !== 'harvest' && m !== 'loss';
+const placeable = (m: Mode) => m !== 'harvest' && m !== 'loss' && m !== 'undo';
 
 /**
  * Écran de scan pour la tablette de culture. Une douchette USB ou Bluetooth
@@ -73,7 +75,7 @@ export function ScanPage() {
   }, [t]);
 
   async function record(code: string) {
-    const entry = (ok: boolean, text: string) => setLog((l) => [{ id: ++seq.current, ok, text }, ...l].slice(0, 30));
+    const entry = (ok: boolean, text: string, warn = false) => setLog((l) => [{ id: ++seq.current, ok, text, warn }, ...l].slice(0, 30));
     // Étiquette d'un niveau : on le retient pour les plateaux suivants.
     if (isLevelCode(code)) {
       if (!placeable(mode)) {
@@ -86,6 +88,20 @@ export function ScanPage() {
     }
     if (mode === 'place' && !level) {
       entry(false, t('scan.levelFirst'));
+      return;
+    }
+    if (mode === 'undo') {
+      // Jamais mis en file : l'annulation porte sur ce que le serveur a enregistré.
+      if (!navigator.onLine || readQueue().length > 0) {
+        entry(false, t('scan.undoOnline'));
+        return;
+      }
+      try {
+        const r = await api<{ code: string; variety: string; undone: Step | 'loss' }>('/trays/undo', { method: 'POST', json: { code } });
+        entry(true, t('scan.undone', { code: r.code, variety: r.variety, step: r.undone === 'loss' ? t('scan.lossWord') : t(`steps.${r.undone}`) }));
+      } catch (e) {
+        entry(false, isNetworkError(e) ? t('scan.undoOnline') : `${code} : ${t(`scan.errors.${e instanceof ApiError ? e.code : 'unknown'}`, { defaultValue: t('scan.errors.unknown') })}`);
+      }
       return;
     }
     const scannedAt = new Date().toISOString();
@@ -115,11 +131,11 @@ export function ScanPage() {
         entry(true, t('scan.lostOk', { code }));
       } else if (mode === 'place') {
         const r = await api<{ code: string; variety: string; level: LevelLoad }>(path, { method: 'POST', json: body });
-        entry(!r.level.over, t('scan.placed', { code: r.code, variety: r.variety }) + levelText(r.level));
+        entry(true, t('scan.placed', { code: r.code, variety: r.variety }) + levelText(r.level), r.level.over);
       } else {
         const r = await api<{ code: string; variety: string; harvestLot?: string; level?: LevelLoad }>(path, { method: 'POST', json: body });
         const lot = r.harvestLot ? ` · ${t('scan.okLot', { lot: r.harvestLot })}` : '';
-        entry(!r.level?.over, t('scan.ok', { code: r.code, variety: r.variety, step: t(`steps.${mode}`) }) + lot + levelText(r.level));
+        entry(true, t('scan.ok', { code: r.code, variety: r.variety, step: t(`steps.${mode}`) }) + lot + levelText(r.level), r.level?.over);
         setWeight('');
       }
     } catch (e) {
@@ -152,7 +168,9 @@ export function ScanPage() {
         ))}
         <button className={mode === 'place' ? '' : 'secondary'} onClick={() => setMode('place')}>{t('scan.place')}</button>
         <button className={mode === 'loss' ? 'danger' : 'secondary'} onClick={() => setMode('loss')}>{t('scan.loss')}</button>
+        <button className={mode === 'undo' ? 'danger' : 'secondary'} onClick={() => setMode('undo')}>{t('scan.undo')}</button>
       </div>
+      {mode === 'undo' && <p className="card">{t('scan.undoHint')}</p>}
       {placeable(mode) && (
         <div className={`card level-banner${level ? '' : ' muted'}`}>
           {level ? (
@@ -188,7 +206,7 @@ export function ScanPage() {
         </div>
       </form>
       <ul className="scan-log">
-        {log.map((l) => <li key={l.id} className={l.ok ? 'ok' : 'ko'}>{l.ok ? '✓' : '✗'} {l.text}</li>)}
+        {log.map((l) => <li key={l.id} className={l.warn ? 'warn' : l.ok ? 'ok' : 'ko'}>{l.ok ? '✓' : '✗'} {l.text}</li>)}
       </ul>
     </section>
   );

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../lib/api';
 import { openPdf, type Preparation, usePreparation } from '../lib/billing';
-import { longDate, todayIso } from '../lib/format';
+import { longDate, shortDate, todayIso } from '../lib/format';
 import { errorText } from '../lib/sales';
 
 type PrepOrder = Preparation['orders'][number];
@@ -73,10 +73,16 @@ function PrepCard({ order, canEdit }: { order: PrepOrder; canEdit: boolean }) {
   const [qty, setQty] = useState<Record<string, number>>(() =>
     Object.fromEntries(order.lines.map((l) => [l.id, l.deliveredQuantity ?? l.quantity])),
   );
+  // Lots changés à la main ; sinon ceux proposés par le serveur.
+  const [picked, setPicked] = useState<Record<string, string[]>>({});
+  const lotsOf = (v: PrepOrder['lots'][number]) => picked[v.varietyId] ?? v.selected;
   const act = useMutation({
     mutationFn: (step: 'prepare' | 'deliver') =>
-      api(`/orders/${order.id}/${step}`, { method: 'POST', json: { lines: order.lines.map((l) => ({ lineId: l.id, quantity: qty[l.id] ?? l.quantity })) } }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['preparation'] }),
+      api(`/orders/${order.id}/${step}`, { method: 'POST', json: {
+        ...(step === 'prepare' ? { lots: Object.fromEntries(order.lots.filter((v) => lotsOf(v).length).map((v) => [v.varietyId, lotsOf(v)])) } : {}),
+        lines: order.lines.map((l) => ({ lineId: l.id, quantity: qty[l.id] ?? l.quantity })) } }),
+    onSuccess: () => setPicked({}),
+    onSettled: () => qc.invalidateQueries({ queryKey: ['preparation'] }),
   });
   const editable = canEdit && (order.status === 'confirmed' || order.status === 'prepared');
   const boxes = order.lines.some((l) => l.unit === 'box' || l.unit === 'piece');
@@ -122,6 +128,26 @@ function PrepCard({ order, canEdit }: { order: PrepOrder; canEdit: boolean }) {
           ))}
         </tbody>
       </table>
+      {editable && order.lots.map((v) => (
+        <div key={v.varietyId} className="lots">
+          <span>{t('prep.lotOf', { variety: v.variety })}</span>
+          {v.options.length === 0 && <span className="late">{t('prep.noHarvest', { lot: v.planned })}</span>}
+          {v.options.map((x) => (
+            <label key={x.lot} className="check">
+              <input
+                type="checkbox"
+                checked={lotsOf(v).includes(x.lot)}
+                onChange={(e) => {
+                  const next = e.target.checked ? [...lotsOf(v), x.lot] : lotsOf(v).filter((l) => l !== x.lot);
+                  if (next.length) setPicked({ ...picked, [v.varietyId]: next });
+                }}
+              />
+              <code>{x.lot}</code> {t('prep.harvestedOn', { date: shortDate(x.harvestDate) })}
+            </label>
+          ))}
+          {v.unconfirmed && v.options.length > 0 && <span className="late">{t('prep.unconfirmed')}</span>}
+        </div>
+      ))}
       <div className="actions">
         {editable && order.status === 'confirmed' && <button onClick={() => act.mutate('prepare')}>{t('prep.prepare')}</button>}
         {editable && order.status === 'prepared' && (

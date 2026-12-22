@@ -40,7 +40,7 @@ export function PlanningSuggestions() {
         method: 'POST',
         json: { items: selected.map((s) => ({ varietyId: s.varietyId, harvestDate: s.harvestDate, trays: s.missingTrays })) },
       }),
-    onSuccess: () => Promise.all(['planning', 'tasks', 'stock'].map((k) => qc.invalidateQueries({ queryKey: [k] }))),
+    onSuccess: () => Promise.all(['planning', 'tasks', 'stock', 'sowings'].map((k) => qc.invalidateQueries({ queryKey: [k] }))),
   });
 
   if (!data.data) return null;

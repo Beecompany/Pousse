@@ -1,4 +1,4 @@
-import { addDays, demandByVariety, STAFF_ROLES, traysNeeded, uncoveredDemand } from '@pousse/shared';
+import { addDays, demandByVariety, STAFF_ROLES, traysNeeded, uncoveredDemand, gramsPerUnit } from '@pousse/shared';
 import { and, eq, gte, lte, ne, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
@@ -40,6 +40,7 @@ export async function planningRoutes(app: FastifyInstance) {
           deliveryDate: orders.deliveryDate,
           quantity: sql<number>`coalesce(${orderLines.deliveredQuantity}, ${orderLines.quantity})::float`,
           productId: orderLines.productId,
+          unit: products.unit,
           netGrams: products.netGrams,
         })
         .from(orderLines)
@@ -48,7 +49,7 @@ export async function planningRoutes(app: FastifyInstance) {
         .where(and(ne(orders.status, 'cancelled'), gte(orders.deliveryDate, addDays(from, lead)), lte(orders.deliveryDate, addDays(to, lead))));
       const comps = await tx.select().from(productComponents);
       const demand = demandByVariety(
-        lines.map((l) => ({ ...l, components: comps.filter((c) => c.productId === l.productId) })),
+        lines.map((l) => ({ ...l, netGrams: gramsPerUnit(l.unit, l.netGrams), components: comps.filter((c) => c.productId === l.productId) })),
         lead,
       );
       // Prévisions (facultatif) : la part non commandée s'ajoute à la demande.
@@ -131,6 +132,7 @@ export async function planningRoutes(app: FastifyInstance) {
           deliveryDate: orders.deliveryDate,
           quantity: sql<number>`coalesce(${orderLines.deliveredQuantity}, ${orderLines.quantity})::float`,
           productId: orderLines.productId,
+          unit: products.unit,
           netGrams: products.netGrams,
         })
         .from(orderLines)
@@ -138,7 +140,7 @@ export async function planningRoutes(app: FastifyInstance) {
         .innerJoin(products, eq(products.id, orderLines.productId))
         .where(and(ne(orders.status, 'cancelled'), gte(orders.deliveryDate, from), lte(orders.deliveryDate, to)));
       const comps = await tx.select().from(productComponents);
-      const ordered = demandByVariety(lines.map((l) => ({ ...l, components: comps.filter((c) => c.productId === l.productId) })), 0);
+      const ordered = demandByVariety(lines.map((l) => ({ ...l, netGrams: gramsPerUnit(l.unit, l.netGrams), components: comps.filter((c) => c.productId === l.productId) })), 0);
       const vars = await tx.select({ id: varieties.id, name: varieties.name }).from(varieties);
       const rows = [];
       for (const date of datesBetween(from, to)) {

@@ -4,6 +4,9 @@ import { addDays, parseIsoDate } from './planning';
 export const PRODUCT_UNITS = ['box', 'bulk_kg', 'live_tray', 'piece'] as const;
 export type ProductUnit = (typeof PRODUCT_UNITS)[number];
 
+/** Grammes nets par unité vendue. Le vrac se vend au kg, quel que soit le poids net saisi. */
+export const gramsPerUnit = (unit: ProductUnit, netGrams: number) => (unit === 'bulk_kg' ? 1000 : netGrams);
+
 export const BILLING_FREQUENCIES = ['per_delivery', 'monthly'] as const;
 export type BillingFrequency = (typeof BILLING_FREQUENCIES)[number];
 

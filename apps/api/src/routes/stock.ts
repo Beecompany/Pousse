@@ -139,15 +139,20 @@ export async function stockRoutes(app: FastifyInstance) {
     if (!canManageCatalog(req.auth.role)) throw new HttpError(403, 'forbidden');
     const body = stockItemInputSchema.safeParse(req.body);
     if (!body.success) throw new HttpError(400, 'invalid_input', { issues: body.error.issues });
-    const [row] = await withTenant(app.db, req.auth.tenantId, (tx) =>
-      tx
-        .update(stockItems)
-        .set(body.data)
-        .where(and(eq(stockItems.id, req.params.id), sql`${stockItems.kind} <> 'seed'`))
-        .returning(),
-    );
-    if (!row) throw new HttpError(404, 'not_found');
-    return row;
+    try {
+      const [row] = await withTenant(app.db, req.auth.tenantId, (tx) =>
+        tx
+          .update(stockItems)
+          .set(body.data)
+          .where(and(eq(stockItems.id, req.params.id), sql`${stockItems.kind} <> 'seed'`))
+          .returning(),
+      );
+      if (!row) throw new HttpError(404, 'not_found');
+      return row;
+    } catch (e) {
+      if (isUniqueViolation(e)) throw new HttpError(409, 'duplicate_name');
+      throw e;
+    }
   });
 
   /** Seuil d'alerte, y compris pour les semences. */

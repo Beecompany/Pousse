@@ -1,9 +1,10 @@
-import { PRODUCT_UNITS, type ProductUnit } from '@pousse/shared';
+import { gramsPerUnit, PRODUCT_UNITS, type ProductUnit } from '@pousse/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../lib/api';
 import { chf, errorText, type PriceList, type Product, usePriceLists, useProducts } from '../lib/sales';
+import { useStock } from '../lib/stock';
 import { useVarieties } from '../lib/varieties';
 
 export function CatalogPage({ canEdit }: { canEdit: boolean }) {
@@ -112,11 +113,15 @@ function ProductForm({ product, onDone }: { product: Product | null; onDone: () 
     vatRate: product?.vatRate ?? 2.6,
     description: product?.description ?? '',
     active: product?.active ?? true,
+    packagingItemId: product?.packagingItemId ?? '',
     components: product?.components ?? [{ varietyId: '', sharePercent: 100 }],
   });
+  const stock = useStock();
+  const countable = p.unit === 'box' || p.unit === 'piece';
+  const packagings = stock.data?.items.filter((i) => i.kind !== 'seed' && i.kind !== 'substrate' && (i.active || i.id === p.packagingItemId)) ?? [];
   const save = useMutation({
     mutationFn: () => {
-      const json = { ...p, components: p.components.filter((c) => c.varietyId), packagingItemId: product?.packagingItemId ?? null };
+      const json = { ...p, components: p.components.filter((c) => c.varietyId), netGrams: gramsPerUnit(p.unit, p.netGrams), packagingItemId: countable ? p.packagingItemId || null : null };
       return product ? api(`/products/${product.id}`, { method: 'PUT', json }) : api('/products', { method: 'POST', json });
     },
     onSuccess: async () => {
@@ -136,8 +141,16 @@ function ProductForm({ product, onDone }: { product: Product | null; onDone: () 
           {PRODUCT_UNITS.map((u) => <option key={u} value={u}>{t(`units.${u}`)}</option>)}
         </select>
       </label>
-      <label>{t('catalog.f.netGrams')}<input type="number" min={1} step="any" value={p.netGrams} onChange={(e) => setP({ ...p, netGrams: Number(e.target.value) })} /></label>
+      <label>{t('catalog.f.netGrams')}<input type="number" min={1} step="any" value={gramsPerUnit(p.unit, p.netGrams)} disabled={p.unit === 'bulk_kg'} onChange={(e) => setP({ ...p, netGrams: Number(e.target.value) })} /></label>
       <label>{t('catalog.f.vatRate')}<input type="number" min={0} step="0.1" value={p.vatRate} onChange={(e) => setP({ ...p, vatRate: Number(e.target.value) })} /></label>
+      {countable && (
+        <label>{t('catalog.f.packaging')}
+          <select value={p.packagingItemId} onChange={(e) => setP({ ...p, packagingItemId: e.target.value })}>
+            <option value="">{t('catalog.f.noPackaging')}</option>
+            {packagings.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}
+          </select>
+        </label>
+      )}
       <label className="wide">{t('catalog.f.description')}<input value={p.description} onChange={(e) => setP({ ...p, description: e.target.value })} /></label>
       <div className="wide lines">
         <strong>{t('catalog.f.components')}</strong>

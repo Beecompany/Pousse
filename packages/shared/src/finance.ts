@@ -1,15 +1,19 @@
 /**
  * Coût de revient et marges (décision Q20). Calculs purs sur une période :
  * le coût de production d'une variété (semences, consommables par plateau,
- * main-d'œuvre, frais fixes répartis au plateau semé) est porté par les
- * plateaux récoltés ; les plateaux perdus renchérissent donc les autres.
+ * main-d'œuvre, frais fixes répartis au plateau semé) est ramené au plateau
+ * semé, puis majoré du taux de pertes : les plateaux perdus renchérissent les
+ * autres, mais pas les plateaux encore en culture.
  */
 import { round2 } from './sales';
 
 export interface VarietyProduction {
   varietyId: string;
+  /** Plateaux réellement semés dans la période (pas les semis prévus). */
   traysSown: number;
   traysHarvested: number;
+  /** Plateaux semés puis perdus, d'après la date de la perte. */
+  traysLost: number;
   gramsHarvested: number;
   /** CHF de semences consommées au semis. */
   seedCost: number;
@@ -42,6 +46,10 @@ export function productionCosts(rows: VarietyProduction[], s: CostSettings): Var
     const labourCost = (r.traysSown * s.labourMinutesPerTray * s.labourHourlyRate) / 60;
     const overheadCost = totalSown ? (s.overhead * r.traysSown) / totalSown : 0;
     const totalCost = r.seedCost + r.consumableCost + labourCost + overheadCost;
+    // Taux de pertes : parmi les plateaux terminés (récoltés ou perdus).
+    const ended = r.traysHarvested + r.traysLost;
+    const lossRate = ended ? r.traysLost / ended : null;
+    const perTray = r.traysSown && r.traysHarvested ? totalCost / r.traysSown / (1 - lossRate!) : null;
     return {
       varietyId: r.varietyId,
       seedCost: round2(r.seedCost),
@@ -49,9 +57,9 @@ export function productionCosts(rows: VarietyProduction[], s: CostSettings): Var
       labourCost: round2(labourCost),
       overheadCost: round2(overheadCost),
       totalCost: round2(totalCost),
-      costPerHarvestedTray: r.traysHarvested ? round2(totalCost / r.traysHarvested) : null,
-      costPerGram: r.gramsHarvested ? totalCost / r.gramsHarvested : null,
-      lossRate: r.traysSown ? Math.round(Math.max(0, 1 - r.traysHarvested / r.traysSown) * 1000) / 1000 : null,
+      costPerHarvestedTray: perTray === null ? null : round2(perTray),
+      costPerGram: perTray !== null && r.gramsHarvested ? (perTray * r.traysHarvested) / r.gramsHarvested : null,
+      lossRate: lossRate === null ? null : Math.round(lossRate * 1000) / 1000,
     };
   });
 }

@@ -1,4 +1,5 @@
 import {
+  canManageCatalog,
   checkStep,
   completeStepSchema,
   harvestLotCode,
@@ -12,6 +13,8 @@ import {
   type Step,
   STEPS,
   type TrayStatus,
+  undoStepSchema,
+  undoTraySchema,
 } from '@pousse/shared';
 import { and, asc, desc, eq, gte, inArray, lte, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyReply } from 'fastify';
@@ -23,6 +26,7 @@ import { createSowing } from '../lib/sowings';
 import { consumeAtSowing, ensureSeedItem } from '../lib/stock';
 import { trayLabelsPdf } from '../lib/labels';
 import { findLevel, levelLoad } from '../lib/shelves';
+import { undoGroup, undoLast } from '../lib/undo';
 
 const isIsoDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
 
@@ -142,6 +146,7 @@ export async function productionRoutes(app: FastifyInstance) {
           trayCount: sowings.trayCount,
           lost: sql<number>`count(*) filter (where ${trays.status} = 'lost')::int`,
           harvested: sql<number>`count(*) filter (where ${trays.status} = 'harvested')::int`,
+          planned: sql<number>`count(*) filter (where ${trays.status} = 'planned')::int`,
         })
         .from(sowings)
         .innerJoin(varieties, eq(varieties.id, sowings.varietyId))
@@ -150,6 +155,21 @@ export async function productionRoutes(app: FastifyInstance) {
         .groupBy(sowings.id, varieties.name)
         .orderBy(asc(sowings.harvestDate)),
     );
+  });
+
+  /** Abandonne un semis : retire les plateaux pas encore commencés, puis le semis s'il n'en reste aucun. */
+  app.delete<{ Params: { id: string } }>('/sowings/:id', async (req) => {
+    if (!canManageCatalog(req.auth.role)) throw new HttpError(403, 'forbidden');
+    return withTenant(app.db, req.auth.tenantId, async (tx) => {
+      const [s] = await tx.select().from(sowings).where(eq(sowings.id, req.params.id)).for('update');
+      if (!s) throw new HttpError(404, 'not_found');
+      const removed = await tx.delete(trays).where(and(eq(trays.sowingId, s.id), eq(trays.status, 'planned'))).returning({ id: trays.id });
+      if (!removed.length) throw new HttpError(409, 'sowing_started');
+      const remaining = s.trayCount - removed.length;
+      if (remaining > 0) await tx.update(sowings).set({ trayCount: remaining }).where(eq(sowings.id, s.id));
+      else await tx.delete(sowings).where(eq(sowings.id, s.id));
+      return { removed: removed.length, remaining: Math.max(0, remaining) };
+    });
   });
 
   app.get<{ Params: { id: string } }>('/sowings/:id/labels.pdf', async (req, reply) => {
@@ -216,8 +236,17 @@ export async function productionRoutes(app: FastifyInstance) {
           sowing: s.sowing,
         });
       }
-      return { updated: eligible.length, skipped: list.length - eligible.length, harvestLot };
+      return { updated: eligible.length, skipped: list.length - eligible.length, harvestLot, trayIds: eligible.map((t) => t.id) };
     });
+  });
+
+  /** Annule une validation groupée faite par erreur. */
+  app.post<{ Params: { id: string } }>('/sowings/:id/undo', async (req, reply) => {
+    const body = undoStepSchema.safeParse(req.body);
+    if (!body.success) return invalid(reply, body.error.issues);
+    return withTenant(app.db, req.auth.tenantId, async (tx) => ({
+      undone: await undoGroup(tx, req.params.id, body.data.trayIds, body.data.step, req.auth.userId),
+    }));
   });
 
   // --- Plateaux : scan et pertes --------------------------------------------
@@ -277,6 +306,19 @@ export async function productionRoutes(app: FastifyInstance) {
       await tx.update(trays).set({ status: 'lost', lossCause: cause, updatedAt: at, shelfLevelId: null }).where(eq(trays.id, t.id));
       await tx.insert(trayEvents).values({ trayId: t.id, lossCause: cause, note, shelfLevelId: t.shelfLevelId, userId: req.auth.userId, at });
       return { code, status: 'lost' };
+    });
+  });
+
+  /** Annule la dernière étape (ou la perte) enregistrée sur un plateau. */
+  app.post('/trays/undo', async (req, reply) => {
+    const body = undoTraySchema.safeParse(req.body);
+    if (!body.success) return invalid(reply, body.error.issues);
+    return withTenant(app.db, req.auth.tenantId, async (tx) => {
+      const [t] = await tx.select().from(trays).where(eq(trays.code, body.data.code)).for('update');
+      if (!t) throw new HttpError(404, 'tray_not_found');
+      const r = await undoLast(tx, t, req.auth.userId);
+      const [v] = await tx.select({ name: varieties.name }).from(sowings).innerJoin(varieties, eq(varieties.id, sowings.varietyId)).where(eq(sowings.id, t.sowingId));
+      return { code: t.code, variety: v!.name, ...r };
     });
   });
 

@@ -79,6 +79,17 @@ export function harvestLotCode(varietyCode: string, isoDate: string): string {
   return `${varietyCode.toUpperCase()}-${y!.slice(2)}${m}${d}`;
 }
 
+/** Date de récolte contenue dans un lot (« RAD-270310 » → « 2027-03-10 »), sinon null. */
+export function harvestLotDate(lot: string): string | null {
+  const m = lot.match(/-(\d{2})(\d{2})(\d{2})$/);
+  return m ? `20${m[1]}-${m[2]}-${m[3]}` : null;
+}
+
+/** Étape qui a mené à ce statut (null pour un plateau prévu ou perdu). */
+export function stepOfStatus(status: TrayStatus): Step | null {
+  return STEPS.find((s) => STATUS_AFTER[s] === status) ?? null;
+}
+
 /** Le plateau n'a pas encore franchi cette étape (et n'est ni récolté ni perdu). */
 export function isPendingFor(current: TrayStatus, step: Step): boolean {
   if (current === 'harvested' || current === 'lost') return false;

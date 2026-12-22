@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { FormEvent } from 'react';
+import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../lib/api';
+import { PasswordForm } from './PasswordForm';
 import { errorText } from '../lib/sales';
 
 const ROLES = ['owner', 'grower', 'packer', 'driver', 'accountant'] as const;
@@ -21,6 +22,12 @@ export function TeamCard({ selfId }: { selfId: string }) {
   const add = useMutation({ mutationFn: (json: unknown) => api('/team', { method: 'POST', json }), onSuccess: refresh });
   const role = useMutation({ mutationFn: ({ id, r }: { id: string; r: string }) => api(`/team/${id}`, { method: 'PUT', json: { role: r } }), onSuccess: refresh });
   const remove = useMutation({ mutationFn: (id: string) => api(`/team/${id}`, { method: 'DELETE' }), onSuccess: refresh });
+
+  const [resetting, setResetting] = useState<string | null>(null);
+  const reset = useMutation({
+    mutationFn: ({ id, password }: { id: string; password: string }) => api(`/team/${id}/password`, { method: 'POST', json: { password } }),
+    onSuccess: () => setResetting(null),
+  });
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -61,7 +68,17 @@ export function TeamCard({ selfId }: { selfId: string }) {
                       </select>
                     )}
                   </td>
-                  <td>{m.userId !== selfId && <button className="link" onClick={() => remove.mutate(m.userId)}>{t('team.remove')}</button>}</td>
+                  <td>
+                    {m.userId !== selfId &&
+                      (resetting === m.userId ? (
+                        <PasswordForm busy={reset.isPending} onCancel={() => setResetting(null)} onSubmit={(password) => reset.mutate({ id: m.userId, password })} />
+                      ) : (
+                        <>
+                          <button className="link" onClick={() => { reset.reset(); setResetting(m.userId); }}>{t('team.resetPassword')}</button>
+                          <button className="link" onClick={() => remove.mutate(m.userId)}>{t('team.remove')}</button>
+                        </>
+                      ))}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -75,7 +92,8 @@ export function TeamCard({ selfId }: { selfId: string }) {
         <label>{t('team.password')}<input name="password" type="text" minLength={10} required autoComplete="off" /></label>
         <div className="actions wide"><button disabled={add.isPending}>{t('team.add')}</button></div>
       </form>
-      {(add.isError || role.isError || remove.isError) && <p className="error">{errorText(t, add.error ?? role.error ?? remove.error)}</p>}
+      {reset.isSuccess && <p className="muted">{t('team.resetDone')}</p>}
+      {(add.isError || role.isError || remove.isError || reset.isError) && <p className="error">{errorText(t, add.error ?? role.error ?? remove.error ?? reset.error)}</p>}
     </section>
   );
 }

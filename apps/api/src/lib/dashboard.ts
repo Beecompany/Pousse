@@ -1,5 +1,6 @@
-import { addDays, type CostSettings, margins, productionCosts, round2, type SoldLine, type VarietyProduction } from '@pousse/shared';
+import { addDays, type CostSettings, gramsPerUnit, margins, productionCosts, round2, type SoldLine, type VarietyProduction } from '@pousse/shared';
 import { and, eq, inArray, isNotNull, isNull, ne, sql } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import type { Tx } from '../db/client';
 import {
   customers,
@@ -22,12 +23,24 @@ const between = (col: unknown, from: string, to: string) => sql`${localDate(col)
 
 /** Production et coûts directs (semences, consommables) par variété sur une période. */
 async function productionOf(tx: Tx, from: string, to: string) {
-  // Plateaux semés (date de semis dans la période).
+  // Plateaux réellement semés dans la période (étape « sow » enregistrée).
   const sown = await tx
-    .select({ varietyId: sowings.varietyId, n: sql<number>`count(${trays.id})::int` })
-    .from(sowings)
-    .innerJoin(trays, eq(trays.sowingId, sowings.id))
-    .where(sql`${sowings.sowDate} between ${from}::date and ${to}::date`)
+    .select({ varietyId: sowings.varietyId, n: sql<number>`count(*)::int` })
+    .from(trayEvents)
+    .innerJoin(trays, eq(trays.id, trayEvents.trayId))
+    .innerJoin(sowings, eq(sowings.id, trays.sowingId))
+    .where(and(eq(trayEvents.step, 'sow'), isNull(trayEvents.undoneAt), between(trayEvents.at, from, to)))
+    .groupBy(sowings.varietyId);
+
+  // Plateaux perdus après le semis (un semis prévu et abandonné n'est pas une perte de culture).
+  const sownEvent = alias(trayEvents, 'sown_event');
+  const lost = await tx
+    .select({ varietyId: sowings.varietyId, n: sql<number>`count(distinct ${trays.id})::int` })
+    .from(trayEvents)
+    .innerJoin(trays, eq(trays.id, trayEvents.trayId))
+    .innerJoin(sowings, eq(sowings.id, trays.sowingId))
+    .innerJoin(sownEvent, and(eq(sownEvent.trayId, trays.id), eq(sownEvent.step, 'sow'), isNull(sownEvent.undoneAt)))
+    .where(and(isNotNull(trayEvents.lossCause), isNull(trayEvents.undoneAt), between(trayEvents.at, from, to)))
     .groupBy(sowings.varietyId);
 
   // Récoltes (étape « harvest » scannée dans la période) ; poids estimé si non pesé.
@@ -41,13 +54,13 @@ async function productionOf(tx: Tx, from: string, to: string) {
     .innerJoin(trays, eq(trays.id, trayEvents.trayId))
     .innerJoin(sowings, eq(sowings.id, trays.sowingId))
     .innerJoin(varieties, eq(varieties.id, sowings.varietyId))
-    .where(and(eq(trayEvents.step, 'harvest'), between(trayEvents.at, from, to)))
+    .where(and(eq(trayEvents.step, 'harvest'), isNull(trayEvents.undoneAt), between(trayEvents.at, from, to)))
     .groupBy(sowings.varietyId);
 
   const losses = await tx
     .select({ cause: trayEvents.lossCause, n: sql<number>`count(*)::int` })
     .from(trayEvents)
-    .where(and(isNotNull(trayEvents.lossCause), between(trayEvents.at, from, to)))
+    .where(and(isNotNull(trayEvents.lossCause), isNull(trayEvents.undoneAt), between(trayEvents.at, from, to)))
     .groupBy(trayEvents.lossCause);
 
   // Semences consommées : prix du lot, sinon coût de l'article.
@@ -91,11 +104,12 @@ async function productionOf(tx: Tx, from: string, to: string) {
     .leftJoin(seedLots, eq(seedLots.id, stockMovements.seedLotId))
     .where(and(eq(stockMovements.reason, 'consumption'), isNull(stockItems.unitCost), isNull(seedLots.costPerKg), between(stockMovements.at, from, to)));
 
-  const ids = new Set([...sown, ...harvested, ...seeds, ...perTray].map((r) => r.varietyId).filter((x): x is string => Boolean(x)));
+  const ids = new Set([...sown, ...lost, ...harvested, ...seeds, ...perTray].map((r) => r.varietyId).filter((x): x is string => Boolean(x)));
   const production: VarietyProduction[] = [...ids].map((varietyId) => ({
     varietyId,
     traysSown: sown.find((r) => r.varietyId === varietyId)?.n ?? 0,
     traysHarvested: harvested.find((r) => r.varietyId === varietyId)?.n ?? 0,
+    traysLost: lost.find((r) => r.varietyId === varietyId)?.n ?? 0,
     gramsHarvested: harvested.find((r) => r.varietyId === varietyId)?.grams ?? 0,
     seedCost: seeds.find((r) => r.varietyId === varietyId)?.cost ?? 0,
     consumableCost: perTray.find((r) => r.varietyId === varietyId)?.cost ?? 0,
@@ -137,7 +151,7 @@ export async function periodFigures(tx: Tx, from: string, to: string, settings: 
     return {
       customerId: l.customerId,
       revenue: l.quantity ? (l.lineTotal * q) / l.quantity : 0,
-      grams: l.unit === 'bulk_kg' ? q * 1000 : q * l.netGrams,
+      grams: q * gramsPerUnit(l.unit, l.netGrams),
       components: comps.filter((c) => c.productId === l.productId).map((c) => ({ varietyId: c.varietyId, sharePercent: c.sharePercent })),
     };
   });
@@ -179,6 +193,7 @@ export async function periodFigures(tx: Tx, from: string, to: string, settings: 
           name: vName(p.varietyId),
           traysSown: p.traysSown,
           traysHarvested: p.traysHarvested,
+          traysLost: p.traysLost,
           gramsHarvested: Math.round(p.gramsHarvested),
           yieldRate: expected ? Math.round((p.gramsHarvested / expected) * 1000) / 10 : null,
           costPerGram: c.costPerGram === null ? null : Math.round(c.costPerGram * 10000) / 10000,

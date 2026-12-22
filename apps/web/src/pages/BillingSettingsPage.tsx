@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ClaudeAccessCard } from '../components/ClaudeAccessCard';
 import { IntegrationsCard } from '../components/IntegrationsCard';
+import { OperationsCard } from '../components/OperationsCard';
 import { TeamCard } from '../components/TeamCard';
 import { api } from '../lib/api';
 import { type BillingSettings, useBillingSettings } from '../lib/billing';
@@ -88,6 +89,7 @@ export function BillingSettingsPage({ selfId }: { selfId: string }) {
           {save.isError && <span className="error">{errorText(t, save.error)}</span>}
         </div>
       </form>
+      <OperationsCard />
       <TeamCard selfId={selfId} />
       <IntegrationsCard />
       <ClaudeAccessCard />

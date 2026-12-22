@@ -24,6 +24,7 @@ interface Dashboard {
     name: string;
     traysSown: number;
     traysHarvested: number;
+    traysLost: number;
     gramsHarvested: number;
     yieldRate: number | null;
     lossRate: number | null;
@@ -138,6 +139,7 @@ function Figures({ d }: { d: Dashboard }) {
               <th>{t('prep.variety')}</th>
               <th className="num">{t('dashboard.sown')}</th>
               <th className="num">{t('dashboard.harvested')}</th>
+              <th className="num">{t('dashboard.lost')}</th>
               <th className="num">{t('dashboard.lossRate')}</th>
               <th className="num">{t('dashboard.yield')}</th>
               <th className="num">{t('dashboard.seeds')}</th>
@@ -153,6 +155,7 @@ function Figures({ d }: { d: Dashboard }) {
                 <td>{v.name}</td>
                 <td className="num">{v.traysSown}</td>
                 <td className="num">{v.traysHarvested}</td>
+                <td className="num">{v.traysLost}</td>
                 <td className="num">{v.lossRate === null ? '–' : pct(v.lossRate * 100)}</td>
                 <td className="num">{pct(v.yieldRate)}</td>
                 <td className="num">{chf(v.seedCost)}</td>

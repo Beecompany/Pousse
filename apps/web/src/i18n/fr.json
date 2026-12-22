@@ -22,7 +22,8 @@
     "routes": "Tournées",
     "driver": "Livraisons",
     "hygiene": "Hygiène",
-    "dashboard": "Tableau de bord"
+    "dashboard": "Tableau de bord",
+    "trace": "Traçabilité"
   },
   "login": {
     "title": "Connexion",
@@ -46,7 +47,10 @@
     "totalWeight": "Poids total récolté (g, facultatif)",
     "result": "{{updated}} plateau(x) mis à jour.",
     "skipped": "{{skipped}} plateau(x) ignoré(s) : étape précédente pas faite.",
-    "lot": "Lot de récolte : {{lot}}"
+    "lot": "Lot de récolte : {{lot}}",
+    "undo": "Annuler cette saisie",
+    "undone_one": "{{count}} plateau remis à son état précédent.",
+    "undone_other": "{{count}} plateaux remis à leur état précédent."
   },
   "varieties": {
     "title": "Variétés et paramètres de culture",
@@ -101,7 +105,13 @@
     "printLabels": "Imprimer les étiquettes",
     "late": "Attention : la première étape tombe avant aujourd'hui. Choisissez une récolte plus tardive ou rattrapez le retard.",
     "seedLot": "Lot de semences",
-    "seedLotAuto": "Automatique (premier périmé)"
+    "seedLotAuto": "Automatique (premier périmé)",
+    "plannedTitle": "Semis prévus, pas encore commencés",
+    "firstStep": "Première étape",
+    "notStarted": "Plateaux à commencer",
+    "remove": "Abandonner",
+    "confirmRemove_one": "Abandonner {{count}} plateau",
+    "confirmRemove_other": "Abandonner {{count}} plateaux"
   },
   "common": {
     "loading": "Chargement…",
@@ -149,7 +159,9 @@
       "unknown": "Erreur",
       "level_not_found": "Niveau inconnu",
       "level_inactive": "Niveau désactivé",
-      "not_sown": "Plateau pas encore semé"
+      "not_sown": "Plateau pas encore semé",
+      "nothing_to_undo": "Rien à annuler sur ce plateau",
+      "lot_used": "Ce lot est déjà sur des boîtes préparées : corrigez d'abord la préparation"
     },
     "queued": "{{code}} gardé hors ligne, envoi au retour du réseau",
     "pending_one": "{{count}} scan en attente d'envoi (hors ligne)",
@@ -159,13 +171,18 @@
     "place": "Ranger / déplacer",
     "placed": "{{code}} · {{variety}} : posé",
     "onLevel": "{{name}} ({{count}}/{{capacity}})",
-    "levelFull": "niveau trop plein",
+    "levelFull": "enregistré, mais niveau trop plein",
     "levelSelected": "Niveau {{code}} choisi : les plateaux suivants y seront posés",
     "levelHint": "Facultatif : scannez l'étiquette d'un niveau pour y poser les plateaux suivants.",
     "levelFirst": "Scannez d'abord l'étiquette du niveau.",
     "levelNotHere": "Pas d'emplacement pour cette étape : choisissez la mise en lumière ou « Ranger / déplacer ».",
     "levelLoad": "{{count}} / {{capacity}} plateaux",
-    "levelClear": "Changer de niveau"
+    "levelClear": "Changer de niveau",
+    "undo": "Annuler une saisie",
+    "undoHint": "Scannez le plateau : sa dernière étape (ou sa perte) est annulée, et le stock déduit au semis est rendu.",
+    "undone": "{{code}} · {{variety}} : {{step}} annulé",
+    "lossWord": "perte",
+    "undoOnline": "Annulation possible seulement en ligne, une fois les scans en attente envoyés."
   },
   "loss": {
     "mold": "Moisissure",
@@ -251,7 +268,8 @@
     "expiredQty": "+ {{qty}} périmés",
     "cost": "Prix",
     "editCost": "Modifier le prix",
-    "setCost": "Saisir"
+    "setCost": "Saisir",
+    "editThreshold": "Modifier le seuil d'alerte"
   },
   "weekdays": {
     "1": "lundi",
@@ -319,7 +337,14 @@
     "level_disabled": "Ce niveau est en pause (nettoyage) ou désactivé.",
     "channel_taken": "Cette sortie de la carte est déjà prise par un autre niveau.",
     "channel_out_of_range": "Cette carte n'a pas autant de sorties.",
-    "controller_not_found": "Carte inconnue."
+    "controller_not_found": "Carte inconnue.",
+    "shared_account": "Ce compte sert aussi à une autre ferme : la personne change elle-même son mot de passe dans « Mon compte ».",
+    "use_account_page": "Changez votre propre mot de passe dans « Mon compte ».",
+    "unknown_lot": "Ce lot n'est pas disponible pour cette livraison.",
+    "sowing_started": "Tous les plateaux de ce semis sont déjà commencés.",
+    "nothing_to_undo": "Rien à annuler.",
+    "lot_used": "Ce lot est déjà sur des boîtes préparées : corrigez d'abord la préparation.",
+    "payment_not_reversible": "Ce paiement ne peut pas être annulé."
   },
   "orders": {
     "title": "Commandes",
@@ -401,7 +426,8 @@
     "portalHint": "Communiquez ce mot de passe au client ; l'envoi automatique par e-mail viendra avec Brevo.",
     "located": "Localisé : {{lat}}, {{lng}}",
     "notLocated": "Pas encore localisé (nécessaire pour les tournées).",
-    "locate": "Localiser l'adresse"
+    "locate": "Localiser l'adresse",
+    "portalRevoke": "Retirer l'accès"
   },
   "catalog": {
     "title": "Catalogue et prix",
@@ -427,7 +453,9 @@
       "minQuantity": "Dès (quantité)",
       "percent": "Remise (%)",
       "allProducts": "Tous les produits",
-      "addDiscount": "Ajouter une remise"
+      "addDiscount": "Ajouter une remise",
+      "packaging": "Emballage (déduit du stock)",
+      "noPackaging": "Aucun"
     },
     "noProducts": "Aucun produit.",
     "noLists": "Aucune grille."
@@ -484,7 +512,11 @@
     "updatePrepared": "Corriger la préparation",
     "deliver": "Marquer livrée",
     "deliveryNote": "Bon de livraison {{number}}",
-    "labels": "Étiquettes des boîtes"
+    "labels": "Étiquettes des boîtes",
+    "lotOf": "Lot {{variety}} :",
+    "harvestedOn": "récolté le {{date}}",
+    "noHarvest": "récolte pas encore enregistrée. Le lot prévu {{lot}} sera imprimé : enregistrez la récolte avant de préparer.",
+    "unconfirmed": "Le lot imprimé ne correspond à aucune récolte : corrigez la préparation et réimprimez les étiquettes."
   },
   "billing": {
     "title": "Factures",
@@ -534,7 +566,7 @@
     "noOverdue": "Aucune facture échue.",
     "remindersHelp": "1er rappel après le délai de grâce, puis un rappel par intervalle, au plus 3. Le PDF du rappel contient une QR-facture pour le solde.",
     "lastReminder": "Dernier rappel",
-    "sendReminder": "Envoyer le rappel {{level}}",
+    "sendReminder": "Créer le rappel {{level}} (PDF)",
     "camtTitle": "Importer les paiements de la banque",
     "camtHelp": "Téléchargez l'avis de crédit camt.054 (XML) depuis l'e-banking. Chaque paiement est attribué à sa facture par la référence QR ; un fichier importé deux fois n'est compté qu'une fois.",
     "camtResult": "{{matched}} paiement(s) attribué(s), {{unmatched}} sans facture, {{duplicates}} déjà importé(s).",
@@ -544,7 +576,9 @@
     "exportCsv": "Télécharger le journal des ventes (CSV)",
     "exportHelp": "Factures et avoirs par taux de TVA, puis paiements reçus. S'ouvre dans Excel ; à transmettre à la fiduciaire ou à importer dans la comptabilité.",
     "exportFec": "Écritures FEC (France)",
-    "facturx": "XML Factur-X"
+    "facturx": "XML Factur-X",
+    "reverse": "Annuler ce paiement",
+    "reversal": "annulation"
   },
   "settings": {
     "title": "Paramètres",
@@ -564,12 +598,17 @@
       "siren": "SIREN",
       "legalForm": "Forme juridique et capital (ex. SAS au capital de 5 000 €)",
       "registration": "Immatriculation (ex. RCS Annecy 123 456 789)",
-      "vatOnDebits": "Option pour le paiement de la TVA d'après les débits"
+      "vatOnDebits": "Option pour le paiement de la TVA d'après les débits",
+      "orderCutoffDaysBefore": "Portail : commande au plus tard (jours avant la livraison)",
+      "orderCutoffHour": "Portail : heure limite ce jour-là (0 à 23)",
+      "harvestLeadDays": "Récolte avant la livraison (jours)"
     },
     "ibanHelp": "Avec un QR-IBAN, les factures portent une référence QR et les paiements sont attribués automatiquement à l'import camt.054. Avec un IBAN ordinaire, une référence créancier (RF) est utilisée.",
     "saved": "Enregistré.",
     "billing": "Facturation",
-    "frHelp": "Factures françaises au format Factur-X (PDF lisible avec le XML EN 16931 embarqué), prêtes à être déposées sur votre plateforme agréée. Mentions obligatoires ajoutées automatiquement : SIREN, catégorie d'opération, pénalités de retard et indemnité de 40 €."
+    "frHelp": "Factures françaises au format Factur-X (PDF lisible avec le XML EN 16931 embarqué), prêtes à être déposées sur votre plateforme agréée. Mentions obligatoires ajoutées automatiquement : SIREN, catégorie d'opération, pénalités de retard et indemnité de 40 €.",
+    "operations": "Commandes et récolte",
+    "operationsHelp": "Récolte : 0 = le jour de la livraison, 1 = la veille. Le planificateur et la préparation en tiennent compte ; les semis déjà créés gardent leurs dates."
   },
   "routes": {
     "title": "Tournées",
@@ -681,7 +720,8 @@
     "allOk": "Tout est conforme",
     "saveWithIssue": "Enregistrer avec non-conformité",
     "addChecklist": "Ajouter une liste de contrôle",
-    "itemsPlaceholder": "Lavage des mains\nPlans de travail désinfectés\nTempérature chambre froide relevée"
+    "itemsPlaceholder": "Lavage des mains\nPlans de travail désinfectés\nTempérature chambre froide relevée",
+    "noSms": "aucun SMS envoyé"
   },
   "integrations": {
     "title": "HubSpot et Brevo",
@@ -725,7 +765,7 @@
     "labour": "Main-d'œuvre",
     "overhead": "Frais fixes",
     "perTray": "Par plateau",
-    "costHelp": "Coût de revient = semences des lots utilisés + consommables déduits au semis + temps de travail par plateau + quote-part des frais fixes du mois.",
+    "costHelp": "Coût de revient = semences des lots utilisés + consommables déduits au semis + temps de travail par plateau + quote-part des frais fixes du mois. Il est ramené au plateau semé, puis majoré du taux de pertes. Taux de pertes = plateaux perdus après le semis ÷ plateaux terminés (récoltés ou perdus).",
     "byVariety": "Marge par variété",
     "byCustomer": "Marge par client",
     "noSales": "Aucune vente livrée sur la période.",
@@ -748,7 +788,8 @@
     "missingCosts": "Prix manquants (coût de revient sous-estimé) : {{items}}",
     "uncosted": "Marge surestimée : aucun plateau récolté ces 90 derniers jours pour {{items}}, leur coût de revient est inconnu.",
     "estimated": "Coût de revient de {{items}} : moyenne des 90 derniers jours (pas de récolte sur la période).",
-    "noProduction": "Aucun plateau semé ni récolté sur la période."
+    "noProduction": "Aucun plateau semé ni récolté sur la période.",
+    "lost": "Perdus"
   },
   "claude": {
     "title": "Accès de Claude (MCP)",
@@ -795,7 +836,10 @@
       "packer": "Préparateur",
       "driver": "Livreur",
       "accountant": "Comptable"
-    }
+    },
+    "resetPassword": "Nouveau mot de passe",
+    "newPassword": "Nouveau mot de passe (10 car. min.)",
+    "resetDone": "Mot de passe changé. Communiquez-le de vive voix ; les appareils déjà connectés sont déconnectés."
   },
   "account": {
     "title": "Mon compte",
@@ -948,5 +992,22 @@
       "leak": "La sonde de fuite a détecté de l'eau au sol : la carte a fermé la vanne générale. Trouver la fuite avant de réarmer.",
       "aborted": "L'arrosage a été interrompu (coupure de courant ou redémarrage de la carte) : vérifier le niveau concerné."
     }
+  },
+  "trace": {
+    "title": "Traçabilité et rappel",
+    "intro": "Retrouvez les clients livrés à partir du lot imprimé sur une boîte, ou d'un lot de graines.",
+    "harvestLot": "Lot de récolte (imprimé sur la boîte)",
+    "seedLot": "Lot de graines",
+    "search": "Chercher",
+    "lots": "Lots de récolte concernés",
+    "deliveries": "Clients concernés ({{count}} lignes)",
+    "noDelivery": "Aucune commande préparée avec ce lot.",
+    "contact": "Contact",
+    "date": "Livraison",
+    "quantity": "Quantité",
+    "note": "Bon de livraison",
+    "sowings": "Semis d'origine ({{count}})",
+    "trays": "Plateaux",
+    "print": "Imprimer"
   }
 }

@@ -104,7 +104,7 @@ function AlertCard({ alert }: { alert: Alert }) {
       <p className="muted">
         {t('hygiene.alertSince', { start: time(alert.startedAt) })}
         {alert.endedAt ? ` · ${t('hygiene.alertEnded', { end: time(alert.endedAt) })}` : ` · ${t('hygiene.alertOngoing')}`}
-        {` · ${t('hygiene.sms', { count: alert.smsSent })}`}
+        {` · ${alert.smsSent ? t('hygiene.sms', { count: alert.smsSent }) : t('hygiene.noSms')}`}
       </p>
       <div className="inline wrap-form">
         <input name="action" minLength={3} required placeholder={t('hygiene.correctiveAction')} />

@@ -14,7 +14,15 @@ export interface Preparation {
     zone: string | null;
     deliveryWindow: string | null;
     deliveryNoteNumber: string | null;
-    lines: Array<Pick<OrderLine, 'id' | 'product' | 'sku' | 'unit' | 'quantity' | 'deliveredQuantity'> & { netGrams: number }>;
+    lines: Array<Pick<OrderLine, 'id' | 'product' | 'sku' | 'unit' | 'quantity' | 'deliveredQuantity'> & { netGrams: number; harvestLots: string[] }>;
+    lots: Array<{
+      varietyId: string;
+      variety: string;
+      planned: string;
+      options: Array<{ lot: string; harvestDate: string; trays: number; grams: number }>;
+      selected: string[];
+      unconfirmed: boolean;
+    }>;
   }>;
 }
 
@@ -44,7 +52,7 @@ export interface InvoiceDetail extends Omit<InvoiceRow, 'customer'> {
   note: string | null;
   lines: Array<{ id: string; description: string; quantity: number; unitPrice: number; discountPercent: number; vatRate: number; lineTotal: number }>;
   vat: Array<{ rate: number; base: number; vat: number }>;
-  payments: Array<{ id: string; amount: number; paidOn: string; source: string; note: string | null }>;
+  payments: Array<{ id: string; amount: number; paidOn: string; source: string; note: string | null; reversalOf: string | null }>;
 }
 
 export interface ReminderRow {

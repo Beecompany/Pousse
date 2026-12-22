@@ -9,6 +9,7 @@
     "logout": "Se déconnecter",
     "scan": "Scanner",
     "shelves": "Étagères",
+    "irrigation": "Arrosage",
     "stock": "Stocks",
     "orders": "Commandes",
     "customers": "Clients",
@@ -68,11 +69,17 @@
       "expectedYieldGramsPerTray": "Rendement (g/plateau)",
       "shelfLifeDays": "Conservation (j)",
       "reservePercent": "Réserve (%)",
-      "active": "Active"
+      "active": "Active",
+      "waterPerDay": "Arrosages par jour",
+      "waterHoldMinutes": "Durée au trop-plein (min)",
+      "waterStopHours": "Arrêt avant récolte (h)"
     },
     "estimated": "Estimation, à remplacer par vos mesures",
     "estimatedLegend": "* Valeur estimée, qui ne vient pas de la fiche du fournisseur : à remplacer par vos mesures.",
-    "seedCatalog": "Catalogue de semences"
+    "seedCatalog": "Catalogue de semences",
+    "watering": "Arrosage automatique",
+    "wateringSummary": "{{perDay}}×/j · {{hold}} min · arrêt {{stop}} h",
+    "wateringHelp": "Arrosages par jour une fois en lumière (0 à 4), minutes d'eau au trop-plein, et heures sans eau avant la récolte (feuilles sèches). Sur un niveau, c'est la variété la plus exigeante qui décide, et l'eau s'arrête avant la première récolte du niveau."
   },
   "planner": {
     "title": "Rétro-planning d'une récolte",
@@ -307,7 +314,12 @@
     "cannot_change_self": "Vous ne pouvez pas modifier votre propre rôle.",
     "too_many_attempts": "Trop de tentatives : réessayez dans 15 minutes.",
     "rack_exists": "Cette étagère existe déjà dans cette chambre.",
-    "tray_not_found": "Plateau inconnu."
+    "tray_not_found": "Plateau inconnu.",
+    "level_not_wired": "Ce niveau n'est branché à aucune carte d'arrosage.",
+    "level_disabled": "Ce niveau est en pause (nettoyage) ou désactivé.",
+    "channel_taken": "Cette sortie de la carte est déjà prise par un autre niveau.",
+    "channel_out_of_range": "Cette carte n'a pas autant de sorties.",
+    "controller_not_found": "Carte inconnue."
   },
   "orders": {
     "title": "Commandes",
@@ -872,6 +884,69 @@
       "price": "Prix (€/kg)",
       "cost": "Semences / plateau",
       "lab": "Analyses"
+    }
+  },
+  "irrigation": {
+    "title": "Arrosage automatique",
+    "intro": "Chaque niveau d'étagère a un bac rempli par une électrovanne jusqu'au trop-plein. Pousse calcule les arrosages d'après les plateaux posés et leur variété ; la carte d'arrosage les exécute seule, même sans Internet, et rend compte ici.",
+    "offline": "La carte « {{name}} » ne répond plus depuis le {{at}}. Elle continue d'arroser avec son dernier programme ; vérifiez son alimentation et le réseau.",
+    "noLevels": "Aucun niveau d'étagère : créez d'abord les étagères dans la page « Étagères ».",
+    "controllers": "Cartes d'arrosage",
+    "noControllers": "Aucune carte pour l'instant.",
+    "journal": "Journal des arrosages (7 jours)",
+    "noEvents": "Aucun arrosage enregistré.",
+    "controller": "Carte",
+    "channel": "Sortie",
+    "channelN": "sortie {{n}}",
+    "notWired": "non branché",
+    "cleaning": "en pause (nettoyage)",
+    "nothingPlanned": "rien de prévu",
+    "waterNow": "Arroser",
+    "waterPending": "Demandé…",
+    "pause": "Pause",
+    "resume": "Reprendre",
+    "correctiveAction": "Mesure corrective",
+    "ack": "Traité",
+    "seen": "en ligne, vue le {{at}}",
+    "silentSince": "muette depuis le {{at}}",
+    "neverSeen": "jamais connectée",
+    "settings": "{{channels}} sorties · remplissage max {{fill}} s · vidange max {{drain}} min",
+    "newToken": "Nouveau jeton",
+    "tokenOnce": "Jeton de la carte, affiché une seule fois : copiez-le dans sa configuration (secrets.yaml d'ESPHome).",
+    "tokenHelp": "La carte lit son programme à {{url}} chaque minute et envoie ses arrosages à /api/irrigation/events, avec « Authorization: Bearer » suivi du jeton. Voir deploy/esphome/ dans le dépôt.",
+    "addController": "Ajouter une carte d'arrosage",
+    "manual": "manuel",
+    "wholeBoard": "toute la carte",
+    "fields": {
+      "name": "Nom",
+      "channels": "Nombre de sorties",
+      "maxFillSeconds": "Remplissage maximal (s)",
+      "drainMinutes": "Vidange maximale (min)",
+      "phones": "Téléphones pour les SMS (séparés par des virgules)"
+    },
+    "cols": {
+      "level": "Niveau",
+      "wiring": "Carte et sortie",
+      "last": "Dernier arrosage",
+      "next": "Prochain",
+      "start": "Début",
+      "result": "Résultat",
+      "liters": "Litres",
+      "action": "Mesure corrective"
+    },
+    "results": {
+      "ok": "normal",
+      "no_water": "pas d'eau",
+      "no_drain": "pas de vidange",
+      "leak": "fuite",
+      "aborted": "interrompu"
+    },
+    "help": {
+      "ok": "",
+      "no_water": "L'eau n'a pas atteint le trop-plein à temps : vérifier la pression du réseau, le filtre, l'électrovanne et le capteur de niveau.",
+      "no_drain": "Le bac est resté plein : déboucher l'orifice de vidange et vérifier le collecteur.",
+      "leak": "La sonde de fuite a détecté de l'eau au sol : la carte a fermé la vanne générale. Trouver la fuite avant de réarmer.",
+      "aborted": "L'arrosage a été interrompu (coupure de courant ou redémarrage de la carte) : vérifier le niveau concerné."
     }
   }
 }

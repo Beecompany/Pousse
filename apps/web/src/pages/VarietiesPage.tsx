@@ -17,6 +17,9 @@ const NUMBER_FIELDS = [
   'reservePercent',
 ] as const;
 
+/** Profil d'arrosage automatique (par niveau d'étagère). */
+const WATER_FIELDS = ['waterPerDay', 'waterHoldMinutes', 'waterStopHours'] as const;
+
 const EMPTY: VarietyInput = {
   name: '',
   code: '',
@@ -29,6 +32,9 @@ const EMPTY: VarietyInput = {
   shelfLifeDays: 7,
   reservePercent: 10,
   active: true,
+  waterPerDay: 1,
+  waterHoldMinutes: 5,
+  waterStopHours: 12,
 };
 
 export function VarietiesPage({ canEdit }: { canEdit: boolean }) {
@@ -57,6 +63,7 @@ export function VarietiesPage({ canEdit }: { canEdit: boolean }) {
                 <th>{t('varieties.fields.name')}</th>
                 <th>{t('varieties.fields.code')}</th>
                 {NUMBER_FIELDS.map((f) => <th key={f}>{t(`varieties.fields.${f}`)}</th>)}
+                <th>{t('varieties.watering')}</th>
                 {canEdit && <th />}
               </tr>
             </thead>
@@ -71,6 +78,7 @@ export function VarietiesPage({ canEdit }: { canEdit: boolean }) {
                       {v.estimatedFields.includes(f) && <abbr title={t('varieties.estimated')}>*</abbr>}
                     </td>
                   ))}
+                  <td className="small">{t('varieties.wateringSummary', { perDay: v.waterPerDay ?? 1, hold: v.waterHoldMinutes ?? 5, stop: v.waterStopHours ?? 12 })}</td>
                   {canEdit && <td><button className="link" onClick={() => setEditing(v)}>{t('varieties.edit')}</button></td>}
                 </tr>
               ))}
@@ -109,6 +117,7 @@ function VarietyForm({ initial, onDone }: { initial: Variety | null; onDone: () 
       code: String(form.get('code') ?? ''),
       active: form.get('active') === 'on',
       ...Object.fromEntries(NUMBER_FIELDS.map((f) => [f, Number(form.get(f))])),
+      ...Object.fromEntries(WATER_FIELDS.map((f) => [f, Number(form.get(f))])),
     };
     const parsed = varietyInputSchema.safeParse(raw);
     if (!parsed.success) return setError(t('varieties.invalid'));
@@ -126,6 +135,14 @@ function VarietyForm({ initial, onDone }: { initial: Variety | null; onDone: () 
           <input name={f} type="number" step="any" min={0} inputMode="decimal" defaultValue={start[f]} required />
         </label>
       ))}
+      <h3 className="wide">{t('varieties.watering')}</h3>
+      {WATER_FIELDS.map((f) => (
+        <label key={f}>
+          {t(`varieties.fields.${f}`)}
+          <input name={f} type="number" step={1} min={f === 'waterHoldMinutes' ? 1 : 0} inputMode="numeric" defaultValue={start[f] ?? EMPTY[f]} required />
+        </label>
+      ))}
+      <p className="muted wide">{t('varieties.wateringHelp')}</p>
       <label className="check"><input name="active" type="checkbox" defaultChecked={start.active} />{t('varieties.fields.active')}</label>
       {error && <p className="error wide">{error}</p>}
       <div className="actions wide">

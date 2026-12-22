@@ -9,11 +9,11 @@ import {
   sensorInputSchema,
   STAFF_ROLES,
 } from '@pousse/shared';
-import { and, asc, desc, eq, gte, inArray, isNull, lte } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, isNull, lte, ne } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { withTenant } from '../db/client';
-import { hygieneChecklists, hygieneRecords, sensorAlerts, sensors, users } from '../db/schema';
+import { hygieneChecklists, hygieneRecords, irrigationControllers, irrigationEvents, sensorAlerts, sensors, shelfLevels, users } from '../db/schema';
 import { todayIso } from '../lib/dates';
 import { HttpError } from '../lib/errors';
 import { lastReadings, recordReading, toIso } from '../lib/sensors';
@@ -154,7 +154,7 @@ export async function hygieneRoutes(app: FastifyInstance) {
     staff.get<{ Querystring: { from?: string; to?: string } }>('/hygiene/register.csv', async (req, reply) => {
       const { from, to } = req.query;
       if (!isIsoDate(from) || !isIsoDate(to)) throw new HttpError(400, 'invalid_input');
-      const { recs, alerts } = await withTenant(app.db, req.auth.tenantId, async (tx) => ({
+      const { recs, alerts, watering } = await withTenant(app.db, req.auth.tenantId, async (tx) => ({
         recs: await tx
           .select({ r: hygieneRecords, list: hygieneChecklists.name, user: users.name })
           .from(hygieneRecords)
@@ -169,6 +169,21 @@ export async function hygieneRoutes(app: FastifyInstance) {
           .leftJoin(users, eq(users.id, sensorAlerts.acknowledgedBy))
           .where(and(gte(sensorAlerts.startedAt, `${from}T00:00:00Z`), lte(sensorAlerts.startedAt, `${addDays(to, 1)}T00:00:00Z`)))
           .orderBy(asc(sensorAlerts.startedAt)),
+        // Anomalies d'arrosage automatique (pas d'eau, pas de vidange, fuite).
+        watering: await tx
+          .select({ e: irrigationEvents, controller: irrigationControllers.name, room: shelfLevels.room, rack: shelfLevels.rack, level: shelfLevels.level, user: users.name })
+          .from(irrigationEvents)
+          .innerJoin(irrigationControllers, eq(irrigationControllers.id, irrigationEvents.controllerId))
+          .leftJoin(shelfLevels, eq(shelfLevels.id, irrigationEvents.shelfLevelId))
+          .leftJoin(users, eq(users.id, irrigationEvents.acknowledgedBy))
+          .where(
+            and(
+              ne(irrigationEvents.result, 'ok'),
+              gte(irrigationEvents.startedAt, new Date(`${from}T00:00:00Z`)),
+              lte(irrigationEvents.startedAt, new Date(`${addDays(to, 1)}T00:00:00Z`)),
+            ),
+          )
+          .orderBy(asc(irrigationEvents.startedAt)),
       }));
       const out = [['Date', 'Type', 'Objet', 'Conforme', 'Détail', 'Mesure corrective', 'Par'].join(';')];
       for (const { r, list, user } of recs) {
@@ -180,6 +195,11 @@ export async function hygieneRoutes(app: FastifyInstance) {
         const end = toIso(a.endedAt);
         const detail = `${a.kind}${a.value !== null ? ` ${a.value}` : ''} du ${start.slice(0, 16)}${end ? ` au ${end.slice(0, 16)}` : ''}`;
         out.push([start.slice(0, 10), 'Alerte capteur', sensor, 'non', detail, a.correctiveAction, user].map(csvCell).join(';'));
+      }
+      for (const { e, controller, room, rack, level, user } of watering) {
+        const start = e.startedAt.toISOString();
+        const where = room ? `${room} · ${rack} · niveau ${level}` : controller;
+        out.push([start.slice(0, 10), 'Alerte arrosage', where, 'non', `${e.result} le ${start.slice(0, 16)}`, e.correctiveAction, user].map(csvCell).join(';'));
       }
       out.sort((x, y) => (x.startsWith('Date') ? -1 : y.startsWith('Date') ? 1 : x.localeCompare(y)));
       return reply

@@ -13,3 +13,4 @@ export * from './forecast';
 export * from './france';
 export * from './facturx';
 export * from './shelves';
+export * from './irrigation';

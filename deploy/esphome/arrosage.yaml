@@ -1,0 +1,307 @@
+# Carte d'arrosage Pousse : ESP32 16 voies (Kincony KC868-A16 ou équivalent) sous ESPHome.
+# Décisions du 22.12.2026 : un bac par niveau, trop-plein, eau du réseau avec disconnecteur.
+# Câblage : sorties 1-16 = électrovannes NF des niveaux ; HT3 (GPIO14) = relais de la vanne générale ;
+# entrées 1-16 = capteurs de niveau capacitifs ; HT1 (GPIO32) = sonde de fuite ; HT2 (GPIO33) = débitmètre.
+# PAS ENCORE TESTÉ SUR LE MATÉRIEL : adresses I2C et broches à vérifier sur la carte reçue.
+
+substitutions:
+  name: arrosage-cf2
+  pousse_url: https://soft.micropousses.ch
+  # Impulsions du débitmètre par litre (à étalonner : remplir un seau de 10 L).
+  pulses_per_liter: "450"
+
+esphome:
+  name: ${name}
+  friendly_name: Arrosage ${name}
+  includes: [arrosage.h]
+  on_boot:
+    priority: -100
+    then:
+      - lambda: |-
+          static esphome::switch_::Switch *valves[] = {id(v1), id(v2), id(v3), id(v4), id(v5), id(v6), id(v7), id(v8), id(v9), id(v10), id(v11), id(v12), id(v13), id(v14), id(v15), id(v16)};
+          static esphome::binary_sensor::BinarySensor *levels[] = {id(lvl1), id(lvl2), id(lvl3), id(lvl4), id(lvl5), id(lvl6), id(lvl7), id(lvl8), id(lvl9), id(lvl10), id(lvl11), id(lvl12), id(lvl13), id(lvl14), id(lvl15), id(lvl16)};
+          arrosage_ctl.set_valve = [](int ch, bool on) {
+            if (ch < 1 || ch > 16) return;
+            if (on) valves[ch - 1]->turn_on(); else valves[ch - 1]->turn_off();
+          };
+          arrosage_ctl.set_main = [](bool on) { if (on) id(main_valve).turn_on(); else id(main_valve).turn_off(); };
+          arrosage_ctl.level_full = [](int ch) { return ch >= 1 && ch <= 16 && levels[ch - 1]->state; };
+          arrosage_ctl.leak = []() { return id(leak_sensor).state; };
+          arrosage_ctl.liters_total = []() { return std::isnan(id(water_total).state) ? 0.0f : id(water_total).state; };
+          arrosage_ctl.now = []() -> int64_t {
+            auto t = id(sntp_time).now();
+            return t.is_valid() ? (int64_t) t.timestamp : 0;
+          };
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+ethernet:
+  type: LAN8720
+  mdc_pin: GPIO23
+  mdio_pin: GPIO18
+  clk:
+    mode: CLK_OUT
+    pin: GPIO17
+  phy_addr: 0
+
+logger:
+web_server:
+  port: 80
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+time:
+  - platform: sntp
+    id: sntp_time
+    timezone: Europe/Zurich
+
+i2c:
+  sda: GPIO4
+  scl: GPIO5
+
+pcf8574:
+  - id: in_1_8
+    address: 0x22
+  - id: in_9_16
+    address: 0x21
+  - id: out_1_8
+    address: 0x24
+  - id: out_9_16
+    address: 0x25
+
+switch:
+  - platform: gpio
+    id: v1
+    name: "Vanne 1"
+    restore_mode: ALWAYS_OFF
+    pin: { pcf8574: out_1_8, number: 0, mode: { output: true }, inverted: true }
+  - platform: gpio
+    id: v2
+    name: "Vanne 2"
+    restore_mode: ALWAYS_OFF
+    pin: { pcf8574: out_1_8, number: 1, mode: { output: true }, inverted: true }
+  - platform: gpio
+    id: v3
+    name: "Vanne 3"
+    restore_mode: ALWAYS_OFF
+    pin: { pcf8574: out_1_8, number: 2, mode: { output: true }, inverted: true }
+  - platform: gpio
+    id: v4
+    name: "Vanne 4"
+    restore_mode: ALWAYS_OFF
+    pin: { pcf8574: out_1_8, number: 3, mode: { output: true }, inverted: true }
+  - platform: gpio
+    id: v5
+    name: "Vanne 5"
+    restore_mode: ALWAYS_OFF
+    pin: { pcf8574: out_1_8, number: 4, mode: { output: true }, inverted: true }
+  - platform: gpio
+    id: v6
+    name: "Vanne 6"
+    restore_mode: ALWAYS_OFF
+    pin: { pcf8574: out_1_8, number: 5, mode: { output: true }, inverted: true }
+  - platform: gpio
+    id: v7
+    name: "Vanne 7"
+    restore_mode: ALWAYS_OFF
+    pin: { pcf8574: out_1_8, number: 6, mode: { output: true }, inverted: true }
+  - platform: gpio
+    id: v8
+    name: "Vanne 8"
+    restore_mode: ALWAYS_OFF
+    pin: { pcf8574: out_1_8, number: 7, mode: { output: true }, inverted: true }
+  - platform: gpio
+    id: v9
+    name: "Vanne 9"
+    restore_mode: ALWAYS_OFF
+    pin: { pcf8574: out_9_16, number: 0, mode: { output: true }, inverted: true }
+  - platform: gpio
+    id: v10
+    name: "Vanne 10"
+    restore_mode: ALWAYS_OFF
+    pin: { pcf8574: out_9_16, number: 1, mode: { output: true }, inverted: true }
+  - platform: gpio
+    id: v11
+    name: "Vanne 11"
+    restore_mode: ALWAYS_OFF
+    pin: { pcf8574: out_9_16, number: 2, mode: { output: true }, inverted: true }
+  - platform: gpio
+    id: v12
+    name: "Vanne 12"
+    restore_mode: ALWAYS_OFF
+    pin: { pcf8574: out_9_16, number: 3, mode: { output: true }, inverted: true }
+  - platform: gpio
+    id: v13
+    name: "Vanne 13"
+    restore_mode: ALWAYS_OFF
+    pin: { pcf8574: out_9_16, number: 4, mode: { output: true }, inverted: true }
+  - platform: gpio
+    id: v14
+    name: "Vanne 14"
+    restore_mode: ALWAYS_OFF
+    pin: { pcf8574: out_9_16, number: 5, mode: { output: true }, inverted: true }
+  - platform: gpio
+    id: v15
+    name: "Vanne 15"
+    restore_mode: ALWAYS_OFF
+    pin: { pcf8574: out_9_16, number: 6, mode: { output: true }, inverted: true }
+  - platform: gpio
+    id: v16
+    name: "Vanne 16"
+    restore_mode: ALWAYS_OFF
+    pin: { pcf8574: out_9_16, number: 7, mode: { output: true }, inverted: true }
+  - platform: gpio
+    id: main_valve
+    name: "Vanne générale"
+    restore_mode: ALWAYS_OFF
+    pin: GPIO14
+
+binary_sensor:
+  - platform: gpio
+    id: lvl1
+    name: "Bac plein 1"
+    pin: { pcf8574: in_1_8, number: 0, mode: { input: true }, inverted: true }
+    filters: [delayed_on: 2s, delayed_off: 5s]
+  - platform: gpio
+    id: lvl2
+    name: "Bac plein 2"
+    pin: { pcf8574: in_1_8, number: 1, mode: { input: true }, inverted: true }
+    filters: [delayed_on: 2s, delayed_off: 5s]
+  - platform: gpio
+    id: lvl3
+    name: "Bac plein 3"
+    pin: { pcf8574: in_1_8, number: 2, mode: { input: true }, inverted: true }
+    filters: [delayed_on: 2s, delayed_off: 5s]
+  - platform: gpio
+    id: lvl4
+    name: "Bac plein 4"
+    pin: { pcf8574: in_1_8, number: 3, mode: { input: true }, inverted: true }
+    filters: [delayed_on: 2s, delayed_off: 5s]
+  - platform: gpio
+    id: lvl5
+    name: "Bac plein 5"
+    pin: { pcf8574: in_1_8, number: 4, mode: { input: true }, inverted: true }
+    filters: [delayed_on: 2s, delayed_off: 5s]
+  - platform: gpio
+    id: lvl6
+    name: "Bac plein 6"
+    pin: { pcf8574: in_1_8, number: 5, mode: { input: true }, inverted: true }
+    filters: [delayed_on: 2s, delayed_off: 5s]
+  - platform: gpio
+    id: lvl7
+    name: "Bac plein 7"
+    pin: { pcf8574: in_1_8, number: 6, mode: { input: true }, inverted: true }
+    filters: [delayed_on: 2s, delayed_off: 5s]
+  - platform: gpio
+    id: lvl8
+    name: "Bac plein 8"
+    pin: { pcf8574: in_1_8, number: 7, mode: { input: true }, inverted: true }
+    filters: [delayed_on: 2s, delayed_off: 5s]
+  - platform: gpio
+    id: lvl9
+    name: "Bac plein 9"
+    pin: { pcf8574: in_9_16, number: 0, mode: { input: true }, inverted: true }
+    filters: [delayed_on: 2s, delayed_off: 5s]
+  - platform: gpio
+    id: lvl10
+    name: "Bac plein 10"
+    pin: { pcf8574: in_9_16, number: 1, mode: { input: true }, inverted: true }
+    filters: [delayed_on: 2s, delayed_off: 5s]
+  - platform: gpio
+    id: lvl11
+    name: "Bac plein 11"
+    pin: { pcf8574: in_9_16, number: 2, mode: { input: true }, inverted: true }
+    filters: [delayed_on: 2s, delayed_off: 5s]
+  - platform: gpio
+    id: lvl12
+    name: "Bac plein 12"
+    pin: { pcf8574: in_9_16, number: 3, mode: { input: true }, inverted: true }
+    filters: [delayed_on: 2s, delayed_off: 5s]
+  - platform: gpio
+    id: lvl13
+    name: "Bac plein 13"
+    pin: { pcf8574: in_9_16, number: 4, mode: { input: true }, inverted: true }
+    filters: [delayed_on: 2s, delayed_off: 5s]
+  - platform: gpio
+    id: lvl14
+    name: "Bac plein 14"
+    pin: { pcf8574: in_9_16, number: 5, mode: { input: true }, inverted: true }
+    filters: [delayed_on: 2s, delayed_off: 5s]
+  - platform: gpio
+    id: lvl15
+    name: "Bac plein 15"
+    pin: { pcf8574: in_9_16, number: 6, mode: { input: true }, inverted: true }
+    filters: [delayed_on: 2s, delayed_off: 5s]
+  - platform: gpio
+    id: lvl16
+    name: "Bac plein 16"
+    pin: { pcf8574: in_9_16, number: 7, mode: { input: true }, inverted: true }
+    filters: [delayed_on: 2s, delayed_off: 5s]
+  - platform: gpio
+    id: leak_sensor
+    name: "Fuite au sol"
+    pin: { number: GPIO32, mode: { input: true, pullup: true }, inverted: true }
+    filters: [delayed_on: 3s]
+
+sensor:
+  - platform: pulse_counter
+    id: water_flow
+    name: "Débit"
+    pin: GPIO33
+    unit_of_measurement: L/min
+    filters:
+      - lambda: return x / ${pulses_per_liter};
+    total:
+      id: water_total
+      name: "Eau totale"
+      unit_of_measurement: L
+      filters:
+        - lambda: return x / ${pulses_per_liter};
+
+button:
+  - platform: template
+    name: "Réarmer après fuite"
+    on_press:
+      - lambda: arrosage_ctl.reset_leak();
+
+http_request:
+  verify_ssl: true
+  timeout: 10s
+
+interval:
+  # Logique d'arrosage : une seconde.
+  - interval: 1s
+    then:
+      - lambda: arrosage_ctl.tick();
+  # Programme et compte rendu : chaque minute.
+  - interval: 60s
+    then:
+      - http_request.get:
+          url: !lambda 'return std::string("${pousse_url}/api/irrigation/program?version=") + arrosage_ctl.version;'
+          request_headers:
+            Authorization: !secret pousse_bearer
+          capture_response: true
+          max_response_buffer_size: 16384
+          on_response:
+            then:
+              - lambda: |-
+                  if (response->status_code == 200) arrosage_ctl.load_program(body);
+                  else ESP_LOGW("arrosage", "programme : HTTP %d", response->status_code);
+      - if:
+          condition:
+            lambda: return arrosage_ctl.has_events();
+          then:
+            - http_request.post:
+                url: ${pousse_url}/api/irrigation/events
+                request_headers:
+                  Authorization: !secret pousse_bearer
+                  Content-Type: application/json
+                body: !lambda return arrosage_ctl.events_json();
+                on_response:
+                  then:
+                    - lambda: |-
+                        if (response->status_code == 200) arrosage_ctl.events_sent();

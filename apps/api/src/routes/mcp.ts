@@ -13,7 +13,7 @@ import { resolveApiToken, type TokenAuth } from '../lib/apiTokens';
 const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 const SERVER_INFO = { name: 'pousse', title: 'Pousse (micropousses)', version: '0.1.0' };
 const INSTRUCTIONS =
-  "Pousse gère une ferme de micropousses : production (semis, plateaux), commandes, livraisons, factures, stocks et hygiène. " +
+  "Pousse gère une ferme de micropousses : production (semis, plateaux, étagères, arrosage automatique), commandes, livraisons, factures, stocks et hygiène. " +
   'Les montants sont en CHF hors TVA sauf mention contraire ; les dates au format AAAA-MM-JJ, fuseau Europe/Zurich. ' +
   "Avant de créer une commande ou des semis, montrez le détail à l'utilisateur et attendez son accord.";
 
@@ -180,6 +180,25 @@ const TOOLS: Tool[] = [
     description: 'Contrôles d’hygiène dus aujourd’hui et état des capteurs (dernière valeur, alertes en cours).',
     inputSchema: obj(),
     run: async (_a, call) => ({ checklists: await call('GET', '/hygiene/today'), sensors: await call('GET', '/sensors') }),
+  },
+  {
+    name: 'get_irrigation_status',
+    title: 'Arrosage automatique',
+    description: "État de l'arrosage par niveau d'étagère : dernier et prochain arrosage, niveaux en nettoyage, anomalies à traiter (pas d'eau, pas de vidange, fuite), cartes hors ligne.",
+    inputSchema: obj(),
+    run: async (_a, call) => call('GET', '/irrigation'),
+  },
+  {
+    name: 'water_level_now',
+    title: 'Arroser un niveau maintenant',
+    description: "Demande un arrosage manuel d'un niveau d'étagère (nom « CF2 · E1 · niveau 3 » ou identifiant). La carte le prend en moins d'une minute. N'appeler qu'après accord explicite de l'utilisateur.",
+    write: true,
+    inputSchema: obj({ level: { type: 'string' }, holdMinutes: { type: 'integer', minimum: 1, maximum: 30 } }, ['level']),
+    run: async (a, call) => {
+      const st = (await call('GET', '/irrigation')) as { levels: Array<{ id: string; name: string }> };
+      const l = pick(st.levels, String(a.level), 'Niveau');
+      return call('POST', `/irrigation/levels/${l.id}/water`, a.holdMinutes ? { holdMinutes: a.holdMinutes } : {});
+    },
   },
   {
     name: 'list_open_invoices',

@@ -32,6 +32,7 @@ import {
   TRAY_STATUSES,
   CHECK_FREQUENCIES,
   SENSOR_KINDS,
+  IRRIGATION_RESULTS,
   type Range,
   type SeedEstimate,
   type SeedLabReport,
@@ -217,6 +218,10 @@ export const varieties = pgTable(
     seedCatalogId: uuid('seed_catalog_id').references(() => seedCatalog.id, { onDelete: 'set null' }),
     /** Champs de culture estimés, à remplacer par des mesures. */
     estimatedFields: text('estimated_fields').array().notNull().default(sql`'{}'::text[]`),
+    /** Arrosage automatique : nombre par jour en lumière, minutes au trop-plein, arrêt avant récolte (h). */
+    waterPerDay: integer('water_per_day').notNull().default(1),
+    waterHoldMinutes: integer('water_hold_minutes').notNull().default(5),
+    waterStopHours: integer('water_stop_hours').notNull().default(12),
     createdAt: createdAt(),
   },
   (t) => [
@@ -299,9 +304,73 @@ export const shelfLevels = pgTable(
     /** Plateaux 10×20 qui tiennent sur le niveau. */
     capacity: integer('capacity').notNull().default(4),
     active: boolean('active').notNull().default(true),
+    /** Carte d'arrosage et sortie (électrovanne) de ce niveau. */
+    irrigationControllerId: uuid('irrigation_controller_id').references((): AnyPgColumn => irrigationControllers.id, { onDelete: 'set null' }),
+    irrigationChannel: integer('irrigation_channel'),
+    /** Faux pendant un nettoyage du bac. */
+    irrigationEnabled: boolean('irrigation_enabled').notNull().default(true),
     createdAt: createdAt(),
   },
-  (t) => [uniqueIndex('shelf_levels_code_idx').on(t.code), uniqueIndex('shelf_levels_position_idx').on(t.tenantId, t.room, t.rack, t.level)],
+  (t) => [
+    uniqueIndex('shelf_levels_code_idx').on(t.code),
+    uniqueIndex('shelf_levels_position_idx').on(t.tenantId, t.room, t.rack, t.level),
+    uniqueIndex('shelf_levels_channel_idx').on(t.irrigationControllerId, t.irrigationChannel),
+  ],
+);
+
+export const irrigationResultEnum = pgEnum('irrigation_result', IRRIGATION_RESULTS);
+
+/** Carte d'arrosage (ESP32 sous ESPHome), authentifiée par jeton comme les capteurs. */
+export const irrigationControllers = pgTable('irrigation_controllers', {
+  id: id(),
+  tenantId: tenantId(),
+  name: text('name').notNull(),
+  tokenHash: text('token_hash').notNull(),
+  channels: integer('channels').notNull().default(16),
+  maxFillSeconds: integer('max_fill_seconds').notNull().default(180),
+  drainMinutes: integer('drain_minutes').notNull().default(40),
+  alertPhones: text('alert_phones').array().notNull().default(sql`'{}'::text[]`),
+  active: boolean('active').notNull().default(true),
+  lastSeenAt: timestamp('last_seen_at', { withTimezone: true }),
+  /** Vrai quand l'alerte « carte muette » a été envoyée, jusqu'au retour. */
+  offline: boolean('offline').notNull().default(false),
+  createdAt: createdAt(),
+});
+
+/** Arrosage manuel demandé depuis la tablette, pris par la carte à son prochain appel. */
+export const irrigationCommands = pgTable('irrigation_commands', {
+  id: id(),
+  tenantId: tenantId(),
+  shelfLevelId: uuid('shelf_level_id').notNull().references(() => shelfLevels.id, { onDelete: 'cascade' }),
+  holdSeconds: integer('hold_seconds').notNull(),
+  requestedBy: uuid('requested_by').notNull().references(() => users.id),
+  requestedAt: timestamp('requested_at', { withTimezone: true }).notNull().defaultNow(),
+  doneAt: timestamp('done_at', { withTimezone: true }),
+});
+
+/** Journal des arrosages et anomalies (preuve d'autocontrôle). */
+export const irrigationEvents = pgTable(
+  'irrigation_events',
+  {
+    id: id(),
+    tenantId: tenantId(),
+    controllerId: uuid('controller_id').notNull().references(() => irrigationControllers.id, { onDelete: 'cascade' }),
+    ref: text('ref').notNull(),
+    channel: integer('channel').notNull(),
+    shelfLevelId: uuid('shelf_level_id').references(() => shelfLevels.id, { onDelete: 'set null' }),
+    startedAt: timestamp('started_at', { withTimezone: true }).notNull(),
+    fullAt: timestamp('full_at', { withTimezone: true }),
+    endedAt: timestamp('ended_at', { withTimezone: true }),
+    drainedAt: timestamp('drained_at', { withTimezone: true }),
+    liters: numeric('liters', { precision: 8, scale: 2, mode: 'number' }),
+    result: irrigationResultEnum('result').notNull(),
+    commandId: uuid('command_id').references(() => irrigationCommands.id, { onDelete: 'set null' }),
+    smsSent: integer('sms_sent').notNull().default(0),
+    acknowledgedBy: uuid('acknowledged_by').references(() => users.id),
+    acknowledgedAt: timestamp('acknowledged_at', { withTimezone: true }),
+    correctiveAction: text('corrective_action'),
+  },
+  (t) => [uniqueIndex('irrigation_events_ref_idx').on(t.controllerId, t.ref), index('irrigation_events_started_idx').on(t.tenantId, t.startedAt)],
 );
 
 /** Historique : chaque étape ou perte enregistrée, avec l'heure et la personne. */

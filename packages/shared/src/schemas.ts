@@ -4,6 +4,7 @@ import { LOSS_CAUSES, STEPS } from './production';
 import { BILLING_FREQUENCIES, PRODUCT_UNITS } from './sales';
 import { STOCK_KINDS, STOCK_UNITS } from './stock';
 import { CHECK_FREQUENCIES, SENSOR_KINDS } from './hygiene';
+import { IRRIGATION_RESULTS } from './irrigation';
 
 export const loginSchema = z.object({
   email: z.email(),
@@ -25,6 +26,10 @@ export const varietyInputSchema = z.object({
   shelfLifeDays: z.number().int().min(1).max(60),
   reservePercent: z.number().min(0).max(100),
   active: z.boolean().default(true),
+  /** Profil d'arrosage automatique (facultatif : valeurs par défaut en base). */
+  waterPerDay: z.number().int().min(0).max(4).optional(),
+  waterHoldMinutes: z.number().int().min(1).max(30).optional(),
+  waterStopHours: z.number().int().min(0).max(72).optional(),
 });
 export type VarietyInput = z.infer<typeof varietyInputSchema>;
 export type Variety = VarietyInput & {
@@ -118,6 +123,45 @@ export type ShelfRackInput = z.infer<typeof shelfRackInputSchema>;
 export const shelfLevelUpdateSchema = z.object({
   capacity: z.number().int().min(1).max(20).optional(),
   active: z.boolean().optional(),
+});
+
+/** Carte d'arrosage (ESP32 16 voies sous ESPHome, décision du 22.12.2026). */
+export const irrigationControllerInputSchema = z.object({
+  name: z.string().trim().min(1).max(60),
+  channels: z.number().int().min(1).max(32).default(16),
+  /** Durée maximale pour que l'eau atteigne le trop-plein ; au-delà : alerte « pas d'eau ». */
+  maxFillSeconds: z.number().int().min(30).max(900).default(180),
+  /** Délai pour que le bac soit vide ; au-delà : alerte « pas de vidange ». */
+  drainMinutes: z.number().int().min(5).max(180).default(40),
+  alertPhones: z.array(z.string().trim().min(6).max(20)).max(5).default([]),
+  active: z.boolean().default(true),
+});
+
+/** Événements envoyés par la carte (par lots, y compris après une coupure). */
+export const irrigationEventsSchema = z.object({
+  events: z
+    .array(
+      z.object({
+        /** Référence unique côté carte : un renvoi n'est pas compté deux fois. */
+        ref: z.string().min(1).max(64),
+        /** 0 = toute la carte (fuite, pression). */
+        channel: z.number().int().min(0).max(32),
+        startedAt: z.iso.datetime({ offset: true }),
+        fullAt: z.iso.datetime({ offset: true }).optional(),
+        endedAt: z.iso.datetime({ offset: true }).optional(),
+        drainedAt: z.iso.datetime({ offset: true }).optional(),
+        liters: z.number().min(0).max(1000).optional(),
+        result: z.enum(IRRIGATION_RESULTS),
+        commandId: z.uuid().optional(),
+      }),
+    )
+    .min(1)
+    .max(200),
+});
+export type IrrigationEventsInput = z.infer<typeof irrigationEventsSchema>;
+
+export const waterNowSchema = z.object({
+  holdMinutes: z.number().int().min(1).max(30).optional(),
 });
 
 /** Validation groupée d'une tâche du jour : tous les plateaux d'un semis. */

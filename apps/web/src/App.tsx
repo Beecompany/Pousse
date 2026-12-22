@@ -19,6 +19,7 @@ import { RoutesPage } from './pages/RoutesPage';
 import { ScanPage } from './pages/ScanPage';
 import { SeedCatalogPage } from './pages/SeedCatalogPage';
 import { ShelvesPage } from './pages/ShelvesPage';
+import { IrrigationPage } from './pages/IrrigationPage';
 import { StockPage } from './pages/StockPage';
 import { TodayPage } from './pages/TodayPage';
 import { VarietiesPage } from './pages/VarietiesPage';
@@ -75,6 +76,7 @@ export function App() {
             <NavLink to="/" end>{t('nav.today')}</NavLink>
             <NavLink to="/scanner">{t('nav.scan')}</NavLink>
             <NavLink to="/etageres">{t('nav.shelves')}</NavLink>
+            <NavLink to="/arrosage">{t('nav.irrigation')}</NavLink>
             <NavLink to="/stocks">{t('nav.stock')}</NavLink>
             <NavLink to="/varietes">{t('nav.varieties')}</NavLink>
             <NavLink to="/planificateur">{t('nav.planner')}</NavLink>
@@ -102,6 +104,7 @@ export function App() {
           <Route path="/semences" element={<SeedCatalogPage canEdit={['owner', 'grower'].includes(me.data.role)} currency={me.data.currency} />} />
           <Route path="/planificateur" element={<PlannerPage />} />
           <Route path="/scanner" element={<ScanPage />} />
+          <Route path="/arrosage" element={<IrrigationPage isOwner={isOwner} canEdit={['owner', 'grower'].includes(me.data.role)} />} />
           <Route path="/etageres" element={<ShelvesPage canEdit={['owner', 'grower'].includes(me.data.role)} />} />
           <Route
             path="/stocks"

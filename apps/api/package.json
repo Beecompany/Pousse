@@ -10,7 +10,8 @@
     "typecheck": "tsc -p .",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file=../../.env src/db/migrate.ts",
-    "db:seed": "tsx --env-file=../../.env src/db/seed.ts"
+    "db:seed": "tsx --env-file=../../.env src/db/seed.ts",
+    "irrigation:sim": "tsx src/tools/irrigation-sim.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.5",

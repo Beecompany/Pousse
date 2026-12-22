@@ -91,21 +91,21 @@ fi
 say "3/6 Construction et démarrage (quelques minutes la première fois)"
 docker compose up -d --build
 for i in $(seq 1 60); do
-  if docker compose exec -T api wget -qO- http://localhost:3001/health >/dev/null 2>&1; then break; fi
+  if docker compose exec -T api wget -qO- http://127.0.0.1:3001/health </dev/null >/dev/null 2>&1; then break; fi
   sleep 2
   [ "$i" -eq 60 ] && die "l'API ne répond pas : docker compose logs api"
 done
 echo "API en service, migrations appliquées."
 
 say "4/6 Producteur et compte dirigeant"
-COUNT=$(docker compose exec -T db psql -U pousse -d pousse -tAc 'select count(*) from tenants' | tr -d '[:space:]')
+COUNT=$(docker compose exec -T db psql -U pousse -d pousse -tAc 'select count(*) from tenants' </dev/null | tr -d '[:space:]')
 if [ "$COUNT" = "0" ]; then
   read -rp "Nom de la ferme : " FARM_NAME
   read -rp "Pays (CH ou FR) [CH] : " FARM_COUNTRY
   read -rp "E-mail du dirigeant : " OWNER_EMAIL
   read -rp "Nom du dirigeant : " OWNER_NAME
   docker compose exec -T -e FARM_NAME="$FARM_NAME" -e FARM_COUNTRY="${FARM_COUNTRY:-CH}" -e OWNER_EMAIL="$OWNER_EMAIL" -e OWNER_NAME="$OWNER_NAME" \
-    api node --import tsx src/db/create-farm.ts
+    api node --import tsx src/db/create-farm.ts </dev/null
 else
   echo "${COUNT} producteur(s) déjà présent(s) : rien à créer."
 fi
@@ -137,6 +137,8 @@ if [ -n "$(env_get HESTIA_DOMAIN)" ]; then
   fi
   if grep -F "DOMAIN='${DOMAIN}'" "$HESTIA/data/users/${HUSER}/web.conf" | grep -q "SSL='yes'"; then
     echo "Certificat HTTPS déjà en place."
+  elif [ -z "$DNS" ]; then
+    echo "Certificat non demandé : ${DOMAIN} n'existe pas encore dans le DNS. Relancez ce script une fois l'enregistrement créé."
   elif "$HESTIA/bin/v-add-letsencrypt-domain" "$HUSER" "$DOMAIN"; then
     "$HESTIA/bin/v-add-web-domain-ssl-force" "$HUSER" "$DOMAIN" yes || true
     echo "Certificat Let's Encrypt obtenu, HTTP redirigé vers HTTPS."

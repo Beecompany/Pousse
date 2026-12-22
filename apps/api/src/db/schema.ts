@@ -8,6 +8,7 @@ import {
   doublePrecision,
   index,
   integer,
+  jsonb,
   numeric,
   pgEnum,
   pgTable,
@@ -31,6 +32,10 @@ import {
   TRAY_STATUSES,
   CHECK_FREQUENCIES,
   SENSOR_KINDS,
+  type Range,
+  type SeedEstimate,
+  type SeedLabReport,
+  type SeedPack,
 } from '@pousse/shared';
 
 export const roleEnum = pgEnum('role', ROLES);
@@ -161,6 +166,36 @@ export const sites = pgTable('sites', {
   createdAt: createdAt(),
 });
 
+/** Catalogue de semences d'un fournisseur : fiche de culture, prix, analyses de laboratoire. */
+export const seedCatalog = pgTable(
+  'seed_catalog',
+  {
+    id: id(),
+    tenantId: tenantId(),
+    supplier: text('supplier').notNull(),
+    supplierName: text('supplier_name').notNull(),
+    name: text('name').notNull(),
+    code: text('code').notNull(),
+    botanicalName: text('botanical_name'),
+    reference: text('reference'),
+    /** Présente dans le référentiel de graines du producteur. */
+    priority: boolean('priority').notNull().default(false),
+    sheetUrl: text('sheet_url'),
+    sheetNote: text('sheet_note'),
+    coldDays: jsonb('cold_days').$type<Range | null>(),
+    soakHours: jsonb('soak_hours').$type<Range | null>(),
+    darkDays: jsonb('dark_days').$type<Range | null>(),
+    totalDays: jsonb('total_days').$type<Range | null>(),
+    estimate: jsonb('estimate').$type<SeedEstimate | null>(),
+    currency: char('currency', { length: 3 }).notNull(),
+    priceYear: integer('price_year').notNull(),
+    packs: jsonb('packs').$type<SeedPack[]>().notNull(),
+    labReports: jsonb('lab_reports').$type<SeedLabReport[]>().notNull(),
+    retrievedOn: date('retrieved_on').notNull(),
+  },
+  (t) => [uniqueIndex('seed_catalog_tenant_name_idx').on(t.tenantId, t.supplier, t.supplierName)],
+);
+
 /** Variété et paramètres de culture (M2). */
 export const varieties = pgTable(
   'varieties',
@@ -178,6 +213,10 @@ export const varieties = pgTable(
     shelfLifeDays: integer('shelf_life_days').notNull(),
     reservePercent: numeric('reserve_percent', { precision: 5, scale: 2, mode: 'number' }).notNull().default(10),
     active: boolean('active').notNull().default(true),
+    /** Fiche fournisseur d'origine, si la variété vient du catalogue de semences. */
+    seedCatalogId: uuid('seed_catalog_id').references(() => seedCatalog.id, { onDelete: 'set null' }),
+    /** Champs de culture estimés, à remplacer par des mesures. */
+    estimatedFields: text('estimated_fields').array().notNull().default(sql`'{}'::text[]`),
     createdAt: createdAt(),
   },
   (t) => [

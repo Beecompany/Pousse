@@ -27,7 +27,31 @@ export const varietyInputSchema = z.object({
   active: z.boolean().default(true),
 });
 export type VarietyInput = z.infer<typeof varietyInputSchema>;
-export type Variety = VarietyInput & { id: string };
+export type Variety = VarietyInput & {
+  id: string;
+  seedCatalogId: string | null;
+  /** Champs repris d'une estimation, pas encore corrigés par le producteur. */
+  estimatedFields: string[];
+};
+
+/** Création de variétés depuis le catalogue de semences ; `values` complète ce que la fiche ne dit pas. */
+export const seedCatalogVarietiesSchema = z.object({
+  /** Monnaie du producteur pour une unité de celle du fournisseur. */
+  exchangeRate: z.number().positive().max(100),
+  entries: z
+    .array(
+      z.object({
+        id: z.uuid(),
+        values: varietyInputSchema
+          .pick({ seedGramsPerTray: true, soakHours: true, blackoutDays: true, lightDays: true, expectedYieldGramsPerTray: true, shelfLifeDays: true })
+          .partial()
+          .default({}),
+      }),
+    )
+    .min(1)
+    .max(200),
+});
+export type SeedCatalogVarietiesInput = z.infer<typeof seedCatalogVarietiesSchema>;
 
 /** Création d'un semis : un ou plusieurs plateaux d'une variété pour une date de récolte. */
 export const sowingInputSchema = z.object({

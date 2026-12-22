@@ -3,6 +3,7 @@ export * from './schemas';
 export * from './planning';
 export * from './production';
 export * from './stock';
+export * from './seedCatalog';
 export * from './sales';
 export * from './billing';
 export * from './routing';

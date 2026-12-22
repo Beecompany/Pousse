@@ -69,7 +69,10 @@
       "shelfLifeDays": "Conservation (j)",
       "reservePercent": "Réserve (%)",
       "active": "Active"
-    }
+    },
+    "estimated": "Estimation, à remplacer par vos mesures",
+    "estimatedLegend": "* Valeur estimée, qui ne vient pas de la fiche du fournisseur : à remplacer par vos mesures.",
+    "seedCatalog": "Catalogue de semences"
   },
   "planner": {
     "title": "Rétro-planning d'une récolte",
@@ -825,6 +828,50 @@
       "trays": "Plateaux",
       "content": "Contenu",
       "nextHarvest": "Prochaine récolte"
+    }
+  },
+  "seedCatalog": {
+    "title": "Catalogue de semences",
+    "back": "Retour aux variétés",
+    "intro": "Fiches et prix du fournisseur. Cochez des variétés pour les ajouter à vos paramètres de culture, avec le coût de leurs semences.",
+    "empty": "Le catalogue est vide.",
+    "import": "Charger le catalogue Golinucci",
+    "refresh": "Mettre à jour le catalogue",
+    "imported": "{{count}} références chargées.",
+    "search": "Rechercher",
+    "onlyPriority": "Mon référentiel seulement",
+    "rate": "Taux de change (CHF pour 1 EUR)",
+    "rateHint": "Taux proposé : BCE, 10.12.2026. Prix hors TVA, transport et douane.",
+    "add_one": "Ajouter {{count}} variété",
+    "add_other": "Ajouter {{count}} variétés",
+    "created_one": "{{count}} variété ajoutée.",
+    "created_other": "{{count}} variétés ajoutées.",
+    "conflict": "Déjà dans vos variétés (même nom ou même code) : {{names}}.",
+    "incomplete": "À compléter avant l'ajout : {{names}}. Saisissez les valeurs manquantes dans la ligne.",
+    "already": "Ajoutée",
+    "select": "Sélectionner {{name}}",
+    "range": "{{min}}–{{max}}",
+    "sheet": "Fiche",
+    "noSheet": "pas de fiche",
+    "estimates": "Sources des estimations",
+    "cold": "froid avant semis : {{range}} j",
+    "notTested": "non testé",
+    "lab": "Lot {{batch}}",
+    "labOk": "salmonelles et listeria absentes",
+    "labResidues": "{{count}} résidus de pesticides",
+    "labNoResidue": "aucun résidu",
+    "labNoTest": "pesticides non testés",
+    "columns": {
+      "name": "Variété",
+      "sheetDays": "Fiche : trempage / obscurité / total",
+      "soakHours": "Tremp. (h)",
+      "blackoutDays": "Obsc. (j)",
+      "lightDays": "Lumière (j)",
+      "seedGramsPerTray": "Semences (g/pl.)",
+      "expectedYieldGramsPerTray": "Rendement (g/pl.)",
+      "price": "Prix (€/kg)",
+      "cost": "Semences / plateau",
+      "lab": "Analyses"
     }
   }
 }

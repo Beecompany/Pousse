@@ -63,6 +63,10 @@ Toute nouvelle table métier doit recevoir sa politique dans une migration.
 - Prévisions : ventes par variété et jour de livraison (moyenne pondérée des 8 dernières
   semaines, même jour de semaine, tendance du dernier mois bornée), comparées aux commandes ;
   option « inclure les prévisions » dans les semis à prévoir ; outil MCP `get_sales_forecast`.
+- Catalogue de semences : 99 références Golinucci Organic (86 fiches de culture du site, prix 2026,
+  43 analyses de laboratoire), chargées depuis `apps/api/src/data/golinucci-2026.json` ; création de
+  variétés avec durées, coût des semences converti, et estimations signalées par un astérisque
+  (`estimated_fields`) tant qu'elles ne sont pas remplacées par une mesure.
 - France : producteur FR en euros, TVA 5,5 %, mentions obligatoires (SIREN, forme et capital,
   RCS, catégorie d'opération, pénalités et indemnité de 40 €, franchise 293 B, option débits),
   SIREN des clients ; factures et avoirs au format Factur-X EN 16931 (PDF/A-3 avec XML

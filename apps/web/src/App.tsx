@@ -17,6 +17,7 @@ import { PlannerPage } from './pages/PlannerPage';
 import { PreparationPage } from './pages/PreparationPage';
 import { RoutesPage } from './pages/RoutesPage';
 import { ScanPage } from './pages/ScanPage';
+import { SeedCatalogPage } from './pages/SeedCatalogPage';
 import { ShelvesPage } from './pages/ShelvesPage';
 import { StockPage } from './pages/StockPage';
 import { TodayPage } from './pages/TodayPage';
@@ -98,6 +99,7 @@ export function App() {
         <Routes>
           <Route path="/" element={role === 'driver' ? <DriverPage /> : <TodayPage name={me.data.name} />} />
           <Route path="/varietes" element={<VarietiesPage canEdit={['owner', 'grower'].includes(me.data.role)} />} />
+          <Route path="/semences" element={<SeedCatalogPage canEdit={['owner', 'grower'].includes(me.data.role)} currency={me.data.currency} />} />
           <Route path="/planificateur" element={<PlannerPage />} />
           <Route path="/scanner" element={<ScanPage />} />
           <Route path="/etageres" element={<ShelvesPage canEdit={['owner', 'grower'].includes(me.data.role)} />} />

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, planHarvest, traysNeeded } from './planning';
+import { addDays, harvestDateFromStart, planHarvest, traysNeeded } from './planning';
 
 const radis = {
   soakHours: 8,
@@ -48,5 +48,18 @@ describe('planHarvest', () => {
     const p = planHarvest('2027-03-10', 500, { ...radis, soakHours: 0, weightDays: 1 });
     expect(p.soakDate).toBeNull();
     expect(p.sowDate).toBe('2027-03-01');
+  });
+});
+
+describe('harvestDateFromStart', () => {
+  it('coriandre commencée le 23 décembre : récolte le 20 janvier', () => {
+    expect(harvestDateFromStart('2026-12-23', { soakHours: 7, blackoutDays: 7, weightDays: 0, lightDays: 20 })).toBe('2027-01-20');
+  });
+  it('est l’inverse de planHarvest, avec ou sans trempage', () => {
+    for (const soakHours of [0, 8, 24, 36]) {
+      const params = { ...radis, soakHours, weightDays: 2 };
+      const plan = planHarvest(harvestDateFromStart('2027-02-25', params), 1000, params);
+      expect(plan.soakDate ?? plan.sowDate).toBe('2027-02-25');
+    }
   });
 });

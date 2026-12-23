@@ -58,6 +58,18 @@ export function traysNeeded(demandGrams: number, yieldGramsPerTray: number, rese
   return Math.ceil(target / yieldGramsPerTray - 1e-9);
 }
 
+/**
+ * Date de récolte obtenue si la première étape (trempage, ou semis sans trempage)
+ * commence le jour donné. Inverse de `planHarvest`.
+ */
+export function harvestDateFromStart(
+  startDate: string,
+  p: Pick<GrowthParams, 'soakHours' | 'blackoutDays' | 'weightDays' | 'lightDays'>,
+): string {
+  const soakDays = p.soakHours > 0 ? Math.ceil(p.soakHours / 24) : 0;
+  return addDays(startDate, soakDays + p.blackoutDays + p.weightDays + p.lightDays);
+}
+
 export function planHarvest(harvestDate: string, demandGrams: number, p: GrowthParams): TrayPlan {
   const lightDate = addDays(harvestDate, -p.lightDays);
   const sowDate = addDays(lightDate, -(p.blackoutDays + p.weightDays));

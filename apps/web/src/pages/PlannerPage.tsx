@@ -1,4 +1,4 @@
-import { addDays, planHarvest } from '@pousse/shared';
+import { harvestDateFromStart, planHarvest } from '@pousse/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -15,7 +15,8 @@ export function PlannerPage({ canEdit }: { canEdit: boolean }) {
   const varieties = useVarieties();
   const active = varieties.data?.filter((v) => v.active) ?? [];
   const [varietyId, setVarietyId] = useState('');
-  const [harvestDate, setHarvestDate] = useState(addDays(new Date().toISOString().slice(0, 10), 14));
+  /** Date choisie à la main ; null = calculée pour commencer aujourd'hui. */
+  const [chosenDate, setChosenDate] = useState<string | null>(null);
   const [demand, setDemand] = useState(1000);
   const [seedLotId, setSeedLotId] = useState('');
   const lots = useSeedLots();
@@ -29,6 +30,9 @@ export function PlannerPage({ canEdit }: { canEdit: boolean }) {
 
   const variety = active.find((v) => v.id === varietyId) ?? active[0];
   const varietyLots = lots.data?.filter((l) => l.varietyId === variety?.id && l.balance > 0) ?? [];
+  const today = todayIso();
+  const earliestHarvest = variety ? harvestDateFromStart(today, variety) : '';
+  const harvestDate = chosenDate ?? earliestHarvest;
   const plan =
     variety && harvestDate && demand >= 0
       ? planHarvest(harvestDate, demand, {
@@ -54,7 +58,7 @@ export function PlannerPage({ canEdit }: { canEdit: boolean }) {
             {active.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
           </select>
         </label>
-        <label>{t('planner.harvestDate')}<input type="date" value={harvestDate} onChange={(e) => { setHarvestDate(e.target.value); create.reset(); }} /></label>
+        <label>{t('planner.harvestDate')}<input type="date" value={harvestDate} onChange={(e) => { setChosenDate(e.target.value); create.reset(); }} /></label>
         <label>{t('planner.seedLot')}
           <select value={seedLotId} onChange={(e) => setSeedLotId(e.target.value)}>
             <option value="">{t('planner.seedLotAuto')}</option>
@@ -63,10 +67,18 @@ export function PlannerPage({ canEdit }: { canEdit: boolean }) {
         </label>
         <label>{t('planner.demand')}<input type="number" min={0} step={50} value={demand} onChange={(e) => { setDemand(Number(e.target.value)); create.reset(); }} /></label>
       </div>
+      {variety && (
+        <div className="row">
+          <p className="muted">{t(chosenDate === null ? 'planner.startsToday' : 'planner.earliest', { date: fmt(earliestHarvest) })}</p>
+          {chosenDate !== null && (
+            <button className="secondary" onClick={() => { setChosenDate(null); create.reset(); }}>{t('planner.startToday')}</button>
+          )}
+        </div>
+      )}
       {plan && variety && (
         <div className="card">
           <h2>{t('planner.trays', { count: plan.trays })}</h2>
-          {(plan.soakDate ?? plan.sowDate) < todayIso() && <p className="error">{t('planner.late')}</p>}
+          {(plan.soakDate ?? plan.sowDate) < today && <p className="error">{t('planner.late')}</p>}
           <ol className="timeline">
             <li><b>{t('planner.soak')}</b> {plan.soakDate ? `${fmt(plan.soakDate)} (${variety.soakHours} h)` : t('planner.noSoak')}</li>
             <li><b>{t('planner.sow')}</b> {fmt(plan.sowDate)}</li>

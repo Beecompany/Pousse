@@ -26,6 +26,8 @@ interface CompleteResult {
 interface Done {
   task: Task;
   result: CompleteResult;
+  /** Une saisie annulée puis refaite est une nouvelle saisie, à nouveau annulable. */
+  at: number;
 }
 
 export function TodayPage({ name }: { name: string }) {
@@ -46,12 +48,12 @@ export function TodayPage({ name }: { name: string }) {
           <button className="secondary" onClick={() => setDate(addDays(date, 1))} aria-label={t('today.next')}>→</button>
         </div>
       </div>
-      {done && <DoneNotice key={`${done.task.sowingId}-${done.task.step}`} done={done} onClose={() => setDone(null)} />}
+      {done && <DoneNotice key={done.at} done={done} onClose={() => setDone(null)} />}
       {tasks.isLoading && <p>{t('common.loading')}</p>}
       {tasks.isError && <p className="error">{t('common.error')}</p>}
       {tasks.data?.tasks.length === 0 && <p className="muted">{t('today.empty')}</p>}
       <div className="tasks">
-        {tasks.data?.tasks.map((task) => <TaskCard key={`${task.sowingId}-${task.step}`} task={task} onDone={(result) => setDone({ task, result })} />)}
+        {tasks.data?.tasks.map((task) => <TaskCard key={`${task.sowingId}-${task.step}`} task={task} onDone={(result) => setDone({ task, result, at: Date.now() })} />)}
       </div>
     </section>
   );

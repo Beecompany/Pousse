@@ -1,4 +1,5 @@
 import {
+  billingMail,
   billingSettingsSchema,
   creditNoteSchema,
   facturXml,
@@ -9,17 +10,19 @@ import {
   reminderDue,
   type Role,
   round2,
+  sendMailSchema,
   type VatRow,
 } from '@pousse/shared';
-import { and, asc, desc, eq, gte, inArray, lte, ne } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, lt, lte, max, ne } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { type Tx, withTenant } from '../db/client';
-import { customers, invoiceLines, invoices, payments, tenants } from '../db/schema';
+import { customers, emailMessages, invoiceLines, invoices, payments, tenants, users } from '../db/schema';
 import { parseCamt054 } from '../lib/camt054';
 import { todayIso } from '../lib/dates';
 import { type InvoiceDoc, invoicePdf, type Party } from '../lib/documents';
 import { HttpError } from '../lib/errors';
 import { farmOf } from '../lib/farm';
+import { mailAccount, sendMail } from '../lib/mail';
 import { applyPayment, creditInvoice, runInvoicing } from '../lib/invoicing';
 
 const isIsoDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
@@ -169,7 +172,13 @@ export async function invoiceRoutes(app: FastifyInstance) {
           ),
         )
         .orderBy(desc(invoices.issueDate), desc(invoices.number));
-      return rows.map((r) => ({ ...r, balance: r.kind === 'invoice' && r.status !== 'cancelled' ? balanceOf(r) : 0 }));
+      const mailed = await tx
+        .select({ invoiceId: emailMessages.invoiceId, at: max(emailMessages.at) })
+        .from(emailMessages)
+        .where(and(eq(emailMessages.status, 'sent'), eq(emailMessages.reminderLevel, 0)))
+        .groupBy(emailMessages.invoiceId);
+      const mailedAt = new Map(mailed.map((m) => [m.invoiceId, m.at]));
+      return rows.map((r) => ({ ...r, mailedAt: mailedAt.get(r.id) ?? null, balance: r.kind === 'invoice' && r.status !== 'cancelled' ? balanceOf(r) : 0 }));
     });
   });
 
@@ -177,7 +186,22 @@ export async function invoiceRoutes(app: FastifyInstance) {
     withTenant(app.db, req.auth.tenantId, async (tx) => {
       const { row, doc } = await invoiceDoc(tx, req.params.id);
       const pays = await tx.select().from(payments).where(eq(payments.invoiceId, row.id)).orderBy(asc(payments.paidOn));
-      return { ...row, customer: doc.customer, lines: doc.lines, vat: doc.vat, creditedNumber: doc.creditedNumber, payments: pays, balance: balanceOf(row) };
+      const mails = await tx
+        .select({
+          id: emailMessages.id,
+          reminderLevel: emailMessages.reminderLevel,
+          recipient: emailMessages.recipient,
+          status: emailMessages.status,
+          error: emailMessages.error,
+          at: emailMessages.at,
+          user: users.name,
+        })
+        .from(emailMessages)
+        .innerJoin(users, eq(users.id, emailMessages.userId))
+        .where(eq(emailMessages.invoiceId, row.id))
+        .orderBy(desc(emailMessages.at));
+      const [c] = await tx.select({ email: customers.email }).from(customers).where(eq(customers.id, row.customerId));
+      return { ...row, mails, mailTo: c?.email ?? null, customer: doc.customer, lines: doc.lines, vat: doc.vat, creditedNumber: doc.creditedNumber, payments: pays, balance: balanceOf(row) };
     }),
   );
 
@@ -308,9 +332,19 @@ export async function invoiceRoutes(app: FastifyInstance) {
         .innerJoin(customers, eq(customers.id, invoices.customerId))
         .where(and(eq(invoices.kind, 'invoice'), inArray(invoices.status, ['issued', 'partially_paid']), lte(invoices.dueDate, today)))
         .orderBy(asc(invoices.dueDate));
+      const mails = open.length
+        ? await tx
+            .select({ invoiceId: emailMessages.invoiceId, level: emailMessages.reminderLevel, status: emailMessages.status })
+            .from(emailMessages)
+            .where(inArray(emailMessages.invoiceId, open.map((i) => i.id)))
+        : [];
       return open.map((i) => {
         const balance = balanceOf(i);
-        return { ...i, balance, nextLevel: reminderDue({ ...i, balance }, today, tenant.reminderGraceDays, tenant.reminderIntervalDays) };
+        const nextLevel = reminderDue({ ...i, balance }, today, tenant.reminderGraceDays, tenant.reminderIntervalDays);
+        /** Rappel à envoyer (dû, ou dernier créé) : e-mail déjà parti, ou peut-être parti (sans réponse de Brevo) ? */
+        const tries = mails.filter((m) => m.invoiceId === i.id && m.level === (nextLevel ?? i.reminderLevel) && m.level > 0 && m.status !== 'failed');
+        const mailed = tries.some((m) => m.status === 'sent') ? 'sent' : tries.length ? 'maybe' : null;
+        return { ...i, balance, mailed, nextLevel };
       });
     }),
   );
@@ -341,6 +375,90 @@ export async function invoiceRoutes(app: FastifyInstance) {
     });
     const pdf = await invoicePdf(doc);
     return reply.type('application/pdf').header('content-disposition', `inline; filename="rappel-${doc.number}.pdf"`).send(pdf);
+  });
+
+  // --- Envoi par e-mail (Brevo) --------------------------------------------
+
+  /**
+   * Envoie la facture (ou l'avoir), ou un rappel, au client. Trois temps :
+   * réserver l'envoi dans le journal, appeler Brevo hors transaction, puis
+   * noter le résultat. Un rappel n'est compté que si l'e-mail est parti.
+   */
+  app.post<{ Params: { id: string } }>('/invoices/:id/send', async (req, reply) => {
+    const body = sendMailSchema.safeParse(req.body ?? {});
+    if (!body.success) throw new HttpError(400, 'invalid_input', { issues: body.error.issues });
+    const { again, reminderLevel: level } = body.data;
+    const today = todayIso();
+    const job = await withTenant(app.db, req.auth.tenantId, async (tx) => {
+      // Verrou : deux clics simultanés ne réservent pas deux envois.
+      await tx.select({ id: invoices.id }).from(invoices).where(eq(invoices.id, req.params.id)).for('update');
+      const { row, doc } = await invoiceDoc(tx, req.params.id);
+      const { tenant } = await farmOf(tx);
+      const account = mailAccount(tenant);
+      if (row.status === 'cancelled') throw new HttpError(409, 'invalid_status');
+      const [customer] = await tx.select({ email: customers.email, name: customers.name }).from(customers).where(eq(customers.id, row.customerId));
+      if (!customer?.email) throw new HttpError(409, 'mail_no_recipient');
+      const balance = balanceOf(row);
+      let reminder: { level: number; balance: number; date: string } | undefined;
+      if (level) {
+        if (row.kind !== 'invoice' || !['issued', 'partially_paid'].includes(row.status)) throw new HttpError(409, 'invalid_status');
+        if (level === row.reminderLevel) reminder = { level, balance, date: row.lastReminderOn ?? today };
+        else if (level === reminderDue({ ...row, balance }, today, tenant.reminderGraceDays, tenant.reminderIntervalDays)) reminder = { level, balance, date: today };
+        else throw new HttpError(409, 'reminder_not_due');
+      }
+      const before = await tx
+        .select({ status: emailMessages.status, at: emailMessages.at })
+        .from(emailMessages)
+        .where(and(eq(emailMessages.invoiceId, row.id), eq(emailMessages.reminderLevel, level ?? 0)));
+      if (before.some((m) => m.status === 'sending' && m.at.getTime() > Date.now() - 2 * 60_000)) throw new HttpError(409, 'mail_in_progress');
+      if (!again && before.some((m) => m.status !== 'failed')) throw new HttpError(409, 'mail_already_sent');
+      const [entry] = await tx
+        .insert(emailMessages)
+        .values({ invoiceId: row.id, reminderLevel: level ?? 0, recipient: customer.email, userId: req.auth.userId })
+        .returning();
+      return { entry: entry!, row, doc: reminder ? { ...doc, reminder } : doc, account, to: { email: customer.email, name: customer.name }, amount: reminder ? balance : row.totalInclVat };
+    });
+
+    const { doc } = job;
+    const note = async (set: Partial<typeof emailMessages.$inferInsert>) =>
+      withTenant(app.db, req.auth.tenantId, async (tx) => {
+        await tx.update(emailMessages).set(set).where(eq(emailMessages.id, job.entry.id));
+        // Nouveau niveau : jamais en arrière si un rappel a été créé entre-temps.
+        if (level && set.status === 'sent') {
+          await tx.update(invoices).set({ reminderLevel: level, lastReminderOn: today }).where(and(eq(invoices.id, job.row.id), lt(invoices.reminderLevel, level)));
+        }
+      });
+    let pdf: Buffer;
+    try {
+      pdf = await invoicePdf(doc);
+    } catch (e) {
+      await note({ status: 'failed', error: 'pdf' });
+      throw e;
+    }
+    const result = await sendMail(app.fetchFn, job.account, {
+      ...billingMail({
+        kind: doc.kind,
+        number: doc.number,
+        creditedNumber: doc.creditedNumber,
+        farm: doc.farm.name,
+        customer: job.to.name,
+        currency: doc.currency,
+        amount: job.amount,
+        issueDate: doc.issueDate,
+        dueDate: doc.dueDate,
+        reminderLevel: level,
+        phone: doc.farm.phone,
+      }),
+      to: job.to,
+      attachment: { name: `${level ? 'rappel-' : ''}${doc.number}.pdf`, content: pdf },
+      idempotencyKey: job.entry.id,
+    });
+    if (result.status !== 'sent') {
+      await note({ status: result.status, error: result.detail || result.code });
+      throw new HttpError(502, result.code, { detail: result.detail });
+    }
+    await note({ status: 'sent', providerId: result.providerId });
+    return reply.code(201).send({ to: job.to.email });
   });
 
   // --- Export pour la fiduciaire -------------------------------------------

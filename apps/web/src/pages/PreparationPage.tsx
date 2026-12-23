@@ -2,6 +2,7 @@ import { addDays } from '@pousse/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { DeliveryProof } from '../components/DeliveryProof';
 import { api } from '../lib/api';
 import { openPdf, type Preparation, usePreparation } from '../lib/billing';
 import { longDate, shortDate, todayIso } from '../lib/format';
@@ -165,6 +166,7 @@ function PrepCard({ order, canEdit }: { order: PrepOrder; canEdit: boolean }) {
           </>
         )}
       </div>
+      {order.proof && <DeliveryProof orderId={order.id} recipient={order.proof.recipient} />}
       {act.isError && <p className="error">{errorText(t, act.error)}</p>}
     </div>
   );

@@ -14,3 +14,4 @@ export * from './france';
 export * from './facturx';
 export * from './shelves';
 export * from './irrigation';
+export * from './mail';

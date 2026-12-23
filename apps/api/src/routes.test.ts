@@ -124,6 +124,10 @@ describe('tournées', () => {
     const img = await call('GET', `/orders/${stop.id}/proof/signature`);
     expect(img.headers['content-type']).toBe('image/png');
     expect(img.rawPayload.subarray(1, 4).toString()).toBe('PNG');
+    expect((await call('GET', `/orders/${stop.id}/proof`)).json()).toMatchObject({ recipient: 'Chef', signature: true, photo: true, latitude: 46.6 });
+    expect((await call('GET', `/orders/${route.stops[1].id}/proof`)).statusCode).toBe(404);
+    const prep = (await call('GET', `/preparation?date=${date}`)).json().orders;
+    expect(prep.find((o: { id: string }) => o.id === stop.id).proof).toMatchObject({ recipient: 'Chef' });
     let after = (await call('GET', `/driver/routes?date=${date}`, undefined, driver)).json()[0];
     expect(after.status).toBe('in_progress');
     expect(after.stops[0].proof).toMatchObject({ recipient: 'Chef' });

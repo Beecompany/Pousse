@@ -66,8 +66,9 @@ export function HygienePage({ isOwner }: { isOwner: boolean }) {
 
       <h2>{t('hygiene.checks')}</h2>
       {today.data?.checks.length === 0 && <p className="muted">{t('hygiene.noChecks')}</p>}
-      {today.data?.checks.map((c) => <CheckCard key={c.id} check={c} date={date} />)}
+      {today.data?.checks.map((c) => <CheckCard key={`${c.id}-${c.items.join('|')}`} check={c} date={date} isOwner={isOwner} />)}
       {isOwner && <ChecklistForm />}
+      {isOwner && <RetiredChecklists />}
 
       <div className="card grid-form">
         <h2 className="wide">{t('hygiene.register')}</h2>
@@ -222,10 +223,11 @@ function SensorForm({ sensor, onDone }: { sensor: Sensor | null; onDone?: () => 
   );
 }
 
-function CheckCard({ check, date }: { check: Check; date: string }) {
+function CheckCard({ check, date, isOwner }: { check: Check; date: string; isOwner: boolean }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [editing, setEditing] = useState(!check.record);
+  const [editList, setEditList] = useState(false);
   const [ok, setOk] = useState<boolean[]>(() => check.items.map((it) => check.record?.results.find((r) => r.item === it)?.ok ?? true));
   const save = useMutation({
     mutationFn: (json: unknown) => api('/hygiene/records', { method: 'POST', json }),
@@ -235,6 +237,7 @@ function CheckCard({ check, date }: { check: Check; date: string }) {
     },
   });
   const allOk = ok.every(Boolean);
+  if (editList) return <ChecklistForm list={check} onDone={() => setEditList(false)} />;
   if (!editing && check.record) {
     return (
       <div className={`card check-done ${check.record.allOk ? '' : 'pending'}`}>
@@ -247,7 +250,10 @@ function CheckCard({ check, date }: { check: Check; date: string }) {
             {t('hygiene.nonConform')} : {check.record.results.filter((r) => !r.ok).map((r) => r.item).join(', ')} · {check.record.correctiveAction}
           </p>
         )}
-        <button className="link" onClick={() => setEditing(true)}>{t('common.edit')}</button>
+        <div className="actions">
+          <button className="link" onClick={() => setEditing(true)}>{t('hygiene.editRecord')}</button>
+          {isOwner && <button className="link" onClick={() => setEditList(true)}>{t('hygiene.editList')}</button>}
+        </div>
       </div>
     );
   }
@@ -288,6 +294,7 @@ function CheckCard({ check, date }: { check: Check; date: string }) {
         <input name="note" defaultValue={check.record?.note ?? ''} />
       </label>
       <div className="actions">
+        {isOwner && <button type="button" className="link" onClick={() => setEditList(true)}>{t('hygiene.editList')}</button>}
         <button disabled={save.isPending}>{allOk ? t('hygiene.allOk') : t('hygiene.saveWithIssue')}</button>
       </div>
       {save.isError && <p className="error">{errorText(t, save.error)}</p>}
@@ -295,15 +302,23 @@ function CheckCard({ check, date }: { check: Check; date: string }) {
   );
 }
 
-function ChecklistForm() {
+type Checklist = Pick<Check, 'id' | 'name' | 'frequency' | 'items' | 'active'>;
+
+/** Création ou modification d'une liste ; « Retirer » la masque sans effacer les contrôles faits. */
+function ChecklistForm({ list, onDone }: { list?: Checklist; onDone?: () => void }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(Boolean(list));
+  const close = () => {
+    setOpen(false);
+    onDone?.();
+  };
   const save = useMutation({
-    mutationFn: (json: unknown) => api('/hygiene/checklists', { method: 'POST', json }),
+    mutationFn: (json: unknown) =>
+      list ? api(`/hygiene/checklists/${list.id}`, { method: 'PUT', json }) : api('/hygiene/checklists', { method: 'POST', json }),
     onSuccess: async () => {
+      close();
       await qc.invalidateQueries({ queryKey: ['hygiene'] });
-      setOpen(false);
     },
   });
   if (!open) return <button className="secondary" onClick={() => setOpen(true)}>{t('hygiene.addChecklist')}</button>;
@@ -320,16 +335,50 @@ function ChecklistForm() {
         });
       }}
     >
-      <label>{t('hygiene.f.name')}<input name="name" required /></label>
+      <label>{t('hygiene.f.name')}<input name="name" defaultValue={list?.name} maxLength={120} required /></label>
       <label>{t('hygiene.f.frequency')}
-        <select name="frequency">{CHECK_FREQUENCIES.map((k) => <option key={k} value={k}>{t(`hygiene.freq.${k}`)}</option>)}</select>
+        <select name="frequency" defaultValue={list?.frequency}>{CHECK_FREQUENCIES.map((k) => <option key={k} value={k}>{t(`hygiene.freq.${k}`)}</option>)}</select>
       </label>
-      <label className="wide">{t('hygiene.f.items')}<textarea name="items" rows={5} required placeholder={t('hygiene.itemsPlaceholder')} /></label>
+      <label className="wide">{t('hygiene.f.items')}<textarea name="items" rows={Math.max(5, (list?.items.length ?? 0) + 1)} defaultValue={list?.items.join('\n')} required placeholder={t('hygiene.itemsPlaceholder')} /></label>
+      {list && <p className="muted small wide">{t('hygiene.editListHelp')}</p>}
       <div className="actions wide">
-        <button type="button" className="secondary" onClick={() => setOpen(false)}>{t('common.cancel')}</button>
+        {list && (
+          <button type="button" className="link danger-text" disabled={save.isPending} onClick={() => save.mutate({ ...content(list), active: false })}>
+            {t('hygiene.retireList')}
+          </button>
+        )}
+        <button type="button" className="secondary" onClick={close}>{t('common.cancel')}</button>
         <button disabled={save.isPending}>{t('common.save')}</button>
       </div>
       {save.isError && <p className="error wide">{errorText(t, save.error)}</p>}
     </form>
+  );
+}
+
+const content = ({ name, frequency, items }: Checklist) => ({ name, frequency, items });
+
+/** Listes retirées : leurs contrôles restent dans le registre ; on peut les remettre. */
+function RetiredChecklists() {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const lists = useQuery({ queryKey: ['hygiene', 'checklists'], queryFn: () => api<Checklist[]>('/hygiene/checklists') });
+  const restore = useMutation({
+    mutationFn: (l: Checklist) => api(`/hygiene/checklists/${l.id}`, { method: 'PUT', json: { ...content(l), active: true } }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['hygiene'] }),
+  });
+  const retired = lists.data?.filter((l) => !l.active) ?? [];
+  if (!retired.length) return null;
+  return (
+    <div className="card">
+      <strong>{t('hygiene.retiredLists')}</strong>
+      <ul>
+        {retired.map((l) => (
+          <li key={l.id}>
+            {l.name} <button className="link" disabled={restore.isPending} onClick={() => restore.mutate(l)}>{t('hygiene.restoreList')}</button>
+          </li>
+        ))}
+      </ul>
+      {restore.isError && <p className="error">{errorText(t, restore.error)}</p>}
+    </div>
   );
 }

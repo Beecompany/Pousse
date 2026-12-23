@@ -181,3 +181,8 @@ code.token { display: block; word-break: break-all; background: #fff; padding: 0
   .table-wrap { overflow: visible; box-shadow: none; }
   th, td { white-space: normal; }
 }
+
+/* Preuve de livraison */
+.proof-images { display: flex; flex-wrap: wrap; gap: 1rem; }
+.proof-images figure { margin: 0; }
+.proof-images img { max-width: min(18rem, 100%); max-height: 14rem; background: #fff; border: 1px solid #ccc; border-radius: 6px; }

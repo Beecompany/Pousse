@@ -104,6 +104,9 @@ export const tenants = pgTable('tenants', {
   hubspotTokenEnc: text('hubspot_token_enc'),
   brevoKeyEnc: text('brevo_key_enc'),
   brevoListId: integer('brevo_list_id'),
+  /** Expéditeur des factures et rappels ; l'adresse doit être autorisée dans Brevo. */
+  mailSenderEmail: text('mail_sender_email'),
+  mailSenderName: text('mail_sender_name'),
   lastSyncAt: timestamp('last_sync_at', { withTimezone: true }),
   lastSyncReport: text('last_sync_report'),
   // Coût de revient (décision Q20).
@@ -753,6 +756,25 @@ export const deliveryRoutes = pgTable(
 );
 
 /** Preuve de livraison : signature, photo, nom de la personne, position. */
+/** Journal des e-mails de facturation : une ligne par tentative d'envoi. */
+export const emailMessages = pgTable(
+  'email_messages',
+  {
+    id: id(),
+    tenantId: tenantId(),
+    invoiceId: uuid('invoice_id').notNull().references(() => invoices.id, { onDelete: 'cascade' }),
+    /** 0 : la facture ou l'avoir ; 1 à 3 : niveau du rappel. */
+    reminderLevel: integer('reminder_level').notNull().default(0),
+    recipient: text('recipient').notNull(),
+    status: text('status', { enum: ['sending', 'sent', 'failed', 'unknown'] }).notNull().default('sending'),
+    error: text('error'),
+    providerId: text('provider_id'),
+    userId: uuid('user_id').notNull().references(() => users.id),
+    at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('email_messages_invoice_idx').on(t.invoiceId)],
+);
+
 export const deliveryProofs = pgTable('delivery_proofs', {
   id: id(),
   tenantId: tenantId(),

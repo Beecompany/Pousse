@@ -14,6 +14,7 @@ export interface Preparation {
     zone: string | null;
     deliveryWindow: string | null;
     deliveryNoteNumber: string | null;
+    proof: { recipient: string | null } | null;
     lines: Array<Pick<OrderLine, 'id' | 'product' | 'sku' | 'unit' | 'quantity' | 'deliveredQuantity'> & { netGrams: number; harvestLots: string[] }>;
     lots: Array<{
       varietyId: string;
@@ -40,9 +41,24 @@ export interface InvoiceRow {
   balance: number;
   status: 'issued' | 'partially_paid' | 'paid' | 'cancelled';
   reminderLevel: number;
+  /** Dernier envoi de la facture par e-mail. */
+  mailedAt: string | null;
 }
 
-export interface InvoiceDetail extends Omit<InvoiceRow, 'customer'> {
+export interface InvoiceMail {
+  id: string;
+  reminderLevel: number;
+  recipient: string;
+  status: 'sending' | 'sent' | 'failed' | 'unknown';
+  error: string | null;
+  at: string;
+  user: string;
+}
+
+export interface InvoiceDetail extends Omit<InvoiceRow, 'customer' | 'mailedAt'> {
+  mails: InvoiceMail[];
+  /** Adresse actuelle du client, où partira la facture. */
+  mailTo: string | null;
   customer: { name: string; address: string; postalCode: string; city: string };
   totalExclVat: number;
   totalVat: number;
@@ -65,6 +81,8 @@ export interface ReminderRow {
   reminderLevel: number;
   lastReminderOn: string | null;
   nextLevel: number | null;
+  /** Rappel à envoyer déjà parti par e-mail, ou peut-être (sans réponse de Brevo). */
+  mailed: 'sent' | 'maybe' | null;
 }
 
 export interface BillingSettings {

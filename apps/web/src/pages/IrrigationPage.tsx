@@ -59,6 +59,8 @@ export function IrrigationPage({ isOwner, canEdit }: { isOwner: boolean; canEdit
   const state = useQuery({ queryKey: ['irrigation'], queryFn: () => api<State>('/irrigation'), refetchInterval: 30_000 });
   const [journal, setJournal] = useState(false);
   const data = state.data;
+  const active = data?.controllers.filter((c) => c.active) ?? [];
+  const retired = data?.controllers.filter((c) => !c.active) ?? [];
   const racks = new Map<string, LevelState[]>();
   for (const l of data?.levels ?? []) racks.set(`${l.room} · ${l.rack}`, [...(racks.get(`${l.room} · ${l.rack}`) ?? []), l]);
 
@@ -66,7 +68,7 @@ export function IrrigationPage({ isOwner, canEdit }: { isOwner: boolean; canEdit
     <section>
       <h1>{t('irrigation.title')}</h1>
       <p className="muted">{t('irrigation.intro')}</p>
-      {data?.controllers.filter((c) => c.offline).map((c) => (
+      {active.filter((c) => c.offline).map((c) => (
         <div key={c.id} className="card alert-box">{t('irrigation.offline', { name: c.name, at: c.lastSeenAt ? time(c.lastSeenAt) : '—' })}</div>
       ))}
       {data?.alerts.map((a) => <AlertCard key={a.id} alert={a} />)}
@@ -87,7 +89,7 @@ export function IrrigationPage({ isOwner, canEdit }: { isOwner: boolean; canEdit
                 </tr>
               </thead>
               <tbody>
-                {[...list].reverse().map((l) => <LevelRow key={l.id} level={l} controllers={data!.controllers} canEdit={canEdit} />)}
+                {[...list].reverse().map((l) => <LevelRow key={l.id} level={l} controllers={active} canEdit={canEdit} />)}
               </tbody>
             </table>
           </div>
@@ -95,9 +97,12 @@ export function IrrigationPage({ isOwner, canEdit }: { isOwner: boolean; canEdit
       ))}
 
       <h2>{t('irrigation.controllers')}</h2>
-      {data?.controllers.length === 0 && <p className="muted">{t('irrigation.noControllers')}</p>}
-      {data?.controllers.map((c) => <ControllerCard key={c.id} controller={c} isOwner={isOwner} />)}
+      {data && active.length === 0 && <p className="muted">{t('irrigation.noControllers')}</p>}
+      {active.map((c) => (
+        <ControllerCard key={c.id} controller={c} levels={data!.levels.filter((l) => l.controllerId === c.id).length} isOwner={isOwner} />
+      ))}
       {isOwner && <ControllerForm />}
+      {isOwner && retired.length > 0 && <RetiredControllers list={retired} />}
 
       <h2>
         <button className="link" onClick={() => setJournal(!journal)}>{journal ? '▾' : '▸'} {t('irrigation.journal')}</button>
@@ -219,10 +224,41 @@ function AlertCard({ alert: a }: { alert: IrrigationEvent }) {
   );
 }
 
-function ControllerCard({ controller: c, isOwner }: { controller: Controller; isOwner: boolean }) {
+const content = ({ name, channels, maxFillSeconds, drainMinutes, alertPhones }: Controller) => ({ name, channels, maxFillSeconds, drainMinutes, alertPhones });
+
+function RetiredControllers({ list }: { list: Controller[] }) {
   const { t } = useTranslation();
+  const qc = useQueryClient();
+  const restore = useMutation({
+    mutationFn: (c: Controller) => api(`/irrigation/controllers/${c.id}`, { method: 'PUT', json: { ...content(c), active: true } }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['irrigation'] }),
+  });
+  return (
+    <div className="card">
+      <strong>{t('irrigation.retired')}</strong>
+      <ul>
+        {list.map((c) => (
+          <li key={c.id}>
+            {c.name} <button className="link" disabled={restore.isPending} onClick={() => restore.mutate(c)}>{t('irrigation.restore')}</button>
+          </li>
+        ))}
+      </ul>
+      {restore.isError && <p className="error">{errorText(t, restore.error)}</p>}
+    </div>
+  );
+}
+
+function ControllerCard({ controller: c, levels, isOwner }: { controller: Controller; levels: number; isOwner: boolean }) {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const [mode, setMode] = useState<'view' | 'edit' | 'retire'>('view');
+  const retire = useMutation({
+    mutationFn: () => api(`/irrigation/controllers/${c.id}`, { method: 'PUT', json: { ...content(c), active: false } }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['irrigation'] }),
+  });
   const [token, setToken] = useState<string | null>(null);
   const regen = useMutation({ mutationFn: () => api<{ token: string }>(`/irrigation/controllers/${c.id}/token`, { method: 'POST' }), onSuccess: (r) => setToken(r.token) });
+  if (mode === 'edit') return <ControllerForm controller={c} onDone={() => setMode('view')} />;
   return (
     <div className="card">
       <strong>{c.name}</strong>{' '}
@@ -234,8 +270,22 @@ function ControllerCard({ controller: c, isOwner }: { controller: Controller; is
         {c.alertPhones.length > 0 && ` · SMS ${c.alertPhones.join(', ')}`}
       </div>
       {token && <TokenBox token={token} />}
-      {isOwner && !token && (
-        <button className="link" onClick={() => regen.mutate()}>{t('irrigation.newToken')}</button>
+      {isOwner && !token && mode === 'view' && (
+        <div className="actions">
+          <button className="link" onClick={() => setMode('edit')}>{t('common.edit')}</button>
+          <button className="link" onClick={() => regen.mutate()}>{t('irrigation.newToken')}</button>
+          <button className="link danger-text" onClick={() => setMode('retire')}>{t('irrigation.retire')}</button>
+        </div>
+      )}
+      {mode === 'retire' && (
+        <div className="pending card">
+          <p>{t('irrigation.retireHelp', { count: levels })}</p>
+          <div className="actions">
+            <button className="secondary" onClick={() => setMode('view')}>{t('common.cancel')}</button>
+            <button className="danger" disabled={retire.isPending} onClick={() => retire.mutate()}>{t('irrigation.retireConfirm')}</button>
+          </div>
+          {retire.isError && <p className="error">{errorText(t, retire.error)}</p>}
+        </div>
       )}
     </div>
   );
@@ -252,25 +302,30 @@ function TokenBox({ token }: { token: string }) {
   );
 }
 
-function ControllerForm() {
+function ControllerForm({ controller: c, onDone }: { controller?: Controller; onDone?: () => void }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(Boolean(c));
   const [token, setToken] = useState<string | null>(null);
   const [error, setError] = useState('');
-  const create = useMutation({
-    mutationFn: (body: unknown) => api<{ token: string }>('/irrigation/controllers', { method: 'POST', json: body }),
+  const save = useMutation({
+    mutationFn: (body: unknown) =>
+      c
+        ? api<{ token?: string }>(`/irrigation/controllers/${c.id}`, { method: 'PUT', json: body })
+        : api<{ token?: string }>('/irrigation/controllers', { method: 'POST', json: body }),
     onSuccess: async (r) => {
-      setToken(r.token);
+      if (r.token) setToken(r.token);
+      setError('');
       setOpen(false);
       await qc.invalidateQueries({ queryKey: ['irrigation'] });
+      onDone?.();
     },
     onError: (e) => setError(errorText(t, e)),
   });
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
-    create.mutate({
+    save.mutate({
       name: String(f.get('name')),
       channels: Number(f.get('channels')),
       maxFillSeconds: Number(f.get('maxFillSeconds')),
@@ -282,16 +337,16 @@ function ControllerForm() {
   if (!open) return <div className="actions"><button onClick={() => setOpen(true)}>{t('irrigation.addController')}</button></div>;
   return (
     <form className="card grid-form" onSubmit={onSubmit}>
-      <h3 className="wide">{t('irrigation.addController')}</h3>
-      <label>{t('irrigation.fields.name')}<input name="name" required maxLength={60} placeholder="Carte CF2" /></label>
-      <label>{t('irrigation.fields.channels')}<input name="channels" type="number" min={1} max={32} defaultValue={16} required /></label>
-      <label>{t('irrigation.fields.maxFillSeconds')}<input name="maxFillSeconds" type="number" min={30} max={900} defaultValue={180} required /></label>
-      <label>{t('irrigation.fields.drainMinutes')}<input name="drainMinutes" type="number" min={5} max={180} defaultValue={40} required /></label>
-      <label className="wide">{t('irrigation.fields.phones')}<input name="phones" placeholder="079 123 45 67" /></label>
+      <h3 className="wide">{c ? c.name : t('irrigation.addController')}</h3>
+      <label>{t('irrigation.fields.name')}<input name="name" defaultValue={c?.name} required maxLength={60} placeholder="Carte CF2" /></label>
+      <label>{t('irrigation.fields.channels')}<input name="channels" type="number" min={1} max={32} defaultValue={c?.channels ?? 16} required /></label>
+      <label>{t('irrigation.fields.maxFillSeconds')}<input name="maxFillSeconds" type="number" min={30} max={900} defaultValue={c?.maxFillSeconds ?? 180} required /></label>
+      <label>{t('irrigation.fields.drainMinutes')}<input name="drainMinutes" type="number" min={5} max={180} defaultValue={c?.drainMinutes ?? 40} required /></label>
+      <label className="wide">{t('irrigation.fields.phones')}<input name="phones" defaultValue={c?.alertPhones.join(', ')} placeholder="079 123 45 67" /></label>
       {error && <p className="error wide">{error}</p>}
       <div className="actions wide">
-        <button type="button" className="secondary" onClick={() => setOpen(false)}>{t('common.cancel')}</button>
-        <button disabled={create.isPending}>{t('common.save')}</button>
+        <button type="button" className="secondary" onClick={() => { setOpen(false); onDone?.(); }}>{t('common.cancel')}</button>
+        <button disabled={save.isPending}>{t('common.save')}</button>
       </div>
     </form>
   );

@@ -8,7 +8,7 @@ import {
   STAFF_ROLES,
   waterNowSchema,
 } from '@pousse/shared';
-import { and, desc, eq, gte, isNull, ne } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, isNull, ne } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { type Tx, withTenant } from '../db/client';
@@ -143,9 +143,26 @@ export async function irrigationRoutes(app: FastifyInstance) {
     staff.put<{ Params: { id: string } }>('/irrigation/controllers/:id', { preHandler: ownerOnly }, async (req) => {
       const body = irrigationControllerInputSchema.safeParse(req.body);
       if (!body.success) throw new HttpError(400, 'invalid_input', { issues: body.error.issues });
-      const [c] = await withTenant(app.db, req.auth.tenantId, (tx) =>
-        tx.update(irrigationControllers).set(body.data).where(eq(irrigationControllers.id, req.params.id)).returning(),
-      );
+      const c = await withTenant(app.db, req.auth.tenantId, async (tx) => {
+        const wired = await tx
+          .select({ id: shelfLevels.id, channel: shelfLevels.irrigationChannel })
+          .from(shelfLevels)
+          .where(eq(shelfLevels.irrigationControllerId, req.params.id));
+        const used = Math.max(0, ...wired.map((l) => l.channel ?? 0));
+        if (body.data.active && used > body.data.channels) throw new HttpError(409, 'channels_in_use', { channel: used });
+        // Carte retirée : ses niveaux sont débranchés et ses demandes d'arrosage oubliées.
+        if (!body.data.active && wired.length) {
+          const ids = wired.map((l) => l.id);
+          await tx.delete(irrigationCommands).where(and(inArray(irrigationCommands.shelfLevelId, ids), isNull(irrigationCommands.doneAt)));
+          await tx.update(shelfLevels).set({ irrigationControllerId: null, irrigationChannel: null }).where(inArray(shelfLevels.id, ids));
+        }
+        const [row] = await tx
+          .update(irrigationControllers)
+          .set({ ...body.data, ...(body.data.active ? {} : { offline: false }) })
+          .where(eq(irrigationControllers.id, req.params.id))
+          .returning();
+        return row;
+      });
       if (!c) throw new HttpError(404, 'not_found');
       return publicController(c);
     });
@@ -192,7 +209,7 @@ export async function irrigationRoutes(app: FastifyInstance) {
       return withTenant(app.db, req.auth.tenantId, async (tx) => {
         if (controllerId) {
           const [c] = await tx.select().from(irrigationControllers).where(eq(irrigationControllers.id, controllerId));
-          if (!c) throw new HttpError(404, 'controller_not_found');
+          if (!c?.active) throw new HttpError(404, 'controller_not_found');
           if (channel && channel > c.channels) throw new HttpError(400, 'channel_out_of_range');
         }
         if (controllerId && channel) {

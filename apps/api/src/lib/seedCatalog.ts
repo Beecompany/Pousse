@@ -92,7 +92,7 @@ export async function createVarietiesFromCatalog(tx: Tx, input: SeedCatalogVarie
     }
     const sheet = cultivationFromSheet(entry);
     const v = { ...sheet.values, ...given };
-    const { seedGramsPerTray, soakHours, blackoutDays, lightDays, expectedYieldGramsPerTray, shelfLifeDays } = v;
+    const { seedGramsPerTray, coldDays, soakHours, blackoutDays, lightDays, expectedYieldGramsPerTray, shelfLifeDays } = v;
     if (
       seedGramsPerTray === null || soakHours === null || blackoutDays === null || lightDays === null ||
       expectedYieldGramsPerTray === null || shelfLifeDays === null
@@ -106,6 +106,7 @@ export async function createVarietiesFromCatalog(tx: Tx, input: SeedCatalogVarie
         name: entry.name,
         code: entry.code,
         seedGramsPerTray,
+        coldDays: coldDays ?? 0,
         soakHours,
         blackoutDays,
         lightDays,

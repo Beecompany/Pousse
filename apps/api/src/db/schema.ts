@@ -212,6 +212,8 @@ export const varieties = pgTable(
     name: text('name').notNull(),
     code: text('code').notNull(),
     seedGramsPerTray: numeric('seed_grams_per_tray', { precision: 8, scale: 2, mode: 'number' }).notNull(),
+    /** Jours au froid avant trempage ou semis. */
+    coldDays: integer('cold_days').notNull().default(0),
     soakHours: integer('soak_hours').notNull().default(0),
     blackoutDays: integer('blackout_days').notNull(),
     weightDays: integer('weight_days').notNull().default(0),
@@ -259,6 +261,7 @@ export const sowings = pgTable(
     tenantId: tenantId(),
     varietyId: uuid('variety_id').notNull().references(() => varieties.id),
     seedLotId: uuid('seed_lot_id').references(() => seedLots.id),
+    coldDate: date('cold_date'),
     soakDate: date('soak_date'),
     sowDate: date('sow_date').notNull(),
     lightDate: date('light_date').notNull(),

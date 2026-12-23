@@ -55,7 +55,7 @@ export async function stockRoutes(app: FastifyInstance) {
         .groupBy(stockItems.id)
         .orderBy(asc(stockItems.kind), asc(stockItems.name));
 
-      // Plateaux pas encore semés dont le semis tombe d'ici l'horizon, par variété.
+      // Plateaux pas encore semés dont la première étape tombe d'ici l'horizon, par variété.
       const planned = await tx
         .select({
           varietyId: sowings.varietyId,
@@ -65,7 +65,7 @@ export async function stockRoutes(app: FastifyInstance) {
         .from(trays)
         .innerJoin(sowings, eq(sowings.id, trays.sowingId))
         .innerJoin(varieties, eq(varieties.id, sowings.varietyId))
-        .where(and(inArray(trays.status, ['planned', 'soaked']), lte(sowings.sowDate, until)))
+        .where(and(inArray(trays.status, ['planned', 'chilled', 'soaked']), lte(sql`coalesce(${sowings.coldDate}, ${sowings.soakDate}, ${sowings.sowDate})`, until)))
         .groupBy(sowings.varietyId, varieties.seedGramsPerTray);
       const totalTrays = planned.reduce((n, p) => n + p.trays, 0);
 

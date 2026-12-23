@@ -66,7 +66,7 @@ describe('catalogue de semences', () => {
     // 150 g à 6,50 €/kg × 0,9.
     expect(res).toMatchObject({ created: [{ name: 'Tournesol', seedCostPerTray: 0.88 }], incomplete: [], conflicts: [] });
     const v = (await call(ch, 'GET', '/varieties')).json().find((x: { name: string }) => x.name === 'Tournesol');
-    expect(v).toMatchObject({ code: 'TOU', soakHours: 11, blackoutDays: 5, lightDays: 8, seedGramsPerTray: 150, seedCatalogId: sun.id });
+    expect(v).toMatchObject({ code: 'TOU', coldDays: 3, soakHours: 11, blackoutDays: 5, lightDays: 8, seedGramsPerTray: 150, seedCatalogId: sun.id });
     expect(v.estimatedFields.sort()).toEqual(['expectedYieldGramsPerTray', 'seedGramsPerTray', 'shelfLifeDays']);
     expect(await seedUnitCost(ch, v.id)).toBeCloseTo(0.00585, 5);
     expect((await byName(ch, 'Tournesol')).varietyId).toBe(v.id);

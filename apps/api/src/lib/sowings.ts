@@ -17,6 +17,7 @@ export async function createSowing(
     if (!lot || lot.varietyId !== input.varietyId) throw new HttpError(400, 'seed_lot_mismatch');
   }
   const plan = planHarvest(input.harvestDate, 0, {
+    coldDays: v.coldDays,
     soakHours: v.soakHours,
     blackoutDays: v.blackoutDays,
     weightDays: v.weightDays,
@@ -29,6 +30,7 @@ export async function createSowing(
     .values({
       varietyId: input.varietyId,
       seedLotId: input.seedLotId ?? null,
+      coldDate: plan.coldDate,
       soakDate: plan.soakDate,
       sowDate: plan.sowDate,
       lightDate: plan.lightDate,

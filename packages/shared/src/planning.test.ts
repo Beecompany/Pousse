@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, harvestDateFromStart, planHarvest, traysNeeded } from './planning';
+import { addDays, firstStepDate, harvestDateFromStart, planHarvest, traysNeeded } from './planning';
 
 const radis = {
+  coldDays: 0,
   soakHours: 8,
   blackoutDays: 3,
   weightDays: 0,
@@ -51,15 +52,29 @@ describe('planHarvest', () => {
   });
 });
 
-describe('harvestDateFromStart', () => {
-  it('coriandre commencée le 23 décembre : récolte le 20 janvier', () => {
-    expect(harvestDateFromStart('2026-12-23', { soakHours: 7, blackoutDays: 7, weightDays: 0, lightDays: 20 })).toBe('2027-01-20');
+describe('froid avant semis', () => {
+  it('précède le trempage', () => {
+    const p = planHarvest('2027-03-10', 1000, { ...radis, coldDays: 2 });
+    expect(p).toMatchObject({ coldDate: '2027-02-27', soakDate: '2027-03-01', sowDate: '2027-03-02' });
   });
-  it('est l’inverse de planHarvest, avec ou sans trempage', () => {
-    for (const soakHours of [0, 8, 24, 36]) {
-      const params = { ...radis, soakHours, weightDays: 2 };
+  it('précède le semis d’une variété sans trempage', () => {
+    const p = planHarvest('2027-03-10', 1000, { ...radis, coldDays: 4, soakHours: 0 });
+    expect(p).toMatchObject({ coldDate: '2027-02-26', soakDate: null, sowDate: '2027-03-02' });
+  });
+  it('absent si la variété n’en a pas besoin', () => {
+    expect(planHarvest('2027-03-10', 1000, radis).coldDate).toBeNull();
+  });
+});
+
+describe('harvestDateFromStart', () => {
+  it('coriandre commencée le 23 décembre : 2 j de froid compris, récolte le 22 janvier', () => {
+    expect(harvestDateFromStart('2026-12-23', { coldDays: 2, soakHours: 7, blackoutDays: 7, weightDays: 0, lightDays: 20 })).toBe('2027-01-22');
+  });
+  it('est l’inverse de planHarvest, avec ou sans froid et trempage', () => {
+    for (const [coldDays, soakHours] of [[0, 0], [0, 8], [0, 24], [0, 36], [3, 0], [3, 8]] as const) {
+      const params = { ...radis, coldDays, soakHours, weightDays: 2 };
       const plan = planHarvest(harvestDateFromStart('2027-02-25', params), 1000, params);
-      expect(plan.soakDate ?? plan.sowDate).toBe('2027-02-25');
+      expect(firstStepDate(plan)).toBe('2027-02-25');
     }
   });
 });

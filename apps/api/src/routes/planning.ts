@@ -1,4 +1,4 @@
-import { addDays, demandByVariety, STAFF_ROLES, traysNeeded, uncoveredDemand, gramsPerUnit } from '@pousse/shared';
+import { addDays, demandByVariety, firstStepDate, planHarvest, STAFF_ROLES, traysNeeded, uncoveredDemand, gramsPerUnit } from '@pousse/shared';
 import { and, eq, gte, lte, ne, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
@@ -96,9 +96,7 @@ export async function planningRoutes(app: FastifyInstance) {
           const needed = traysNeeded(grams, v.expectedYieldGramsPerTray, v.reservePercent);
           const already = planned.find((p) => p.varietyId === varietyId && p.harvestDate === harvestDate)?.trays ?? 0;
           // Date de la première étape : trop tard si elle est déjà passée.
-          const lightDate = addDays(harvestDate, -v.lightDays);
-          const sowDate = addDays(lightDate, -(v.blackoutDays + v.weightDays));
-          const firstStep = v.soakHours > 0 ? addDays(sowDate, -Math.ceil(v.soakHours / 24)) : sowDate;
+          const firstStep = firstStepDate(planHarvest(harvestDate, 0, { ...v, yieldGramsPerTray: v.expectedYieldGramsPerTray }));
           out.push({
             harvestDate,
             varietyId,

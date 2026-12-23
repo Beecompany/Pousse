@@ -111,6 +111,7 @@
       "name": "Nom",
       "code": "Code lot",
       "seedGramsPerTray": "Semences (g/plateau)",
+      "coldDays": "Froid avant semis (j)",
       "soakHours": "Trempage (h)",
       "blackoutDays": "Obscurité (j)",
       "weightDays": "Sous poids (j)",
@@ -136,6 +137,9 @@
     "variety": "Variété",
     "harvestDate": "Date de récolte",
     "demand": "Quantité à livrer (g)",
+    "cold": "Mise au froid",
+    "coldFor_one": "{{count}} jour",
+    "coldFor_other": "{{count}} jours",
     "soak": "Trempage",
     "sow": "Semis",
     "light": "Mise en lumière",
@@ -179,6 +183,7 @@
     "to": "au"
   },
   "steps": {
+    "cold": "Mise au froid",
     "soak": "Trempage",
     "sow": "Semis",
     "light": "Mise en lumière",
@@ -940,6 +945,7 @@
   },
   "trayStatus": {
     "planned": "prévu",
+    "chilled": "au froid",
     "soaked": "trempé",
     "sown": "semé",
     "light": "en lumière",
@@ -1014,6 +1020,7 @@
     "columns": {
       "name": "Variété",
       "sheetDays": "Fiche : trempage / obscurité / total",
+      "coldDays": "Froid (j)",
       "soakHours": "Tremp. (h)",
       "blackoutDays": "Obsc. (j)",
       "lightDays": "Lumière (j)",

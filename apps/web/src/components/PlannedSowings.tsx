@@ -1,3 +1,4 @@
+import { firstStepDate } from '@pousse/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,6 +9,7 @@ import { errorText } from '../lib/sales';
 interface Sowing {
   id: string;
   variety: string;
+  coldDate: string | null;
   soakDate: string | null;
   sowDate: string;
   harvestDate: string;
@@ -48,7 +50,7 @@ export function PlannedSowings({ canEdit }: { canEdit: boolean }) {
             {rows.map((s) => (
               <tr key={s.id}>
                 <td>{s.variety}</td>
-                <td>{dateWithYear(s.soakDate ?? s.sowDate)}</td>
+                <td>{dateWithYear(firstStepDate(s))}</td>
                 <td>{dateWithYear(s.harvestDate)}</td>
                 <td className="num">{s.planned} / {s.trayCount}</td>
                 <td>

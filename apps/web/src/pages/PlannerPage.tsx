@@ -1,4 +1,4 @@
-import { harvestDateFromStart, planHarvest } from '@pousse/shared';
+import { firstStepDate, harvestDateFromStart, planHarvest } from '@pousse/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -36,6 +36,7 @@ export function PlannerPage({ canEdit }: { canEdit: boolean }) {
   const plan =
     variety && harvestDate && demand >= 0
       ? planHarvest(harvestDate, demand, {
+          coldDays: variety.coldDays,
           soakHours: variety.soakHours,
           blackoutDays: variety.blackoutDays,
           weightDays: variety.weightDays,
@@ -78,8 +79,9 @@ export function PlannerPage({ canEdit }: { canEdit: boolean }) {
       {plan && variety && (
         <div className="card">
           <h2>{t('planner.trays', { count: plan.trays })}</h2>
-          {(plan.soakDate ?? plan.sowDate) < today && <p className="error">{t('planner.late')}</p>}
+          {firstStepDate(plan) < today && <p className="error">{t('planner.late')}</p>}
           <ol className="timeline">
+            {plan.coldDate && <li><b>{t('planner.cold')}</b> {fmt(plan.coldDate)} ({t('planner.coldFor', { count: variety.coldDays })})</li>}
             <li><b>{t('planner.soak')}</b> {plan.soakDate ? `${fmt(plan.soakDate)} (${variety.soakHours} h)` : t('planner.noSoak')}</li>
             <li><b>{t('planner.sow')}</b> {fmt(plan.sowDate)}</li>
             <li><b>{t('planner.light')}</b> {fmt(plan.lightDate)}</li>

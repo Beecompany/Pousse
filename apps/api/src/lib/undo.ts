@@ -38,7 +38,7 @@ export async function undoLast(tx: Tx, tray: typeof trays.$inferSelect, userId: 
   const lastStep = STEPS.findLast((s) => rest.some((e) => e.step === s));
   const status: TrayStatus = lastStep ? statusAfter(lastStep) : 'planned';
   // Récolte ou perte annulée : le plateau reprend sa place ; sinon, la dernière place connue.
-  const shelfLevelId = status === 'planned' ? null : tray.status === 'harvested' || tray.status === 'lost' ? target.shelfLevelId : (rest.at(-1)?.shelfLevelId ?? null);
+  const shelfLevelId = status === 'planned' || status === 'chilled' ? null : tray.status === 'harvested' || tray.status === 'lost' ? target.shelfLevelId : (rest.at(-1)?.shelfLevelId ?? null);
   await tx
     .update(trays)
     .set({ status, shelfLevelId, lossCause: null, harvestWeightGrams: null, harvestLot: null, updatedAt: new Date() })

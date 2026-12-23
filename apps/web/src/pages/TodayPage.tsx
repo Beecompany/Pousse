@@ -25,7 +25,7 @@ interface CompleteResult {
   trayIds: string[];
 }
 
-const STEP_ART: Record<Step, ArtName> = { soak: 'seeds', sow: 'planner', light: 'shelves', harvest: 'preparation' };
+const STEP_ART: Record<Step, ArtName> = { cold: 'seeds', soak: 'seeds', sow: 'planner', light: 'shelves', harvest: 'preparation' };
 
 /** Dernière validation, affichée en haut : la tâche terminée disparaît de la liste. */
 interface Done {
@@ -134,7 +134,7 @@ function TaskCard({ task, onDone }: { task: Task; onDone: (r: CompleteResult) =>
         </label>
       )}
       <div className="actions">
-        {task.step === 'soak' || task.step === 'sow' ? (
+        {task.step === 'cold' || task.step === 'soak' || task.step === 'sow' ? (
           <a className="button secondary" href={`/api/sowings/${task.sowingId}/labels.pdf`} target="_blank" rel="noreferrer">
             {t('today.labels')}
           </a>

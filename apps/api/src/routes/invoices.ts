@@ -1,5 +1,7 @@
 import {
   billingMail,
+  type BillingSettings,
+  billingSettingsPatchSchema,
   billingSettingsSchema,
   creditNoteSchema,
   facturXml,
@@ -117,17 +119,26 @@ export async function invoiceRoutes(app: FastifyInstance) {
     }),
   );
 
+  const saveBilling = async (tenantId: string, data: Partial<BillingSettings>) => {
+    // Champ absent : inchangé (surtout l'IBAN, à ne jamais effacer par oubli).
+    const iban = data.iban === undefined ? undefined : data.iban ? data.iban.replace(/\s/g, '').toUpperCase() : null;
+    if (iban && !isValidIban(iban)) throw new HttpError(400, 'invalid_iban');
+    const set = { ...data, iban, ...(data.siren ? { siren: data.siren.replace(/\s/g, '') } : {}) };
+    if (Object.values(set).every((v) => v === undefined)) return;
+    await withTenant(app.db, tenantId, (tx) => tx.update(tenants).set(set).where(eq(tenants.id, tenantId)));
+  };
+
   app.put('/settings/billing', async (req) => {
     const body = billingSettingsSchema.safeParse(req.body);
     if (!body.success) throw new HttpError(400, 'invalid_input', { issues: body.error.issues });
-    const iban = body.data.iban ? body.data.iban.replace(/\s/g, '').toUpperCase() : null;
-    if (iban && !isValidIban(iban)) throw new HttpError(400, 'invalid_iban');
-    await withTenant(app.db, req.auth.tenantId, (tx) =>
-      tx
-        .update(tenants)
-        .set({ ...body.data, iban, ...(body.data.siren ? { siren: body.data.siren.replace(/\s/g, '') } : {}) })
-        .where(eq(tenants.id, req.auth.tenantId)),
-    );
+    await saveBilling(req.auth.tenantId, body.data);
+    return { ok: true };
+  });
+
+  app.patch('/settings/billing', async (req) => {
+    const body = billingSettingsPatchSchema.safeParse(req.body);
+    if (!body.success) throw new HttpError(400, 'invalid_input', { issues: body.error.issues });
+    await saveBilling(req.auth.tenantId, body.data);
     return { ok: true };
   });
 

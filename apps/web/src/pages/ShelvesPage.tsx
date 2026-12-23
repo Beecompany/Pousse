@@ -12,7 +12,7 @@ interface PlacedTray {
   harvestDate: string;
   placedAt: string | null;
 }
-interface Level {
+export interface Level {
   id: string;
   code: string;
   room: string;
@@ -148,7 +148,7 @@ function LevelRow({ level: l, canEdit }: { level: Level; canEdit: boolean }) {
   );
 }
 
-function RackForm({ onDone }: { onDone: () => void }) {
+export function RackForm({ onDone, defaults }: { onDone: () => void; defaults?: { room: string; rack: string; levels: number; capacity: number } }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [error, setError] = useState('');
@@ -173,10 +173,10 @@ function RackForm({ onDone }: { onDone: () => void }) {
   return (
     <form className="card grid-form" onSubmit={onSubmit}>
       <h2 className="wide">{t('shelves.add')}</h2>
-      <label>{t('shelves.room')}<input name="room" required maxLength={30} placeholder="CF2" /></label>
-      <label>{t('shelves.rack')}<input name="rack" required maxLength={30} placeholder="E1" /></label>
-      <label>{t('shelves.levels')}<input name="levels" type="number" min={1} max={12} defaultValue={6} required /></label>
-      <label>{t('shelves.capacity')}<input name="capacity" type="number" min={1} max={20} defaultValue={4} required /></label>
+      <label>{t('shelves.room')}<input name="room" required defaultValue={defaults?.room} maxLength={30} placeholder="CF2" /></label>
+      <label>{t('shelves.rack')}<input name="rack" required defaultValue={defaults?.rack} maxLength={30} placeholder="E1" /></label>
+      <label>{t('shelves.levels')}<input name="levels" type="number" min={1} max={12} defaultValue={defaults?.levels ?? 6} required /></label>
+      <label>{t('shelves.capacity')}<input name="capacity" type="number" min={1} max={20} defaultValue={defaults?.capacity ?? 4} required /></label>
       <p className="muted wide">{t('shelves.addHelp')}</p>
       {error && <p className="error wide">{error}</p>}
       <div className="actions wide">

@@ -18,6 +18,7 @@ import { PreparationPage } from './pages/PreparationPage';
 import { RoutesPage } from './pages/RoutesPage';
 import { ScanPage } from './pages/ScanPage';
 import { SeedCatalogPage } from './pages/SeedCatalogPage';
+import { SetupPage } from './pages/SetupPage';
 import { ShelvesPage } from './pages/ShelvesPage';
 import { IrrigationPage } from './pages/IrrigationPage';
 import { StockPage } from './pages/StockPage';
@@ -113,7 +114,7 @@ export function App() {
           </Routes>
         ) : (
         <Routes>
-          <Route path="/" element={role === 'driver' ? <DriverPage /> : <TodayPage name={me.data.name} />} />
+          <Route path="/" element={role === 'driver' ? <DriverPage /> : <TodayPage name={me.data.name} isOwner={isOwner} />} />
           <Route path="/varietes" element={<VarietiesPage canEdit={['owner', 'grower'].includes(me.data.role)} />} />
           <Route path="/semences" element={<SeedCatalogPage canEdit={['owner', 'grower'].includes(me.data.role)} currency={me.data.currency} />} />
           <Route path="/planificateur" element={<PlannerPage canEdit={['owner', 'grower'].includes(me.data.role)} />} />
@@ -135,6 +136,7 @@ export function App() {
           {isOwner && <Route path="/tableau-de-bord" element={<DashboardPage canEdit />} />}
           {isOwner && <Route path="/factures" element={<InvoicesPage canEdit />} />}
           {isOwner && <Route path="/parametres" element={<BillingSettingsPage selfId={me.data.userId} />} />}
+          {isOwner && <Route path="/configuration/:step?" element={<SetupPage me={me.data} />} />}
           <Route path="/compte" element={<AccountPage name={me.data.name} email={me.data.email} />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

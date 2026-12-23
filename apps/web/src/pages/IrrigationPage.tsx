@@ -45,7 +45,7 @@ interface IrrigationEvent {
   correctiveAction: string | null;
   acknowledgedByName?: string | null;
 }
-interface State {
+export interface State {
   controllers: Controller[];
   levels: LevelState[];
   alerts: IrrigationEvent[];
@@ -302,7 +302,7 @@ function TokenBox({ token }: { token: string }) {
   );
 }
 
-function ControllerForm({ controller: c, onDone }: { controller?: Controller; onDone?: () => void }) {
+export function ControllerForm({ controller: c, onDone }: { controller?: Controller; onDone?: () => void }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [open, setOpen] = useState(Boolean(c));

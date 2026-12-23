@@ -2,6 +2,7 @@ import { addDays, type Step } from '@pousse/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { SetupReminder } from '../components/SetupReminder';
 import { api } from '../lib/api';
 import { longDate, shortDate, todayIso } from '../lib/format';
 import { errorText } from '../lib/sales';
@@ -30,7 +31,7 @@ interface Done {
   at: number;
 }
 
-export function TodayPage({ name }: { name: string }) {
+export function TodayPage({ name, isOwner }: { name: string; isOwner: boolean }) {
   const { t } = useTranslation();
   const [date, setDate] = useState(todayIso);
   const tasks = useQuery({ queryKey: ['tasks', date], queryFn: () => api<{ tasks: Task[] }>(`/tasks?date=${date}`) });
@@ -40,6 +41,7 @@ export function TodayPage({ name }: { name: string }) {
   return (
     <section>
       <h1>{t('today.title', { name })}</h1>
+      {isOwner && <SetupReminder />}
       <div className="row">
         <h2>{t('today.tasksFor', { date: longDate(date) })}</h2>
         <div className="actions">

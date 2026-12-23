@@ -308,7 +308,7 @@ function MonthlyTable({ data }: { data: Month[] }) {
   );
 }
 
-function CostSettingsForm() {
+export function CostSettingsForm({ onSaved, submitLabel }: { onSaved?: () => void; submitLabel?: string }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const s = useQuery({
@@ -318,6 +318,7 @@ function CostSettingsForm() {
   const save = useMutation({
     mutationFn: (json: unknown) => api('/settings/costs', { method: 'PUT', json }),
     onSuccess: async () => {
+      onSaved?.();
       await qc.invalidateQueries({ queryKey: ['cost-settings'] });
       await qc.invalidateQueries({ queryKey: ['dashboard'] });
       await qc.invalidateQueries({ queryKey: ['dashboard-monthly'] });
@@ -341,7 +342,7 @@ function CostSettingsForm() {
       <label>{t('dashboard.monthlyOverhead')}<input name="overhead" type="number" step="10" min={0} defaultValue={s.data.monthlyOverhead} /></label>
       <p className="muted wide small">{t('dashboard.settingsHelp')}</p>
       <div className="actions wide">
-        <button disabled={save.isPending}>{t('common.save')}</button>
+        <button disabled={save.isPending}>{submitLabel ?? t('common.save')}</button>
         {save.isError && <span className="error">{errorText(t, save.error)}</span>}
       </div>
     </form>

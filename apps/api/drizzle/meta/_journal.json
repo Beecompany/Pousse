@@ -120,6 +120,13 @@
       "when": 1798009605757,
       "tag": "0016_envoi_emails",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798032908007,
+      "tag": "0017_configuration_guidee",
+      "breakpoints": true
     }
   ]
 }

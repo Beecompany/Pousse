@@ -101,7 +101,7 @@ export function CatalogPage({ canEdit }: { canEdit: boolean }) {
   );
 }
 
-function ProductForm({ product, onDone }: { product: Product | null; onDone: () => void }) {
+export function ProductForm({ product, vatRate = 2.6, onDone }: { product: Product | null; vatRate?: number; onDone: () => void }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const varieties = useVarieties();
@@ -110,7 +110,7 @@ function ProductForm({ product, onDone }: { product: Product | null; onDone: () 
     sku: product?.sku ?? '',
     unit: (product?.unit ?? 'box') as ProductUnit,
     netGrams: product?.netGrams ?? 50,
-    vatRate: product?.vatRate ?? 2.6,
+    vatRate: product?.vatRate ?? vatRate,
     description: product?.description ?? '',
     active: product?.active ?? true,
     packagingItemId: product?.packagingItemId ?? '',
@@ -176,11 +176,11 @@ function ProductForm({ product, onDone }: { product: Product | null; onDone: () 
   );
 }
 
-function PriceListForm({ list, onDone }: { list: PriceList | null; onDone: () => void }) {
+export function PriceListForm({ list, defaultName = '', onDone }: { list: PriceList | null; defaultName?: string; onDone: () => void }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const products = useProducts();
-  const [name, setName] = useState(list?.name ?? '');
+  const [name, setName] = useState(list?.name ?? defaultName);
   const [prices, setPrices] = useState<Record<string, string>>(
     Object.fromEntries((list?.prices ?? []).map((p) => [p.productId, String(p.unitPrice)])),
   );

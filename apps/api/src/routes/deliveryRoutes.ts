@@ -164,6 +164,15 @@ export async function deliveryRouteRoutes(app: FastifyInstance) {
     return { ok: true };
   });
 
+  /** Position de l'adresse de la ferme, proposée comme dépôt (rien n'est enregistré). */
+  app.post('/settings/routes/locate', { preHandler: ownerOnly }, async (req) => {
+    const { party } = await withTenant(app.db, req.auth.tenantId, farmOf);
+    if (!party.address || !party.city) throw new HttpError(422, 'farm_address_missing');
+    const point = await geocode(party.address, party.postalCode, party.city, party.country, app.fetchFn).catch(() => null);
+    if (!point) throw new HttpError(422, 'geocode_failed');
+    return point;
+  });
+
   /** Localise l'adresse de livraison d'un client (geo.admin.ch ou BAN). */
   app.post<{ Params: { id: string } }>('/customers/:id/geocode', { preHandler: ownerOnly }, async (req) => {
     const c = await withTenant(app.db, req.auth.tenantId, async (tx) => {

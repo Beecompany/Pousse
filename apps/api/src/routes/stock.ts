@@ -7,6 +7,7 @@ import {
   type Role,
   seedThresholdSchema,
   STAFF_ROLES,
+  stockItemCreateSchema,
   stockItemInputSchema,
   stockLevel,
 } from '@pousse/shared';
@@ -124,10 +125,17 @@ export async function stockRoutes(app: FastifyInstance) {
 
   app.post('/stock/items', async (req, reply) => {
     if (!canManageCatalog(req.auth.role)) throw new HttpError(403, 'forbidden');
-    const body = stockItemInputSchema.safeParse(req.body);
+    const body = stockItemCreateSchema.safeParse(req.body);
     if (!body.success) throw new HttpError(400, 'invalid_input', { issues: body.error.issues });
+    const { initialQuantity, ...item } = body.data;
     try {
-      const [row] = await withTenant(app.db, req.auth.tenantId, (tx) => tx.insert(stockItems).values(body.data).returning());
+      const row = await withTenant(app.db, req.auth.tenantId, async (tx) => {
+        const [created] = await tx.insert(stockItems).values(item).returning();
+        if (initialQuantity > 0) {
+          await tx.insert(stockMovements).values({ itemId: created!.id, quantity: initialQuantity, reason: 'inventory', userId: req.auth.userId });
+        }
+        return created;
+      });
       return reply.code(201).send(row);
     } catch (e) {
       if (isUniqueViolation(e)) throw new HttpError(409, 'duplicate_name');

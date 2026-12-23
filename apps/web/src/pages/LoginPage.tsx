@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
+import { Art } from '../components/illustrations';
 import { api, ApiError } from '../lib/api';
 
 export function LoginPage() {
@@ -28,13 +29,20 @@ export function LoginPage() {
   }
 
   return (
-    <form className="card login" onSubmit={onSubmit}>
-      <img src="/icon.svg" alt="" width={56} height={56} />
-      <h1>{t('login.title')}</h1>
-      <label>{t('login.email')}<input name="email" type="email" autoComplete="username" required /></label>
-      <label>{t('login.password')}<input name="password" type="password" autoComplete="current-password" required minLength={8} /></label>
-      {error && <p className="error">{error}</p>}
-      <button disabled={busy}>{t('login.submit')}</button>
-    </form>
+    <div className="login-page hue-culture">
+      <form className="card login" onSubmit={onSubmit}>
+        <Art name="shelves" />
+        <div className="login-body">
+          <div className="login-head">
+            <img src="/icon.svg" alt="" width={44} height={44} />
+            <h1>{t('login.title')}</h1>
+          </div>
+          <label>{t('login.email')}<input name="email" type="email" autoComplete="username" required /></label>
+          <label>{t('login.password')}<input name="password" type="password" autoComplete="current-password" required minLength={8} /></label>
+          {error && <p className="error">{error}</p>}
+          <button disabled={busy}>{t('login.submit')}</button>
+        </div>
+      </form>
+    </div>
   );
 }

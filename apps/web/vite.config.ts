@@ -12,12 +12,14 @@ export default defineConfig({
         short_name: 'Pousse',
         description: 'Production, commandes et facturation de micropousses',
         lang: 'fr',
-        theme_color: '#2f6b3a',
-        background_color: '#f6f8f4',
+        theme_color: '#101216',
+        background_color: '#101216',
         display: 'standalone',
         icons: [{ src: '/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }],
       },
       workbox: {
+        // Polices comprises : l'interface reste la même hors ligne.
+        globPatterns: ['**/*.{js,css,html,svg,woff2}'],
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           {

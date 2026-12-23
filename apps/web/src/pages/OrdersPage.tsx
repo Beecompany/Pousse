@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { type EditableLine, LinesEditor, validLines } from '../components/LinesEditor';
+import { Kpi, Kpis, orderTone, Pill } from '../components/ui';
 import { api } from '../lib/api';
 import { longDate, todayIso } from '../lib/format';
 import { chf, errorText, type Order, useCustomers, useProducts } from '../lib/sales';
@@ -25,18 +26,30 @@ export function OrdersPage({ canEdit }: { canEdit: boolean }) {
   const byDate = new Map<string, Order[]>();
   for (const o of orders.data ?? []) byDate.set(o.deliveryDate, [...(byDate.get(o.deliveryDate) ?? []), o]);
 
+  const live = orders.data?.filter((o) => o.status !== 'cancelled') ?? [];
+  const out = live.filter((o) => ['delivered', 'invoiced'].includes(o.status)).length;
+
   return (
     <section>
       <div className="row">
         <h1>{t('orders.title')}</h1>
         <div className="actions">
-          <button className="secondary" onClick={() => setFrom(addDays(from, -7))} aria-label={t('orders.prevWeek')}>←</button>
-          <span className="muted">{t('common.from')} {longDate(from)} {t('common.to')} {longDate(to)}</span>
-          <button className="secondary" onClick={() => setFrom(addDays(from, 7))} aria-label={t('orders.nextWeek')}>→</button>
+          <div className="stepper">
+            <button className="secondary" onClick={() => setFrom(addDays(from, -7))} aria-label={t('orders.prevWeek')}>←</button>
+            <span className="muted">{t('common.from')} {longDate(from)} {t('common.to')} {longDate(to)}</span>
+            <button className="secondary" onClick={() => setFrom(addDays(from, 7))} aria-label={t('orders.nextWeek')}>→</button>
+          </div>
           {canEdit && !editing && <button onClick={() => setEditing('new')}>{t('orders.new')}</button>}
         </div>
       </div>
       {editing && <OrderForm order={editing === 'new' ? null : editing} onDone={() => setEditing(null)} />}
+      {live.length > 0 && (
+        <Kpis>
+          <Kpi label={t('orders.kpiOrders')} value={live.length} sub={t('orders.kpiCustomers', { count: new Set(live.map((o) => o.customer)).size })} />
+          <Kpi label={t('orders.kpiTotal')} value={chf(live.reduce((s, o) => s + o.totalExclVat, 0))} sub={t('orders.kpiExclVat')} />
+          <Kpi label={t('orders.kpiDelivered')} value={<>{out} <small>/ {live.length}</small></>} meter={out / live.length} />
+        </Kpis>
+      )}
       {orders.isLoading && <p>{t('common.loading')}</p>}
       {orders.data?.length === 0 && <p className="muted">{t('orders.empty')}</p>}
       {[...byDate.entries()].map(([date, list]) => {
@@ -64,7 +77,7 @@ export function OrdersPage({ canEdit }: { canEdit: boolean }) {
                       <td>{o.customer}</td>
                       <td className="wrap">{o.lines?.map((l) => `${l.quantity} × ${l.product}`).join(', ')}</td>
                       <td>{t(`orderSource.${o.source}`)}</td>
-                      <td>{t(`orderStatus.${o.status}`)}</td>
+                      <td><Pill tone={orderTone(o.status)}>{t(`orderStatus.${o.status}`)}</Pill></td>
                       <td className="num">{chf(o.totalExclVat)}</td>
                       {canEdit && (
                         <td>{['draft', 'confirmed'].includes(o.status) && <button className="link" onClick={() => setEditing(o)}>{t('common.edit')}</button>}</td>
@@ -162,7 +175,7 @@ function RecurringSection({ canEdit }: { canEdit: boolean }) {
 
   return (
     <>
-      <div className="row" style={{ marginTop: '2rem' }}>
+      <div className="row" style={{ marginTop: '2.25rem' }}>
         <h2>{t('orders.recurringTitle')}</h2>
         {canEdit && !editing && <button className="secondary" onClick={() => setEditing('new')}>{t('orders.newRecurring')}</button>}
       </div>

@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DeliveryProof } from '../components/DeliveryProof';
+import { Kpi, Kpis, orderTone, Pill } from '../components/ui';
 import { api } from '../lib/api';
 import { openPdf, type Preparation, usePreparation } from '../lib/billing';
 import { longDate, shortDate, todayIso } from '../lib/format';
@@ -15,12 +16,16 @@ export function PreparationPage({ canEdit }: { canEdit: boolean }) {
   const { t } = useTranslation();
   const [date, setDate] = useState(todayIso());
   const prep = usePreparation(date);
+  const orders = prep.data?.orders ?? [];
+  const ready = orders.filter((o) => o.status !== 'confirmed').length;
+  const grams = prep.data?.harvest.reduce((s, h) => s + h.grams, 0) ?? 0;
+  const trays = prep.data?.harvest.reduce((s, h) => s + h.trays, 0) ?? 0;
 
   return (
     <section>
       <div className="row">
         <h1>{t('prep.title')}</h1>
-        <div className="actions">
+        <div className="stepper">
           <button className="secondary" onClick={() => setDate(addDays(date, -1))}>‹</button>
           <input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} />
           <button className="secondary" onClick={() => setDate(addDays(date, 1))}>›</button>
@@ -31,6 +36,13 @@ export function PreparationPage({ canEdit }: { canEdit: boolean }) {
       {prep.isError && <p className="error">{t('common.error')}</p>}
       {prep.data && (
         <>
+          {orders.length > 0 && (
+            <Kpis>
+              <Kpi label={t('prep.kpiReady')} value={<>{ready} <small>/ {orders.length}</small></>} meter={ready / orders.length} />
+              <Kpi label={t('prep.kpiHarvest')} value={`${(grams / 1000).toLocaleString('fr-CH', { maximumFractionDigits: 1 })} kg`} sub={t('today.trays', { count: trays })} />
+              <Kpi label={t('prep.kpiVarieties')} value={prep.data.harvest.length} />
+            </Kpis>
+          )}
           <h2>{t('prep.harvest', { date: longDate(prep.data.harvestDate) })}</h2>
           {prep.data.harvest.length === 0 ? (
             <p className="muted">{t('prep.nothing')}</p>
@@ -96,7 +108,7 @@ function PrepCard({ order, canEdit }: { order: PrepOrder; canEdit: boolean }) {
           {order.zone && <span className="badge">{order.zone}</span>}
           {order.deliveryWindow && <span className="muted"> · {order.deliveryWindow}</span>}
         </div>
-        <span className={`badge status-${order.status}`}>{t(`orderStatus.${order.status}`)}</span>
+        <Pill tone={orderTone(order.status)}>{t(`orderStatus.${order.status}`)}</Pill>
       </div>
       <table>
         <thead>

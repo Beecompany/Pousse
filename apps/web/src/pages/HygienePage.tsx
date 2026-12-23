@@ -2,6 +2,7 @@ import { addDays, CHECK_FREQUENCIES, type CheckFrequency, SENSOR_KINDS, type Sen
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Gauge } from '../components/ui';
 import { api } from '../lib/api';
 import { longDate, todayIso } from '../lib/format';
 import { errorText } from '../lib/sales';
@@ -139,6 +140,9 @@ function SensorCard({ sensor: s, isOwner }: { sensor: Sensor; isOwner: boolean }
   const { t } = useTranslation();
   const [edit, setEdit] = useState(false);
   const unit = s.kind === 'temperature' ? '°C' : '%';
+  // Le cadran déborde des limites admises de la moitié de la plage, pour montrer un dépassement.
+  const [lo, hi] = [s.minValue ?? (s.kind === 'temperature' ? 0 : 20), s.maxValue ?? (s.kind === 'temperature' ? 30 : 90)];
+  const margin = Math.max(1, (hi - lo) / 2);
   if (edit) return <SensorForm sensor={s} onDone={() => setEdit(false)} />;
   return (
     <div className={`card sensor state-${s.state}`}>
@@ -146,7 +150,7 @@ function SensorCard({ sensor: s, isOwner }: { sensor: Sensor; isOwner: boolean }
         <strong>{s.name}</strong>
         <span className={`level level-${s.state === 'ok' ? 'ok' : 'short'}`}>{t(`hygiene.state.${s.state}`)}</span>
       </div>
-      <div className="big-value">{s.lastValue !== null ? `${s.lastValue.toFixed(1)} ${unit}` : '–'}</div>
+      <Gauge label={s.name} value={s.lastValue} min={lo - margin} max={hi + margin} band={[lo, hi]} text={s.lastValue !== null ? `${s.lastValue.toFixed(1)} ${unit}` : '–'} tone={s.state === 'ok' ? 'ok' : 'bad'} />
       <p className="muted small">
         {t('hygiene.range', { min: s.minValue ?? '–', max: s.maxValue ?? '–', unit })}
         {s.lastAt && ` · ${time(s.lastAt)}`}

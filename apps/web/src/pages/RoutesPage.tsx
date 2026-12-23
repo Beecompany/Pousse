@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DeliveryProof } from '../components/DeliveryProof';
+import { Kpi, Kpis, orderTone, Pill } from '../components/ui';
 import { api } from '../lib/api';
 import { longDate, todayIso } from '../lib/format';
 import { type DeliveryRoute, type RoutesDay, type Stop, useRoutes, useRouteSettings } from '../lib/routes';
@@ -23,7 +24,7 @@ export function RoutesPage({ canEdit }: { canEdit: boolean }) {
     <section>
       <div className="row">
         <h1>{t('routes.title')}</h1>
-        <div className="actions">
+        <div className="stepper">
           <button className="secondary" onClick={() => setDate(addDays(date, -1))}>‹</button>
           <input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} />
           <button className="secondary" onClick={() => setDate(addDays(date, 1))}>›</button>
@@ -34,6 +35,13 @@ export function RoutesPage({ canEdit }: { canEdit: boolean }) {
       {day.isLoading && <p>{t('common.loading')}</p>}
       {day.data && (
         <>
+          {day.data.routes.length > 0 && (
+            <Kpis>
+              <Kpi label={t('routes.kpiRoutes')} value={day.data.routes.length} />
+              <Kpi label={t('routes.kpiStops')} value={day.data.routes.reduce((s, r) => s + r.stops.length, 0)} />
+              <Kpi label={t('routes.kpiUnrouted')} value={day.data.unrouted.length} tone={day.data.unrouted.length ? 'warn' : 'ok'} />
+            </Kpis>
+          )}
           {day.data.unrouted.length > 0 && (
             <div className="card pending">
               <div className="row">
@@ -138,44 +146,46 @@ function RouteCard({ route, day, canEdit }: { route: DeliveryRoute; day: RoutesD
           </label>
         </div>
       )}
-      <table>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>{t('routes.eta')}</th>
-            <th>{t('orders.customer')}</th>
-            <th>{t('routes.address')}</th>
-            <th>{t('routes.window')}</th>
-            <th>{t('orders.status')}</th>
-            {canEdit && <th />}
-          </tr>
-        </thead>
-        <tbody>
-          {route.stops.map((s, i) => (
-            <tr key={s.id}>
-              <td>{s.stopPosition}</td>
-              <td className={s.late ? 'late' : ''}>{s.eta ?? '–'}</td>
-              <td>{s.customer}</td>
-              <td>
-                {s.address}, {s.postalCode} {s.city}
-                {s.lat === null && <span className="late"> · {t('routes.noCoords')}</span>}
-              </td>
-              <td>{s.deliveryWindow ?? '–'}</td>
-              <td>
-                {t(`orderStatus.${s.status}`)}
-                {s.proof && <DeliveryProof orderId={s.id} recipient={s.proof.recipient} />}
-              </td>
-              {canEdit && (
-                <td className="nowrap">
-                  <button className="link" disabled={i === 0} onClick={() => move(i, -1)} aria-label={t('routes.up')}>↑</button>
-                  <button className="link" disabled={i === route.stops.length - 1} onClick={() => move(i, 1)} aria-label={t('routes.down')}>↓</button>
-                  <button className="link" onClick={() => without(s.id)} aria-label={t('routes.remove')}>✕</button>
-                </td>
-              )}
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>{t('routes.eta')}</th>
+              <th>{t('orders.customer')}</th>
+              <th>{t('routes.address')}</th>
+              <th>{t('routes.window')}</th>
+              <th>{t('orders.status')}</th>
+              {canEdit && <th />}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {route.stops.map((s, i) => (
+              <tr key={s.id}>
+                <td>{s.stopPosition}</td>
+                <td className={s.late ? 'late' : ''}>{s.eta ?? '–'}</td>
+                <td>{s.customer}</td>
+                <td>
+                  {s.address}, {s.postalCode} {s.city}
+                  {s.lat === null && <span className="late"> · {t('routes.noCoords')}</span>}
+                </td>
+                <td>{s.deliveryWindow ?? '–'}</td>
+                <td>
+                  <Pill tone={orderTone(s.status)}>{t(`orderStatus.${s.status}`)}</Pill>
+                  {s.proof && <DeliveryProof orderId={s.id} recipient={s.proof.recipient} />}
+                </td>
+                {canEdit && (
+                  <td className="nowrap">
+                    <button className="link" disabled={i === 0} onClick={() => move(i, -1)} aria-label={t('routes.up')}>↑</button>
+                    <button className="link" disabled={i === route.stops.length - 1} onClick={() => move(i, 1)} aria-label={t('routes.down')}>↓</button>
+                    <button className="link" onClick={() => without(s.id)} aria-label={t('routes.remove')}>✕</button>
+                  </td>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       {update.isError && <p className="error">{errorText(t, update.error)}</p>}
     </div>
   );

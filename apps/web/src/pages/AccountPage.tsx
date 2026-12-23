@@ -2,11 +2,13 @@ import { useMutation } from '@tanstack/react-query';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../lib/api';
+import { useLogout } from '../lib/auth';
 import { errorText } from '../lib/sales';
 
 /** Mon compte : changement de mot de passe (ferme les autres sessions). */
 export function AccountPage({ name, email }: { name: string; email: string }) {
   const { t } = useTranslation();
+  const logout = useLogout();
   const save = useMutation({ mutationFn: (json: unknown) => api('/auth/password', { method: 'POST', json }) });
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -22,7 +24,10 @@ export function AccountPage({ name, email }: { name: string; email: string }) {
   }
   return (
     <section>
-      <h1>{t('account.title')}</h1>
+      <div className="row">
+        <h1>{t('account.title')}</h1>
+        <button className="secondary" onClick={() => void logout()}>{t('nav.logout')}</button>
+      </div>
       <p className="muted">{name} · {email}</p>
       <form className="card grid-form" onSubmit={onSubmit}>
         <h2 className="wide">{t('account.password')}</h2>

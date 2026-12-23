@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { orderTone, Pill } from '../components/ui';
 import { api } from '../lib/api';
 import { dateWithYear } from '../lib/format';
 import { errorText } from '../lib/sales';
@@ -99,7 +100,7 @@ export function TracePage() {
                       <td className="num">{x.quantity}</td>
                       <td>{x.lots.join(', ')}</td>
                       <td>{x.deliveryNoteNumber ?? x.number}</td>
-                      <td>{t(`orderStatus.${x.status}`)}</td>
+                      <td><Pill tone={orderTone(x.status)}>{t(`orderStatus.${x.status}`)}</Pill></td>
                     </tr>
                   ))}
                 </tbody>

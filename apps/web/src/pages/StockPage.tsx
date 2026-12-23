@@ -2,6 +2,7 @@ import { STOCK_KINDS, STOCK_UNITS, type StockKind, type StockUnit } from '@pouss
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Kpi, Kpis } from '../components/ui';
 import { api, ApiError } from '../lib/api';
 import { dateWithYear, todayIso } from '../lib/format';
 import { qty, type SeedLot, type StockItem, useSeedLots, useStock } from '../lib/stock';
@@ -30,6 +31,13 @@ export function StockPage({ canEdit, canMove }: { canEdit: boolean; canMove: boo
       </div>
       {stock.isLoading && <p>{t('common.loading')}</p>}
       {stock.isError && <p className="error">{t('common.error')}</p>}
+      {stock.data && (
+        <Kpis>
+          <Kpi label={t('stock.kpiAlerts')} value={alerts.length} tone={alerts.length ? 'warn' : 'ok'} sub={t('stock.kpiOf', { count: stock.data.items.filter((i) => i.active).length })} />
+          <Kpi label={t('stock.kpiPlanned')} value={stock.data.plannedTrays} sub={t('stock.kpiDays', { days })} />
+          <Kpi label={t('stock.kpiLots')} value={lots.data?.length ?? '–'} />
+        </Kpis>
+      )}
       {alerts.length > 0 && (
         <div className="card alert-box">
           <strong>{t('stock.alerts', { count: alerts.length })}</strong>
@@ -48,7 +56,6 @@ export function StockPage({ canEdit, canMove }: { canEdit: boolean; canMove: boo
           </ul>
         </div>
       )}
-      {stock.data && <p className="muted">{t('stock.forecast', { days, trays: stock.data.plannedTrays })}</p>}
       {adding === 'item' && <ItemForm onDone={() => setAdding(null)} />}
       {adding !== null && typeof adding === 'object' && <ItemForm key={adding.id} item={adding} onDone={() => setAdding(null)} />}
       {adding === 'lot' && <SeedLotForm onDone={() => setAdding(null)} />}

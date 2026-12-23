@@ -23,7 +23,47 @@
     "driver": "Livraisons",
     "hygiene": "Hygiène",
     "dashboard": "Tableau de bord",
-    "trace": "Traçabilité"
+    "trace": "Traçabilité",
+    "seeds": "Catalogue de semences",
+    "setup": "Configuration guidée"
+  },
+  "menu": {
+    "main": "Menu principal",
+    "open": "Menu",
+    "skip": "Aller au contenu",
+    "logout": "Quitter",
+    "account": "Mon compte ({{name}})",
+    "light": "Passer en thème clair",
+    "dark": "Passer en thème sombre",
+    "sections": {
+      "culture": "Culture",
+      "stockQuality": "Stocks et qualité",
+      "sales": "Ventes",
+      "shipping": "Expédition",
+      "manage": "Pilotage"
+    },
+    "items": {
+      "today": "Les tâches du jour, étape par étape",
+      "scan": "Enregistrer une étape sur les plateaux",
+      "planner": "Quoi semer, et quand, pour livrer à temps",
+      "shelves": "Les plateaux en place, niveau par niveau",
+      "irrigation": "L'eau de chaque niveau, automatique ou à la main",
+      "varieties": "Les paramètres de culture de chaque variété",
+      "seeds": "Les fiches et les prix du fournisseur",
+      "stock": "Semences, substrat et emballages",
+      "hygiene": "Contrôles, capteurs et registre",
+      "trace": "D'un lot jusqu'aux clients livrés",
+      "orders": "La semaine, et les commandes récurrentes",
+      "customers": "Restaurants, épiceries et accès au portail",
+      "catalog": "Produits, mélanges et grilles de prix",
+      "invoices": "Factures, paiements et rappels",
+      "preparation": "Récolter, conditionner et étiqueter",
+      "routes": "L'ordre des arrêts et les livreurs",
+      "driver": "Les arrêts du jour, avec signature et photo",
+      "dashboard": "Chiffre d'affaires, coûts et marges",
+      "settings": "Ferme, paiements, équipe et connexions",
+      "setup": "Préparer la ferme, une étape à la fois"
+    }
   },
   "login": {
     "title": "Connexion",
@@ -50,7 +90,12 @@
     "lot": "Lot de récolte : {{lot}}",
     "undo": "Annuler cette saisie",
     "undone_one": "{{count}} plateau remis à son état précédent.",
-    "undone_other": "{{count}} plateaux remis à leur état précédent."
+    "undone_other": "{{count}} plateaux remis à leur état précédent.",
+    "kpiTrays_one": "plateau",
+    "kpiTrays_other": "plateaux",
+    "kpiLate": "En retard",
+    "kpiOf_one": "sur {{count}} tâche",
+    "kpiOf_other": "sur {{count}} tâches"
   },
   "varieties": {
     "title": "Variétés et paramètres de culture",
@@ -196,7 +241,6 @@
     "title": "Stocks",
     "alerts_one": "{{count}} article à commander",
     "alerts_other": "{{count}} articles à commander",
-    "forecast": "Consommation prévue : plateaux à semer d'ici {{days}} jours ({{trays}} plateaux).",
     "consumables": "Consommables",
     "seeds": "Semences par lot",
     "cols": {
@@ -270,7 +314,13 @@
     "cost": "Prix",
     "editCost": "Modifier le prix",
     "setCost": "Saisir",
-    "editThreshold": "Modifier le seuil d'alerte"
+    "editThreshold": "Modifier le seuil d'alerte",
+    "kpiAlerts": "Articles à commander",
+    "kpiOf_one": "sur {{count}} article",
+    "kpiOf_other": "sur {{count}} articles",
+    "kpiPlanned": "Plateaux à semer",
+    "kpiDays": "dans les {{days}} prochains jours",
+    "kpiLots": "Lots de semences"
   },
   "weekdays": {
     "1": "lundi",
@@ -388,7 +438,13 @@
     "noRecurring": "Aucun récurrent.",
     "prevWeek": "Semaine précédente",
     "nextWeek": "Semaine suivante",
-    "dayTotal": "{{count}} commande(s), {{total}}"
+    "dayTotal": "{{count}} commande(s), {{total}}",
+    "kpiOrders": "Commandes de la semaine",
+    "kpiCustomers_one": "{{count}} client",
+    "kpiCustomers_other": "{{count}} clients",
+    "kpiTotal": "Montant de la semaine",
+    "kpiExclVat": "hors TVA",
+    "kpiDelivered": "Livrées"
   },
   "customers": {
     "title": "Clients",
@@ -528,7 +584,10 @@
     "lotOf": "Lot {{variety}} :",
     "harvestedOn": "récolté le {{date}}",
     "noHarvest": "récolte pas encore enregistrée. Le lot prévu {{lot}} sera imprimé : enregistrez la récolte avant de préparer.",
-    "unconfirmed": "Le lot imprimé ne correspond à aucune récolte : corrigez la préparation et réimprimez les étiquettes."
+    "unconfirmed": "Le lot imprimé ne correspond à aucune récolte : corrigez la préparation et réimprimez les étiquettes.",
+    "kpiReady": "Commandes préparées",
+    "kpiHarvest": "À récolter",
+    "kpiVarieties": "Variétés"
   },
   "billing": {
     "title": "Factures",
@@ -544,7 +603,6 @@
     "created": "{{count}} facture(s) créée(s).",
     "runHelp": "Facture les commandes livrées : une facture par livraison pour les clients « par livraison », une facture groupée pour les clients « mensuelle ».",
     "empty": "Aucune facture.",
-    "outstanding": "Reste à encaisser : {{amount}}",
     "number": "N°",
     "date": "Date",
     "due": "Échéance",
@@ -590,7 +648,11 @@
     "exportFec": "Écritures FEC (France)",
     "facturx": "XML Factur-X",
     "reverse": "Annuler ce paiement",
-    "reversal": "annulation"
+    "reversal": "annulation",
+    "kpiDue": "Reste à encaisser",
+    "kpiOverdue": "Dont en retard",
+    "kpiInvoices_one": "{{count}} facture",
+    "kpiInvoices_other": "{{count}} factures"
   },
   "settings": {
     "title": "Paramètres",
@@ -651,7 +713,10 @@
     "lat": "Latitude du dépôt",
     "lng": "Longitude du dépôt",
     "defaultStart": "Heure de départ par défaut",
-    "depotHelp": "Coordonnées de la ferme (clic droit sur la carte dans map.geo.admin.ch ou Google Maps). Les distances sont estimées (vol d'oiseau × 1,35, 45 km/h, 6 min par arrêt)."
+    "depotHelp": "Coordonnées de la ferme (clic droit sur la carte dans map.geo.admin.ch ou Google Maps). Les distances sont estimées (vol d'oiseau × 1,35, 45 km/h, 6 min par arrêt).",
+    "kpiRoutes": "Tournées",
+    "kpiStops": "Arrêts",
+    "kpiUnrouted": "Commandes sans tournée"
   },
   "driver": {
     "title": "Mes livraisons",
@@ -807,7 +872,8 @@
     "uncosted": "Marge surestimée : aucun plateau récolté ces 90 derniers jours pour {{items}}, leur coût de revient est inconnu.",
     "estimated": "Coût de revient de {{items}} : moyenne des 90 derniers jours (pas de récolte sur la période).",
     "noProduction": "Aucun plateau semé ni récolté sur la période.",
-    "lost": "Perdus"
+    "lost": "Perdus",
+    "goal": "de l'objectif de CA"
   },
   "claude": {
     "title": "Accès de Claude (MCP)",
@@ -880,7 +946,7 @@
   "shelves": {
     "title": "Étagères et emplacements",
     "intro": "Chaque niveau d'étagère porte une étiquette QR. À la mise en lumière, scannez le niveau puis les plateaux qu'on y pose. Le niveau se libère à la récolte. Ces emplacements serviront à l'arrosage automatique par niveau.",
-    "occupancy": "{{used}} plateaux en place sur {{places}} places.",
+    "occupancy": "sur {{places}} places",
     "allLabels": "Toutes les étiquettes",
     "labels": "Étiquettes",
     "add": "Nouvelle étagère",
@@ -902,7 +968,14 @@
       "trays": "Plateaux",
       "content": "Contenu",
       "nextHarvest": "Prochaine récolte"
-    }
+    },
+    "kpiOccupancy": "Taux d'occupation",
+    "kpiOccupied": "places occupées",
+    "kpiTrays": "Plateaux en place",
+    "kpiFree": "Places libres",
+    "kpiLevels_one": "sur {{count}} niveau actif",
+    "kpiLevels_other": "sur {{count}} niveaux actifs",
+    "kpiNext": "Prochaine récolte"
   },
   "seedCatalog": {
     "title": "Catalogue de semences",
@@ -1015,7 +1088,11 @@
     "retireHelp_other": "{{count}} niveaux seront débranchés de cette carte, et leur arrosage automatique s'arrêtera. Coupez aussi l'alimentation de la carte : sans cela, elle continue avec son dernier programme (48 heures au plus). Le journal est conservé.",
     "retireConfirm": "Retirer et débrancher",
     "retired": "Cartes retirées",
-    "restore": "Remettre en service"
+    "restore": "Remettre en service",
+    "kpiWired": "Niveaux câblés",
+    "kpiNext": "Prochain arrosage",
+    "kpiControllers": "Cartes en ligne",
+    "kpiAlerts": "Alertes"
   },
   "trace": {
     "title": "Traçabilité et rappel",

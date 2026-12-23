@@ -6,7 +6,7 @@ const paths = (role: string) => navFor(role).flatMap((s) => s.items.map((i) => i
 
 describe('menu', () => {
   it('donne à chaque rôle ses écrans, et rien de plus', () => {
-    expect(paths('owner')).toHaveLength(20);
+    expect(paths('owner')).toHaveLength(21);
     const ownerOnly = ['/factures', '/tableau-de-bord', '/parametres', '/configuration'];
     for (const role of ['grower', 'packer']) expect(paths(role)).toEqual(paths('owner').filter((p) => !ownerOnly.includes(p)));
     expect(paths('driver')).toEqual(['/', '/preparation', '/scanner']);

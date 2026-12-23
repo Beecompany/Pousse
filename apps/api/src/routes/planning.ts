@@ -1,11 +1,29 @@
-import { addDays, demandByVariety, firstStepDate, planHarvest, STAFF_ROLES, traysNeeded, uncoveredDemand, gramsPerUnit } from '@pousse/shared';
-import { and, eq, gte, lte, ne, sql } from 'drizzle-orm';
+import {
+  addDays,
+  canManageCatalog,
+  demandByVariety,
+  firstStepDate,
+  gramsPerUnit,
+  isPendingFor,
+  planHarvest,
+  STAFF_ROLES,
+  type Step,
+  STEPS,
+  type TrayStatus,
+  traysNeeded,
+  uncoveredDemand,
+  workloadOverrides,
+  workloadSettings,
+  workloadSettingsSchema,
+} from '@pousse/shared';
+import { and, asc, eq, gte, inArray, lte, ne, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { withTenant } from '../db/client';
 import { orderLines, orders, productComponents, products, sowings, tenants, trays, varieties } from '../db/schema';
 import { todayIso } from '../lib/dates';
 import { HttpError } from '../lib/errors';
+import { farmOf } from '../lib/farm';
 import { generateRecurringOrders } from '../lib/recurring';
 import { createSowing } from '../lib/sowings';
 import { datesBetween, FORECAST_WEEKS, forecastFor } from '../lib/forecast';
@@ -159,6 +177,71 @@ export async function planningRoutes(app: FastifyInstance) {
       rows.sort((a, b) => a.date.localeCompare(b.date) || a.variety.localeCompare(b.variety, 'fr'));
       return { from, to, weeks: FORECAST_WEEKS, rows };
     });
+  });
+
+  /**
+   * Données du Gantt et de la charge : semis non terminés qui commencent avant
+   * `to`, commandes à conditionner et réglages. Le calcul est dans packages/shared.
+   */
+  app.get<{ Querystring: { to?: string } }>('/planning/workload', async (req) => {
+    const today = todayIso();
+    const to = req.query.to ?? addDays(today, 27);
+    if (!isIsoDate(to)) throw new HttpError(400, 'invalid_input');
+    return withTenant(app.db, req.auth.tenantId, async (tx) => {
+      await generateRecurringOrders(tx, req.auth.userId);
+      const { tenant } = await farmOf(tx);
+      const rows = await tx
+        .select({
+          id: sowings.id,
+          variety: varieties.name,
+          coldDate: sowings.coldDate,
+          soakDate: sowings.soakDate,
+          sowDate: sowings.sowDate,
+          lightDate: sowings.lightDate,
+          harvestDate: sowings.harvestDate,
+          statuses: sql<TrayStatus[]>`array_agg(${trays.status}::text)`,
+        })
+        .from(sowings)
+        .innerJoin(varieties, eq(varieties.id, sowings.varietyId))
+        .innerJoin(trays, eq(trays.sowingId, sowings.id))
+        .where(and(lte(sql`coalesce(${sowings.coldDate}, ${sowings.soakDate}, ${sowings.sowDate})`, to), ne(trays.status, 'lost'), ne(trays.status, 'harvested')))
+        .groupBy(sowings.id, varieties.name)
+        .orderBy(asc(sowings.harvestDate), asc(varieties.name));
+      // Conditionné le jour de la récolte ; une commande préparée n'a plus de travail.
+      const lead = tenant.harvestLeadDays;
+      const packing = await tx
+        .select({
+          deliveryDate: orders.deliveryDate,
+          boxes: sql<number>`coalesce(sum(${orderLines.quantity}) filter (where ${products.unit} = 'box'), 0)::float`,
+          bulkKg: sql<number>`coalesce(sum(${orderLines.quantity}) filter (where ${products.unit} = 'bulk_kg'), 0)::float`,
+        })
+        .from(orderLines)
+        .innerJoin(orders, eq(orders.id, orderLines.orderId))
+        .innerJoin(products, eq(products.id, orderLines.productId))
+        .where(and(inArray(orders.status, ['draft', 'confirmed']), gte(orders.deliveryDate, today), lte(orders.deliveryDate, addDays(to, lead))))
+        .groupBy(orders.deliveryDate)
+        .orderBy(asc(orders.deliveryDate));
+      return {
+        today,
+        ...workloadSettings(tenant.workload),
+        sowings: rows.map(({ statuses, ...r }) => ({
+          ...r,
+          trays: statuses.length,
+          pending: Object.fromEntries(STEPS.map((s) => [s, statuses.filter((st) => isPendingFor(st, s)).length])) as Record<Step, number>,
+        })),
+        packing: packing.map(({ deliveryDate, ...p }) => ({ date: addDays(deliveryDate, -lead), ...p })),
+      };
+    });
+  });
+
+  app.put('/planning/workload/settings', async (req) => {
+    if (!canManageCatalog(req.auth.role)) throw new HttpError(403, 'forbidden');
+    const body = workloadSettingsSchema.safeParse(req.body);
+    if (!body.success) throw new HttpError(400, 'invalid_input', { issues: body.error.issues });
+    await withTenant(app.db, req.auth.tenantId, (tx) =>
+      tx.update(tenants).set({ workload: workloadOverrides(body.data) }).where(eq(tenants.id, req.auth.tenantId)),
+    );
+    return { ok: true };
   });
 
   app.post('/planning/apply', async (req) => {

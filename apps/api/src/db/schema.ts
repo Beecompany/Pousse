@@ -38,6 +38,7 @@ import {
   type SeedLabReport,
   type SeedPack,
   type SetupState,
+  type WorkloadSettings,
 } from '@pousse/shared';
 
 export const roleEnum = pgEnum('role', ROLES);
@@ -116,6 +117,8 @@ export const tenants = pgTable('tenants', {
   monthlyOverhead: numeric('monthly_overhead', { precision: 10, scale: 2, mode: 'number' }).notNull().default(0),
   /** Configuration guidée : étapes remises à plus tard ou vérifiées, rappel masqué. */
   setup: jsonb('setup').$type<SetupState>().notNull().default({ steps: {} }),
+  /** Charge de travail : valeurs réglées par la ferme ; les absentes sont des estimations. */
+  workload: jsonb('workload').$type<Partial<WorkloadSettings>>().notNull().default({}),
   createdAt: createdAt(),
 });
 

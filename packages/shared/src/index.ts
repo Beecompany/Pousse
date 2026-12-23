@@ -16,3 +16,4 @@ export * from './shelves';
 export * from './irrigation';
 export * from './mail';
 export * from './setup';
+export * from './workload';

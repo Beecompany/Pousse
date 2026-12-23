@@ -12,6 +12,8 @@ export interface SeedCatalogEntry {
   priority: boolean;
   sheetUrl: string | null;
   sheetNote: string | null;
+  /** Absente quand le fournisseur ne montre pas la micropousse. */
+  photoVersion: string | null;
   coldDays: Range | null;
   soakHours: Range | null;
   darkDays: Range | null;

@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { NoPhoto } from '../components/illustrations';
 import { api } from '../lib/api';
 import { type CreateVarietiesResult, type SeedCatalogEntry, useSeedCatalog } from '../lib/seedCatalog';
 
@@ -101,6 +102,7 @@ export function SeedCatalogPage({ canEdit, currency }: { canEdit: boolean; curre
               <thead>
                 <tr>
                   {canEdit && <th />}
+                  <th><span className="sr-only">{t('seedCatalog.columns.photo')}</span></th>
                   <th>{t('seedCatalog.columns.name')}</th>
                   <th>{t('seedCatalog.columns.price')}</th>
                   <th>{t('seedCatalog.columns.cost')}</th>
@@ -133,7 +135,7 @@ export function SeedCatalogPage({ canEdit, currency }: { canEdit: boolean; curre
               </tbody>
             </table>
           </div>
-          <p className="muted">{t('varieties.estimatedLegend')}</p>
+          <p className="muted">{t('varieties.estimatedLegend')} {t('seedCatalog.photoCredit', { supplier: entries[0]!.supplier })}</p>
         </>
       )}
     </section>
@@ -168,6 +170,7 @@ function EntryRow(props: {
           )}
         </td>
       )}
+      <td className="photo"><SeedPhoto entry={e} /></td>
       <td className="wrap">
         <strong>{e.name}</strong> {e.reference && <small className="muted">{e.reference}</small>}
         <br />
@@ -217,5 +220,22 @@ function EntryRow(props: {
         ))}
       </td>
     </tr>
+  );
+}
+
+function SeedPhoto({ entry: e }: { entry: SeedCatalogEntry }) {
+  const { t } = useTranslation();
+  const [failed, setFailed] = useState(false);
+  if (!e.photoVersion || failed) return <NoPhoto label={t('seedCatalog.noPhoto', { name: e.name })} />;
+  return (
+    <img
+      className="seed-photo"
+      src={`/api/seed-catalog/${e.id}/photo?v=${e.photoVersion}`}
+      alt={t('seedCatalog.photo', { name: e.name })}
+      width={72}
+      height={72}
+      loading="lazy"
+      onError={() => setFailed(true)}
+    />
   );
 }

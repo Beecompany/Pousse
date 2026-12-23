@@ -302,3 +302,13 @@ export type ArtName = keyof typeof ART;
 export function Art({ name }: { name: ArtName }) {
   return <svg className="art" viewBox="0 0 200 110" aria-hidden="true" focusable="false">{ART[name]}</svg>;
 }
+
+/** Remplace une photo absente : une pousse neutre, sans imiter une variété. */
+export function NoPhoto({ label }: { label: string }) {
+  return (
+    <svg className="seed-photo none" viewBox="0 0 72 72" role="img" aria-label={label}>
+      <title>{label}</title>
+      <Sprout x={36} y={52} s={1.1} stem="currentColor" a="currentColor" b="currentColor" />
+    </svg>
+  );
+}

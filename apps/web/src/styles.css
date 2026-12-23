@@ -245,6 +245,9 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 tr.dim td { opacity: 0.55; }
 td.nowrap { white-space: nowrap; }
 td.wrap { white-space: normal; min-width: 180px; }
+td.photo { width: 72px; padding-right: 0; }
+.seed-photo { display: block; width: 72px; height: 72px; border-radius: 10px; background: #fff; }
+.seed-photo.none { background: var(--inset); border: 1px dashed var(--line); color: var(--muted); }
 .row-actions { white-space: nowrap; }
 .row-actions button { margin-left: 0.4rem; }
 .wiring { display: inline-flex; gap: 0.4rem; align-items: center; }

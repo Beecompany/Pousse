@@ -29,6 +29,9 @@ Toute nouvelle table métier doit recevoir sa politique dans une migration.
 - Variétés et paramètres de culture ; rétro-planning d'une récolte.
 - Semis et plateaux : étiquettes QR (PDF 62 × 29 mm), scan par étape (douchette ou caméra),
   pertes avec cause, lot de récolte du jour, tâches du jour sur la tablette.
+- Gantt des cultures et charge de travail par jour, en heures et en % (100 % = 8 h par personne) :
+  étapes, soin quotidien et conditionnement des commandes ; temps réglables, signalés comme
+  estimations tant qu'ils ne sont pas changés (`packages/shared/src/workload.ts`).
 - Stocks : lots de semences (premier périmé premier sorti), consommables déduits au semis,
   réceptions, inventaires, alertes sur la consommation prévue à 14 jours.
 

@@ -51,7 +51,7 @@ async function applyStep(
   tray: { id: string; status: TrayStatus; shelfLevelId: string | null },
   step: Step,
   opts: {
-    /** Niveau d'étagère où poser le plateau (ignoré à la récolte). */
+    /** Niveau d'étagère où poser le plateau (ignoré au froid et à la récolte). */
     placeOn?: string;
     needsSoak: boolean;
     userId: string;
@@ -64,7 +64,7 @@ async function applyStep(
   const check = checkStep(tray.status, step, opts.needsSoak);
   if (!check.ok) return check.reason;
   const at = opts.at ?? new Date();
-  const placeOn = step === 'harvest' ? undefined : opts.placeOn;
+  const placeOn = step === 'harvest' || step === 'cold' ? undefined : opts.placeOn;
   await tx
     .update(trays)
     .set({
@@ -139,6 +139,7 @@ export async function productionRoutes(app: FastifyInstance) {
         .select({
           id: sowings.id,
           variety: varieties.name,
+          coldDate: sowings.coldDate,
           soakDate: sowings.soakDate,
           sowDate: sowings.sowDate,
           lightDate: sowings.lightDate,
@@ -257,7 +258,7 @@ export async function productionRoutes(app: FastifyInstance) {
     const { code, step, weightGrams, levelCode } = body.data;
     const at = scanTime(body.data.scannedAt);
     return withTenant(app.db, req.auth.tenantId, async (tx) => {
-      const level = levelCode && step !== 'harvest' ? await findLevel(tx, levelCode) : undefined;
+      const level = levelCode && step !== 'harvest' && step !== 'cold' ? await findLevel(tx, levelCode) : undefined;
       const [t] = await tx
         .select({
           id: trays.id,
@@ -338,6 +339,7 @@ export async function productionRoutes(app: FastifyInstance) {
           id: sowings.id,
           variety: varieties.name,
           soakHours: varieties.soakHours,
+          coldDate: sowings.coldDate,
           soakDate: sowings.soakDate,
           sowDate: sowings.sowDate,
           lightDate: sowings.lightDate,
@@ -349,8 +351,8 @@ export async function productionRoutes(app: FastifyInstance) {
         .innerJoin(trays, eq(trays.sowingId, sowings.id))
         .where(
           and(
-            lte(sql`coalesce(${sowings.soakDate}, ${sowings.sowDate})`, date),
-            inArray(trays.status, ['planned', 'soaked', 'sown', 'light']),
+            lte(sql`coalesce(${sowings.coldDate}, ${sowings.soakDate}, ${sowings.sowDate})`, date),
+            inArray(trays.status, ['planned', 'chilled', 'soaked', 'sown', 'light']),
           ),
         )
         .groupBy(sowings.id, varieties.name, varieties.soakHours)

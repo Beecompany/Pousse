@@ -29,8 +29,8 @@ interface LevelLoad {
   over: boolean;
 }
 
-/** Étapes où l'on peut poser les plateaux sur un niveau (pas la récolte). */
-const placeable = (m: Mode) => m !== 'harvest' && m !== 'loss' && m !== 'undo';
+/** Étapes où l'on peut poser les plateaux sur un niveau (ni le froid, ni la récolte). */
+const placeable = (m: Mode) => m !== 'cold' && m !== 'harvest' && m !== 'loss' && m !== 'undo';
 
 /**
  * Écran de scan pour la tablette de culture. Une douchette USB ou Bluetooth

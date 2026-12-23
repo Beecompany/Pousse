@@ -18,6 +18,8 @@ export const varietyInputSchema = z.object({
   /** Code court imprimé dans le n° de lot de récolte (ex. RAD). */
   code: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{2,6}$/),
   seedGramsPerTray: z.number().positive(),
+  /** Froid avant trempage ou semis (facultatif : 0 en base, inchangé en modification). */
+  coldDays: z.number().int().min(0).max(60).optional(),
   soakHours: z.number().int().min(0).max(72),
   blackoutDays: z.number().int().min(0).max(30),
   weightDays: z.number().int().min(0).max(30),
@@ -34,6 +36,7 @@ export const varietyInputSchema = z.object({
 export type VarietyInput = z.infer<typeof varietyInputSchema>;
 export type Variety = VarietyInput & {
   id: string;
+  coldDays: number;
   seedCatalogId: string | null;
   /** Champs repris d'une estimation, pas encore corrigés par le producteur. */
   estimatedFields: string[];
@@ -48,7 +51,7 @@ export const seedCatalogVarietiesSchema = z.object({
       z.object({
         id: z.uuid(),
         values: varietyInputSchema
-          .pick({ seedGramsPerTray: true, soakHours: true, blackoutDays: true, lightDays: true, expectedYieldGramsPerTray: true, shelfLifeDays: true })
+          .pick({ seedGramsPerTray: true, coldDays: true, soakHours: true, blackoutDays: true, lightDays: true, expectedYieldGramsPerTray: true, shelfLifeDays: true })
           .partial()
           .default({}),
       }),

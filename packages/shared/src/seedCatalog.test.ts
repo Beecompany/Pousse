@@ -24,20 +24,20 @@ describe('catalogue de semences', () => {
 describe('fiche de culture', () => {
   const estimate = { seedGramsPerTray: 26, yieldGramsPerTray: 170, darkDays: 7, source: 'essais' };
   it('prend le milieu des fourchettes et déduit la lumière du total', () => {
-    // Tournesol : trempage 10-12 h, obscurité 4-6 j, total 12-14 j.
-    const r = cultivationFromSheet({ soakHours: { min: 10, max: 12 }, darkDays: { min: 4, max: 6 }, totalDays: { min: 12, max: 14 }, estimate: null });
-    expect(r.values).toMatchObject({ soakHours: 11, blackoutDays: 5, lightDays: 8 });
+    // Tournesol : froid 2-3 j, trempage 10-12 h, obscurité 4-6 j, total 12-14 j.
+    const r = cultivationFromSheet({ coldDays: { min: 2, max: 3 }, soakHours: { min: 10, max: 12 }, darkDays: { min: 4, max: 6 }, totalDays: { min: 12, max: 14 }, estimate: null });
+    expect(r.values).toMatchObject({ coldDays: 3, soakHours: 11, blackoutDays: 5, lightDays: 8 });
     expect(r.missing).toEqual(['seedGramsPerTray', 'expectedYieldGramsPerTray']);
     expect(r.estimated).toEqual(['shelfLifeDays']);
   });
   it('signale les valeurs estimées, dont le partage obscurité / lumière', () => {
-    const r = cultivationFromSheet({ soakHours: { min: 6, max: 8 }, darkDays: null, totalDays: { min: 25, max: 28 }, estimate });
-    expect(r.values).toMatchObject({ blackoutDays: 7, lightDays: 20 });
+    const r = cultivationFromSheet({ coldDays: null, soakHours: { min: 6, max: 8 }, darkDays: null, totalDays: { min: 25, max: 28 }, estimate });
+    expect(r.values).toMatchObject({ coldDays: 0, blackoutDays: 7, lightDays: 20 });
     expect(r.missing).toEqual([]);
     expect(r.estimated.sort()).toEqual(['blackoutDays', 'expectedYieldGramsPerTray', 'lightDays', 'seedGramsPerTray', 'shelfLifeDays']);
   });
   it("n'invente rien sans fiche ni estimation", () => {
-    const r = cultivationFromSheet({ soakHours: null, darkDays: null, totalDays: null, estimate: null });
+    const r = cultivationFromSheet({ coldDays: null, soakHours: null, darkDays: null, totalDays: null, estimate: null });
     expect(r.missing).toEqual(['seedGramsPerTray', 'blackoutDays', 'lightDays', 'expectedYieldGramsPerTray']);
   });
 });

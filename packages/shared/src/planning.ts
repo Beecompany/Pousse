@@ -2,11 +2,13 @@
  * Rétro-planning de production (cahier des charges, M3).
  *
  * À partir d'une date de récolte et d'une demande en grammes, calcule les dates
- * de trempage, de semis, de mise en lumière et le nombre de plateaux à semer.
+ * de mise au froid, de trempage, de semis, de mise en lumière et le nombre de plateaux à semer.
  * Les dates sont des chaînes ISO « AAAA-MM-JJ » (jour civil, sans fuseau).
  */
 
 export interface GrowthParams {
+  /** Jours au réfrigérateur avant le trempage (ou le semis) ; 0 si inutile. */
+  coldDays: number;
   soakHours: number;
   blackoutDays: number;
   weightDays: number;
@@ -25,6 +27,8 @@ export interface TrayPlan {
   sowDate: string;
   /** Début du trempage ; null si la variété ne se trempe pas. */
   soakDate: string | null;
+  /** Mise au froid des graines ; null si la variété n'en a pas besoin. */
+  coldDate: string | null;
   demandGrams: number;
   /** Demande majorée de la réserve. */
   targetGrams: number;
@@ -58,10 +62,28 @@ export function traysNeeded(demandGrams: number, yieldGramsPerTray: number, rese
   return Math.ceil(target / yieldGramsPerTray - 1e-9);
 }
 
+/**
+ * Date de récolte obtenue si la première étape (froid, trempage ou semis)
+ * commence le jour donné. Inverse de `planHarvest`.
+ */
+export function harvestDateFromStart(
+  startDate: string,
+  p: Pick<GrowthParams, 'coldDays' | 'soakHours' | 'blackoutDays' | 'weightDays' | 'lightDays'>,
+): string {
+  const soakDays = p.soakHours > 0 ? Math.ceil(p.soakHours / 24) : 0;
+  return addDays(startDate, p.coldDays + soakDays + p.blackoutDays + p.weightDays + p.lightDays);
+}
+
+/** Date de la première chose à faire : mise au froid, sinon trempage, sinon semis. */
+export function firstStepDate(d: { coldDate: string | null; soakDate: string | null; sowDate: string }): string {
+  return d.coldDate ?? d.soakDate ?? d.sowDate;
+}
+
 export function planHarvest(harvestDate: string, demandGrams: number, p: GrowthParams): TrayPlan {
   const lightDate = addDays(harvestDate, -p.lightDays);
   const sowDate = addDays(lightDate, -(p.blackoutDays + p.weightDays));
   const soakDate = p.soakHours > 0 ? addDays(sowDate, -Math.ceil(p.soakHours / 24)) : null;
+  const coldDate = p.coldDays > 0 ? addDays(soakDate ?? sowDate, -p.coldDays) : null;
   const trays = traysNeeded(demandGrams, p.yieldGramsPerTray, p.reservePercent);
   const targetGrams = demandGrams * (1 + p.reservePercent / 100);
   return {
@@ -69,6 +91,7 @@ export function planHarvest(harvestDate: string, demandGrams: number, p: GrowthP
     lightDate,
     sowDate,
     soakDate,
+    coldDate,
     demandGrams,
     targetGrams,
     trays,

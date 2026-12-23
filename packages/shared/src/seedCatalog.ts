@@ -58,6 +58,7 @@ export interface SeedEstimate {
 
 /** Fiche de culture telle que publiée ; null = non précisé par le fournisseur. */
 export interface CultivationSheet {
+  coldDays: Range | null;
   soakHours: Range | null;
   darkDays: Range | null;
   /** Durée totale du semis à la récolte. */
@@ -67,6 +68,7 @@ export interface CultivationSheet {
 
 export const CULTIVATION_FIELDS = [
   'seedGramsPerTray',
+  'coldDays',
   'soakHours',
   'blackoutDays',
   'lightDays',
@@ -106,6 +108,8 @@ export function cultivationFromSheet(s: CultivationSheet): {
   if (light !== null && !s.darkDays) estimated.push('lightDays');
   const values: CultivationValues = {
     seedGramsPerTray: pick('seedGramsPerTray', s.estimate?.seedGramsPerTray),
+    // Froid non mentionné : inutile.
+    coldDays: s.coldDays ? planningValue(s.coldDays) : 0,
     // Trempage non mentionné : aucun, à confirmer.
     soakHours: s.soakHours ? planningValue(s.soakHours) : pick('soakHours', 0),
     blackoutDays: dark,

@@ -115,7 +115,7 @@ export async function shelfRoutes(app: FastifyInstance) {
         .for('update', { of: trays });
       if (!t) throw new HttpError(404, 'tray_not_found');
       if (t.status === 'harvested' || t.status === 'lost') throw new HttpError(409, 'closed');
-      if (t.status === 'planned') throw new HttpError(409, 'not_sown');
+      if (t.status === 'planned' || t.status === 'chilled') throw new HttpError(409, 'not_sown');
       await tx.update(trays).set({ shelfLevelId: level.id, placedAt: at, updatedAt: at }).where(eq(trays.id, t.id));
       await tx.insert(trayEvents).values({ trayId: t.id, shelfLevelId: level.id, note: 'placement', userId: req.auth.userId, at });
       return { code, variety: t.variety, level: await levelLoad(tx, level) };

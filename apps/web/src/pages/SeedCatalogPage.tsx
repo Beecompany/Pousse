@@ -6,7 +6,7 @@ import { Link } from 'react-router';
 import { api } from '../lib/api';
 import { type CreateVarietiesResult, type SeedCatalogEntry, useSeedCatalog } from '../lib/seedCatalog';
 
-const FIELDS = ['soakHours', 'blackoutDays', 'lightDays', 'seedGramsPerTray', 'expectedYieldGramsPerTray'] as const;
+const FIELDS = ['coldDays', 'soakHours', 'blackoutDays', 'lightDays', 'seedGramsPerTray', 'expectedYieldGramsPerTray'] as const;
 /** Taux de référence BCE du 10.12.2026, modifiable à l'écran. */
 export const DEFAULT_CHF_RATE = 0.9324;
 

@@ -93,6 +93,32 @@ describe('semis et plateaux', () => {
   });
 });
 
+describe('froid avant semis', () => {
+  it('ouvre la chaîne : date, tâche du jour, scan et annulation', async () => {
+    const today = todayIso();
+    const v = { name: 'Coriandre', code: 'COR', seedGramsPerTray: 30, coldDays: 2, soakHours: 7, blackoutDays: 7, weightDays: 0, lightDays: 20, expectedYieldGramsPerTray: 170, shelfLifeDays: 7, reservePercent: 10, active: true };
+    const created = (await post('/varieties', v)).json();
+    // Un ancien client qui n'envoie pas le froid ne l'efface pas.
+    const { coldDays: _, ...old } = v;
+    const saved = await app.inject({ method: 'PUT', url: `/api/varieties/${created.id}`, headers, payload: old });
+    expect(saved.json().coldDays).toBe(2);
+
+    const s = (await post('/sowings', { varietyId: created.id, harvestDate: addDays(today, 30), trayCount: 2 })).json();
+    expect(s).toMatchObject({ coldDate: today, soakDate: addDays(today, 2), sowDate: addDays(today, 3), lightDate: addDays(today, 10) });
+    const tasks = async () => ((await get(`/tasks?date=${today}`)).json().tasks as Array<{ sowingId: string; step: string; trays: number }>).filter((t) => t.sowingId === s.id);
+    expect(await tasks()).toMatchObject([{ step: 'cold', trays: 2 }]);
+
+    const [a, b] = s.trays.map((t: { code: string }) => t.code);
+    expect((await post('/trays/scan', { code: a, step: 'cold' })).statusCode).toBe(200);
+    expect(await tasks()).toMatchObject([{ step: 'cold', trays: 1 }]);
+    expect((await post('/trays/undo', { code: a })).json()).toMatchObject({ undone: 'cold', status: 'planned' });
+    expect((await post(`/sowings/${s.id}/complete`, { step: 'cold' })).json()).toMatchObject({ updated: 2 });
+    expect(await tasks()).toEqual([]);
+    expect((await post('/trays/scan', { code: b, step: 'sow' })).json()).toMatchObject({ error: 'needs_soak' });
+    expect((await post(`/sowings/${s.id}/complete`, { step: 'soak' })).json()).toMatchObject({ updated: 2 });
+  });
+});
+
 describe('scans hors ligne', () => {
   it('garde l’heure réelle du scan, bornée à 7 jours', async () => {
     const now = new Date('2027-03-10T12:00:00Z');

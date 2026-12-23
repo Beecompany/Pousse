@@ -8,6 +8,7 @@ import { useVarieties } from '../lib/varieties';
 
 const NUMBER_FIELDS = [
   'seedGramsPerTray',
+  'coldDays',
   'soakHours',
   'blackoutDays',
   'weightDays',
@@ -24,6 +25,7 @@ const EMPTY: VarietyInput = {
   name: '',
   code: '',
   seedGramsPerTray: 0,
+  coldDays: 0,
   soakHours: 0,
   blackoutDays: 3,
   weightDays: 0,

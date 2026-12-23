@@ -111,6 +111,7 @@
       "name": "Nom",
       "code": "Code lot",
       "seedGramsPerTray": "Semences (g/plateau)",
+      "coldDays": "Froid avant semis (j)",
       "soakHours": "Trempage (h)",
       "blackoutDays": "Obscurité (j)",
       "weightDays": "Sous poids (j)",
@@ -132,10 +133,13 @@
   },
   "planner": {
     "title": "Rétro-planning d'une récolte",
-    "intro": "Indiquez la date de récolte et la quantité à livrer : Pousse calcule les dates et le nombre de plateaux.",
+    "intro": "Indiquez la variété et la quantité à livrer : Pousse propose la récolte obtenue en commençant aujourd'hui, et calcule les étapes et le nombre de plateaux. Vous pouvez choisir une autre date de récolte.",
     "variety": "Variété",
     "harvestDate": "Date de récolte",
     "demand": "Quantité à livrer (g)",
+    "cold": "Mise au froid",
+    "coldFor_one": "{{count}} jour",
+    "coldFor_other": "{{count}} jours",
     "soak": "Trempage",
     "sow": "Semis",
     "light": "Mise en lumière",
@@ -148,7 +152,10 @@
     "create_other": "Créer le semis ({{count}} plateaux)",
     "created": "Semis créé : {{count}} plateaux.",
     "printLabels": "Imprimer les étiquettes",
-    "late": "Attention : la première étape tombe avant aujourd'hui. Choisissez une récolte plus tardive ou rattrapez le retard.",
+    "late": "Attention : la première étape tombe avant aujourd'hui. Commencez aujourd'hui avec le bouton ci-dessus, choisissez une récolte plus tardive ou rattrapez le retard.",
+    "startsToday": "Date calculée pour commencer aujourd'hui : récolte le {{date}}.",
+    "earliest": "En commençant aujourd'hui, la récolte serait le {{date}}.",
+    "startToday": "Commencer aujourd'hui",
     "seedLot": "Lot de semences",
     "seedLotAuto": "Automatique (premier périmé)",
     "plannedTitle": "Semis prévus, pas encore commencés",
@@ -176,6 +183,7 @@
     "to": "au"
   },
   "steps": {
+    "cold": "Mise au froid",
     "soak": "Trempage",
     "sow": "Semis",
     "light": "Mise en lumière",
@@ -937,6 +945,7 @@
   },
   "trayStatus": {
     "planned": "prévu",
+    "chilled": "au froid",
     "soaked": "trempé",
     "sown": "semé",
     "light": "en lumière",
@@ -1011,6 +1020,7 @@
     "columns": {
       "name": "Variété",
       "sheetDays": "Fiche : trempage / obscurité / total",
+      "coldDays": "Froid (j)",
       "soakHours": "Tremp. (h)",
       "blackoutDays": "Obsc. (j)",
       "lightDays": "Lumière (j)",

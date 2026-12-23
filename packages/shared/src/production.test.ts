@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkStep, harvestLotCode, trayCode } from './production';
+import { checkStep, isPendingFor, harvestLotCode, trayCode } from './production';
 
 describe('checkStep', () => {
   it('suit le cycle normal', () => {
@@ -13,6 +13,15 @@ describe('checkStep', () => {
   });
   it('exige le trempage quand il est prévu', () => {
     expect(checkStep('planned', 'sow', true)).toEqual({ ok: false, reason: 'needs_soak' });
+  });
+  it('passe par le froid, sans le rendre bloquant', () => {
+    expect(checkStep('planned', 'cold', true)).toEqual({ ok: true, next: 'chilled' });
+    expect(checkStep('chilled', 'soak', true)).toEqual({ ok: true, next: 'soaked' });
+    expect(checkStep('chilled', 'sow', false)).toEqual({ ok: true, next: 'sown' });
+    expect(checkStep('chilled', 'sow', true)).toEqual({ ok: false, reason: 'needs_soak' });
+    expect(checkStep('soaked', 'cold', true)).toEqual({ ok: false, reason: 'already_done' });
+    expect(isPendingFor('planned', 'cold')).toBe(true);
+    expect(isPendingFor('soaked', 'cold')).toBe(false);
   });
   it('signale les étapes déjà faites ou trop tôt', () => {
     expect(checkStep('light', 'sow', true)).toEqual({ ok: false, reason: 'already_done' });

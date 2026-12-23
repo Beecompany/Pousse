@@ -1,20 +1,22 @@
 /**
  * Étapes de vie d'un plateau (cahier des charges, M3 et M4).
- * Un plateau suit : prévu → trempé → semé → en lumière → récolté, ou perdu.
- * Le trempage est sauté pour les variétés qui ne se trempent pas.
+ * Un plateau suit : prévu → au froid → trempé → semé → en lumière → récolté, ou perdu.
+ * Le froid et le trempage sont sautés pour les variétés qui n'en ont pas besoin.
+ * Un froid prévu mais non enregistré ne bloque pas la suite ; un trempage oublié, si.
  */
 
-export const TRAY_STATUSES = ['planned', 'soaked', 'sown', 'light', 'harvested', 'lost'] as const;
+export const TRAY_STATUSES = ['planned', 'chilled', 'soaked', 'sown', 'light', 'harvested', 'lost'] as const;
 export type TrayStatus = (typeof TRAY_STATUSES)[number];
 
 /** Actions réalisées sur un plateau, dans l'ordre. */
-export const STEPS = ['soak', 'sow', 'light', 'harvest'] as const;
+export const STEPS = ['cold', 'soak', 'sow', 'light', 'harvest'] as const;
 export type Step = (typeof STEPS)[number];
 
 export const LOSS_CAUSES = ['mold', 'poor_germination', 'damage', 'pests', 'overgrown', 'other'] as const;
 export type LossCause = (typeof LOSS_CAUSES)[number];
 
 const STATUS_AFTER: Record<Step, TrayStatus> = {
+  cold: 'chilled',
   soak: 'soaked',
   sow: 'sown',
   light: 'light',
@@ -23,8 +25,9 @@ const STATUS_AFTER: Record<Step, TrayStatus> = {
 
 /** Statuts depuis lesquels chaque étape est permise. */
 const ALLOWED_FROM: Record<Step, readonly TrayStatus[]> = {
-  soak: ['planned'],
-  sow: ['planned', 'soaked'], // 'planned' : variété sans trempage
+  cold: ['planned'],
+  soak: ['planned', 'chilled'],
+  sow: ['planned', 'chilled', 'soaked'], // sans 'soaked' : variété sans trempage
   light: ['sown'],
   harvest: ['light'],
 };
@@ -38,7 +41,7 @@ export type StepCheck = { ok: true; next: TrayStatus } | { ok: false; reason: 'a
 /** Vérifie qu'une étape peut être enregistrée sur un plateau. */
 export function checkStep(current: TrayStatus, step: Step, needsSoak: boolean): StepCheck {
   if (current === 'harvested' || current === 'lost') return { ok: false, reason: 'closed' };
-  if (step === 'sow' && current === 'planned' && needsSoak) return { ok: false, reason: 'needs_soak' };
+  if (step === 'sow' && (current === 'planned' || current === 'chilled') && needsSoak) return { ok: false, reason: 'needs_soak' };
   if (ALLOWED_FROM[step].includes(current)) return { ok: true, next: STATUS_AFTER[step] };
   const order = TRAY_STATUSES.indexOf(current);
   return order >= TRAY_STATUSES.indexOf(STATUS_AFTER[step]) ? { ok: false, reason: 'already_done' } : { ok: false, reason: 'too_early' };
@@ -46,6 +49,7 @@ export function checkStep(current: TrayStatus, step: Step, needsSoak: boolean): 
 
 /** Date prévue de chaque étape d'un semis. */
 export interface SowingDates {
+  coldDate: string | null;
   soakDate: string | null;
   sowDate: string;
   lightDate: string;
@@ -54,6 +58,8 @@ export interface SowingDates {
 
 export function plannedDate(dates: SowingDates, step: Step): string | null {
   switch (step) {
+    case 'cold':
+      return dates.coldDate;
     case 'soak':
       return dates.soakDate;
     case 'sow':

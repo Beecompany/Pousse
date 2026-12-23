@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Kpi, Kpis } from '../components/ui';
 import { api } from '../lib/api';
 import { errorText } from '../lib/sales';
 
@@ -64,10 +65,22 @@ export function IrrigationPage({ isOwner, canEdit }: { isOwner: boolean; canEdit
   const racks = new Map<string, LevelState[]>();
   for (const l of data?.levels ?? []) racks.set(`${l.room} · ${l.rack}`, [...(racks.get(`${l.room} · ${l.rack}`) ?? []), l]);
 
+  const wired = data?.levels.filter((l) => l.active && l.controllerId && l.channel) ?? [];
+  const next = wired.map((l) => l.next?.at).filter((x) => x !== undefined).sort()[0];
+  const online = active.filter((c) => !c.offline).length;
+
   return (
     <section>
       <h1>{t('irrigation.title')}</h1>
       <p className="muted">{t('irrigation.intro')}</p>
+      {data && data.levels.length > 0 && (
+        <Kpis>
+          <Kpi label={t('irrigation.kpiWired')} value={<>{wired.length} <small>/ {data.levels.filter((l) => l.active).length}</small></>} />
+          <Kpi label={t('irrigation.kpiNext')} value={next ? time(next) : '–'} />
+          <Kpi label={t('irrigation.kpiControllers')} value={<>{online} <small>/ {active.length}</small></>} tone={online < active.length ? 'bad' : undefined} />
+          <Kpi label={t('irrigation.kpiAlerts')} value={data.alerts.length} tone={data.alerts.length ? 'bad' : 'ok'} />
+        </Kpis>
+      )}
       {active.filter((c) => c.offline).map((c) => (
         <div key={c.id} className="card alert-box">{t('irrigation.offline', { name: c.name, at: c.lastSeenAt ? time(c.lastSeenAt) : '—' })}</div>
       ))}

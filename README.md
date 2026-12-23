@@ -11,7 +11,7 @@ Cahier des charges : `logiciel/Cahier des charges logiciel micropousses v1.md` (
 
 | Dossier | Rôle |
 |---|---|
-| `apps/web` | Interface React installable (PWA), tablette et smartphone |
+| `apps/web` | Interface React installable (PWA), tablette et smartphone. Menu : `src/lib/nav.ts`, cadre : `src/components/Shell.tsx`, couleurs des thèmes sombre et clair : début de `src/styles.css` |
 | `apps/api` | API Fastify, PostgreSQL via Drizzle |
 | `packages/shared` | Types, validations et calculs métier communs (rétro-planning…) |
 | `deploy/`, `docker-compose.yml` | Déploiement Docker sur le VPS (Caddy, HTTPS automatique) |

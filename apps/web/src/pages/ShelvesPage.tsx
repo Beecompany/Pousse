@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Gauge, Kpi, Kpis } from '../components/ui';
 import { api } from '../lib/api';
 import { shortDate } from '../lib/format';
 import { errorText } from '../lib/sales';
@@ -58,11 +59,22 @@ export function ShelvesPage({ canEdit }: { canEdit: boolean }) {
   const used = total.reduce((s, l) => s + l.count, 0);
   const places = total.reduce((s, l) => s + l.capacity, 0);
 
+  const next = total.map((l) => l.nextHarvest).filter((d) => d !== null).sort()[0];
+
   return (
     <section>
       <h1>{t('shelves.title')}</h1>
       <p className="muted">{t('shelves.intro')}</p>
-      {levels.data && levels.data.length > 0 && <p>{t('shelves.occupancy', { used, places })}</p>}
+      {places > 0 && (
+        <Kpis>
+          <div className="kpi">
+            <Gauge label={t('shelves.kpiOccupancy')} value={used} min={0} max={places} text={`${Math.round((used / places) * 100)} %`} caption={t('shelves.kpiOccupied')} tone={used > places ? 'bad' : undefined} />
+          </div>
+          <Kpi label={t('shelves.kpiTrays')} value={used} sub={t('shelves.occupancy', { places })} />
+          <Kpi label={t('shelves.kpiFree')} value={total.reduce((s, l) => s + Math.max(0, l.free), 0)} sub={t('shelves.kpiLevels', { count: total.length })} />
+          <Kpi label={t('shelves.kpiNext')} value={next ? shortDate(next) : '–'} />
+        </Kpis>
+      )}
       <FindTray />
       <div className="actions">
         {levels.data && levels.data.length > 0 && (
@@ -119,6 +131,9 @@ function LevelRow({ level: l, canEdit }: { level: Level; canEdit: boolean }) {
         <div className="muted small">{l.code}</div>
       </td>
       <td className={`num${l.over ? ' danger-text' : ''}`}>
+        <span className="slots" aria-hidden="true">
+          {Array.from({ length: Math.max(l.capacity, l.count) }, (_, i) => <i key={i} className={i >= l.count ? '' : i < l.capacity ? 'full' : 'over'} />)}
+        </span>
         {l.count} / {canEdit ? (
           <input
             className="tiny"

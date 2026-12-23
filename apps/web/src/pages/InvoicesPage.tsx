@@ -3,10 +3,13 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { InvoiceMails } from '../components/InvoiceMails';
+import { Kpi, Kpis, Pill, type Tone } from '../components/ui';
 import { api } from '../lib/api';
 import { openPdf, postPdf, useInvoice, useInvoices, useReminders } from '../lib/billing';
 import { dateWithYear, todayIso } from '../lib/format';
 import { chf, errorText } from '../lib/sales';
+
+const TONES: Record<string, Tone> = { issued: 'info', partially_paid: 'warn', paid: 'ok' };
 
 type Tab = 'open' | 'all' | 'reminders' | 'bank';
 
@@ -73,10 +76,16 @@ function InvoiceList({ status, onOpen, selected }: { status: 'open' | 'all'; onO
   const list = useInvoices(status);
   if (list.isLoading) return <p>{t('common.loading')}</p>;
   if (!list.data?.length) return <p className="muted">{t('billing.empty')}</p>;
-  const due = list.data.reduce((s, i) => s + i.balance, 0);
+  const owed = list.data.filter((i) => i.balance > 0);
+  const overdue = owed.filter((i) => i.dueDate < todayIso());
+  const sum = (rows: typeof owed) => rows.reduce((s, i) => s + i.balance, 0);
+  const due = sum(list.data);
   return (
     <>
-      <p className="muted">{t('billing.outstanding', { amount: chf(due) })}</p>
+      <Kpis>
+        <Kpi label={t('billing.kpiDue')} value={chf(due)} sub={t('billing.kpiInvoices', { count: owed.length })} />
+        <Kpi label={t('billing.kpiOverdue')} value={chf(sum(overdue))} tone={overdue.length ? 'bad' : 'ok'} sub={t('billing.kpiInvoices', { count: overdue.length })} />
+      </Kpis>
       <div className="table-wrap">
         <table>
           <thead>
@@ -102,7 +111,7 @@ function InvoiceList({ status, onOpen, selected }: { status: 'open' | 'all'; onO
                 <td className="num">{chf(i.totalInclVat, i.currency)}</td>
                 <td className="num">{i.balance ? chf(i.balance, i.currency) : '–'}</td>
                 <td>
-                  {t(`billing.status.${i.kind === 'credit_note' ? 'credit_note' : i.status}`)}
+                  <Pill tone={i.kind === 'credit_note' ? 'neutral' : TONES[i.status]}>{t(`billing.status.${i.kind === 'credit_note' ? 'credit_note' : i.status}`)}</Pill>
                   {i.mailedAt && <span className="badge">{t('mail.badge')}</span>}
                   {i.reminderLevel > 0 && <span className="badge">{t('billing.reminderBadge', { level: i.reminderLevel })}</span>}
                 </td>

@@ -1,8 +1,10 @@
-import { addDays, type Step } from '@pousse/shared';
+import { addDays, type Step, STEPS } from '@pousse/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Art, type ArtName } from '../components/illustrations';
 import { SetupReminder } from '../components/SetupReminder';
+import { Kpi, Kpis } from '../components/ui';
 import { api } from '../lib/api';
 import { longDate, shortDate, todayIso } from '../lib/format';
 import { errorText } from '../lib/sales';
@@ -23,6 +25,8 @@ interface CompleteResult {
   trayIds: string[];
 }
 
+const STEP_ART: Record<Step, ArtName> = { soak: 'seeds', sow: 'planner', light: 'shelves', harvest: 'preparation' };
+
 /** Dernière validation, affichée en haut : la tâche terminée disparaît de la liste. */
 interface Done {
   task: Task;
@@ -37,6 +41,8 @@ export function TodayPage({ name, isOwner }: { name: string; isOwner: boolean })
   const tasks = useQuery({ queryKey: ['tasks', date], queryFn: () => api<{ tasks: Task[] }>(`/tasks?date=${date}`) });
   const [done, setDone] = useState<Done | null>(null);
   const isToday = date === todayIso();
+  const list = tasks.data?.tasks ?? [];
+  const late = list.filter((x) => x.overdue).length;
 
   return (
     <section>
@@ -44,12 +50,21 @@ export function TodayPage({ name, isOwner }: { name: string; isOwner: boolean })
       {isOwner && <SetupReminder />}
       <div className="row">
         <h2>{t('today.tasksFor', { date: longDate(date) })}</h2>
-        <div className="actions">
+        <div className="stepper">
           <button className="secondary" onClick={() => setDate(addDays(date, -1))} aria-label={t('today.prev')}>←</button>
           {!isToday && <button className="secondary" onClick={() => setDate(todayIso())}>{t('today.backToday')}</button>}
           <button className="secondary" onClick={() => setDate(addDays(date, 1))} aria-label={t('today.next')}>→</button>
         </div>
       </div>
+      {list.length > 0 && (
+        <Kpis compact>
+          {STEPS.map((step) => {
+            const trays = list.filter((x) => x.step === step).reduce((s, x) => s + x.trays, 0);
+            return trays > 0 && <Kpi key={step} label={t(`steps.${step}`)} value={trays} sub={t('today.kpiTrays', { count: trays })} />;
+          })}
+          <Kpi label={t('today.kpiLate')} value={late} tone={late ? 'bad' : 'ok'} sub={t('today.kpiOf', { count: list.length })} />
+        </Kpis>
+      )}
       {done && <DoneNotice key={done.at} done={done} onClose={() => setDone(null)} />}
       {tasks.isLoading && <p>{t('common.loading')}</p>}
       {tasks.isError && <p className="error">{t('common.error')}</p>}
@@ -105,6 +120,7 @@ function TaskCard({ task, onDone }: { task: Task; onDone: (r: CompleteResult) =>
 
   return (
     <div className={`card task step-${task.step}`}>
+      <Art name={STEP_ART[task.step]} />
       <div className="task-head">
         <span className="badge">{t(`steps.${task.step}`)}</span>
         <strong>{task.variety}</strong>

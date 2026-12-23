@@ -20,7 +20,8 @@ export function useLogout() {
   const qc = useQueryClient();
   return async () => {
     await api('/auth/logout', { method: 'POST' });
-    qc.clear();
+    // `clear()` détacherait l'écran affiché, qui resterait ouvert après la déconnexion.
     qc.setQueryData(['me'], null);
+    qc.removeQueries({ predicate: (q) => q.queryKey[0] !== 'me' });
   };
 }

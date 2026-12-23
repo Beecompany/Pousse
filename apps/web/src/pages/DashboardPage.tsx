@@ -2,6 +2,7 @@ import { addDays, monthEnd } from '@pousse/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Gauge, Kpi, Kpis, Meter } from '../components/ui';
 import { api } from '../lib/api';
 import { todayIso } from '../lib/format';
 import { chf, errorText } from '../lib/sales';
@@ -89,7 +90,7 @@ export function DashboardPage({ canEdit }: { canEdit: boolean }) {
       </div>
       {d.isLoading && <p>{t('common.loading')}</p>}
       {d.isError && <p className="error">{errorText(t, d.error)}</p>}
-      {d.data && <Figures d={d.data} />}
+      {d.data && <Figures d={d.data} months={months.data ?? []} />}
       <h2>{t('dashboard.monthly')}</h2>
       {months.data && <MonthlyChart data={months.data} />}
       {months.data && <MonthlyTable data={months.data} />}
@@ -99,35 +100,45 @@ export function DashboardPage({ canEdit }: { canEdit: boolean }) {
   );
 }
 
-function Tile({ label, value, sub }: { label: string; value: string; sub?: string }) {
-  return (
-    <div className="card tile">
-      <div className="muted small">{label}</div>
-      <div className="big-value">{value}</div>
-      {sub && <div className="muted small">{sub}</div>}
-    </div>
-  );
-}
-
-function Figures({ d }: { d: Dashboard }) {
+function Figures({ d, months }: { d: Dashboard; months: Month[] }) {
   const { t } = useTranslation();
+  const past = months.filter((m) => m.month <= todayIso().slice(0, 7)).slice(-12);
+  const trend = (pick: (m: Month) => number) => past.map(pick);
+  const goal = d.bp.revenue ? Math.round((d.sales.revenue / d.bp.revenue) * 100) : null;
+  const lost = d.production.losses.reduce((s, l) => s + l.trays, 0);
   const vsBp = (real: number, bp: number) => (bp ? t('dashboard.vsBp', { pct: Math.round((real / bp) * 100) }) : undefined);
   return (
     <>
       {d.uncostedVarieties.length > 0 && <p className="pending card">{t('dashboard.uncosted', { items: d.uncostedVarieties.join(', ') })}</p>}
       {d.estimatedCosts.length > 0 && <p className="muted small">{t('dashboard.estimated', { items: d.estimatedCosts.join(', ') })}</p>}
       {d.missingCosts.length > 0 && <p className="pending card">{t('dashboard.missingCosts', { items: d.missingCosts.join(', ') })}</p>}
-      <div className="tiles">
-        <Tile label={t('dashboard.revenue')} value={chf(d.sales.revenue)} sub={vsBp(d.sales.revenue, d.bp.revenue) ?? t('dashboard.orders', { count: d.sales.orders })} />
-        <Tile label={t('dashboard.costs')} value={chf(d.costs.total)} sub={vsBp(d.costs.total, d.bp.costs)} />
-        <Tile label={t('dashboard.margin')} value={chf(d.margin.amount)} sub={pct(d.margin.rate)} />
-        <Tile label={t('dashboard.trays')} value={String(d.production.traysHarvested)} sub={vsBp(d.production.traysHarvested, d.bp.trays) ?? kg(d.production.gramsHarvested)} />
-        <Tile label={t('dashboard.receivables')} value={chf(d.receivables.open)} sub={t('dashboard.overdue', { amount: chf(d.receivables.overdue) })} />
-      </div>
-      {d.production.losses.length > 0 && (
-        <p className="muted">
-          {t('dashboard.losses')} : {d.production.losses.map((l) => `${t(`loss.${l.cause}`, { defaultValue: l.cause })} ${l.trays}`).join(', ')}
-        </p>
+      <Kpis>
+        {goal !== null && (
+          <div className="kpi">
+            <Gauge label={t('dashboard.goal')} value={goal} min={0} max={100} text={`${goal} %`} caption={t('dashboard.goal')} />
+          </div>
+        )}
+        <Kpi label={t('dashboard.revenue')} value={chf(d.sales.revenue)} spark={trend((m) => m.revenue)} sub={vsBp(d.sales.revenue, d.bp.revenue) ?? t('dashboard.orders', { count: d.sales.orders })} />
+        <Kpi label={t('dashboard.costs')} value={chf(d.costs.total)} spark={trend((m) => m.costs)} sub={vsBp(d.costs.total, d.bp.costs)} />
+        <Kpi label={t('dashboard.margin')} value={chf(d.margin.amount)} spark={trend((m) => m.margin)} sub={pct(d.margin.rate)} tone={d.margin.amount < 0 ? 'bad' : undefined} />
+        <Kpi label={t('dashboard.trays')} value={d.production.traysHarvested} spark={trend((m) => m.traysHarvested)} sub={vsBp(d.production.traysHarvested, d.bp.trays) ?? kg(d.production.gramsHarvested)} />
+        <Kpi label={t('dashboard.receivables')} value={chf(d.receivables.open)} tone={d.receivables.overdue > 0 ? 'warn' : undefined} sub={t('dashboard.overdue', { amount: chf(d.receivables.overdue) })} />
+      </Kpis>
+      {lost > 0 && (
+        <div className="card">
+          <h2>{t('dashboard.losses')}</h2>
+          <table className="bars">
+            <tbody>
+              {d.production.losses.map((l) => (
+                <tr key={l.cause}>
+                  <td>{t(`loss.${l.cause}`, { defaultValue: l.cause })}</td>
+                  <td><Meter ratio={l.trays / lost} /></td>
+                  <td className="num">{l.trays}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
 
       <h2>{t('dashboard.costPrice')}</h2>
@@ -204,7 +215,12 @@ function MarginTable({ title, rows }: { title: string; rows: MarginRow[] }) {
                   <td className="num">{chf(r.revenue)}</td>
                   <td className="num">{chf(r.cost)}</td>
                   <td className={`num ${r.margin < 0 ? 'late' : ''}`}>{chf(r.margin)}</td>
-                  <td className="num">{pct(r.marginRate)}</td>
+                  <td className="num">
+                    <span className="inline-meter">
+                      <Meter ratio={(r.marginRate ?? 0) / 100} />
+                      {pct(r.marginRate)}
+                    </span>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -253,7 +269,9 @@ function MonthlyChart({ data }: { data: Month[] }) {
                   opacity={hover === null || hover === i ? 1 : 0.55}
                 />
               )}
-              {m.bpRevenue !== null && <line className="bp" x1={cx - bw / 2 - 4} x2={cx + bw / 2 + 4} y1={y(m.bpRevenue)} y2={y(m.bpRevenue)} />}
+              {m.bpRevenue !== null && ['bp-halo', 'bp'].map((c) => (
+                <line key={c} className={c} x1={cx - bw / 2 - 4} x2={cx + bw / 2 + 4} y1={y(m.bpRevenue!)} y2={y(m.bpRevenue!)} />
+              ))}
               {(i % Math.ceil(data.length / 12) === 0 || i === data.length - 1) && (
                 <text x={cx} y={h - 8} textAnchor="middle" className="axis">{monthLabel(m.month)}</text>
               )}

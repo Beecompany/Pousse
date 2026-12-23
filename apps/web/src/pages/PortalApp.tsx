@@ -2,8 +2,9 @@ import { addDays, isoWeekday, lineTotal } from '@pousse/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { TopBar } from '../components/Shell';
+import { orderTone, Pill } from '../components/ui';
 import { api } from '../lib/api';
-import { useLogout } from '../lib/auth';
 import { dateWithYear, longDate } from '../lib/format';
 import { chf, errorText, type OrderLine } from '../lib/sales';
 
@@ -50,18 +51,14 @@ function nextDates(me: PortalMe, count = 8): string[] {
 /** Portail B2B : interface du client professionnel (M7). */
 export function PortalApp({ name }: { name: string }) {
   const { t } = useTranslation();
-  const logout = useLogout();
   const me = useQuery({ queryKey: ['portal-me'], queryFn: () => api<PortalMe>('/portal/me') });
   const [editing, setEditing] = useState<PortalOrder | null>(null);
   if (!me.data) return <p className="center">{t('common.loading')}</p>;
   return (
-    <div className="shell">
-      <header className="topbar">
-        <strong>{me.data.farm}</strong>
-        <span className="tenant">{me.data.customer.name} · {name}</span>
-        <nav />
-        <button className="link" onClick={() => void logout()}>{t('nav.logout')}</button>
-      </header>
+    <div className="shell portal hue-culture">
+      <TopBar farm={me.data.farm} name={name}>
+        <span className="portal-client">{me.data.customer.name} · {name}</span>
+      </TopBar>
       <main>
         <OrderBuilder me={me.data} editing={editing} onDone={() => setEditing(null)} />
         <MyOrders onEdit={setEditing} />
@@ -160,7 +157,10 @@ function MyOrders({ onEdit }: { onEdit: (o: PortalOrder) => void }) {
         <div className={`card ${o.status === 'cancelled' ? 'dim' : ''}`} key={o.id}>
           <div className="row">
             <strong>{longDate(o.deliveryDate)} · {o.number}</strong>
-            <span className="muted">{t(`orderStatus.${o.status}`)}{o.status === 'confirmed' && ` · ${o.editable ? t('portal.editable') : t('portal.locked')}`}</span>
+            <span className="muted">
+              <Pill tone={orderTone(o.status)}>{t(`orderStatus.${o.status}`)}</Pill>
+              {o.status === 'confirmed' && ` ${o.editable ? t('portal.editable') : t('portal.locked')}`}
+            </span>
           </div>
           <p>{o.lines.map((l) => `${l.quantity} × ${l.product}`).join(', ')} · {chf(o.totalExclVat)}</p>
           {o.editable && (

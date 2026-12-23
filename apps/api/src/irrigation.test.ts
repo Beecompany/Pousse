@@ -190,4 +190,25 @@ describe('événements et alertes', () => {
     expect((await board('GET', '/irrigation/program', token)).statusCode).toBe(401);
     expect((await board('GET', '/irrigation/program', fresh)).statusCode).toBe(200);
   });
+
+  it('modifier, retirer puis remettre une carte', async () => {
+    const levelsOf = async () => (await call('GET', '/irrigation')).json().levels.filter((l: { controllerId: string | null }) => l.controllerId === controllerId);
+    const wired = await levelsOf();
+    expect(wired.length).toBeGreaterThan(0);
+    const top = Math.max(...wired.map((l: { channel: number | null }) => l.channel ?? 0));
+    const input = { name: 'CF2 bis', channels: 32, maxFillSeconds: 200, drainMinutes: 45, alertPhones: [] };
+    expect((await call('PUT', `/irrigation/controllers/${controllerId}`, input, grower)).statusCode).toBe(403);
+    expect((await call('PUT', `/irrigation/controllers/${controllerId}`, input)).json()).toMatchObject({ name: 'CF2 bis', drainMinutes: 45 });
+    if (top > 1) {
+      const low = await call('PUT', `/irrigation/controllers/${controllerId}`, { ...input, channels: top - 1 });
+      expect(low.json()).toMatchObject({ error: 'channels_in_use', channel: top });
+    }
+    const fresh = (await call('POST', `/irrigation/controllers/${controllerId}/token`)).json().token;
+    expect((await call('PUT', `/irrigation/controllers/${controllerId}`, { ...input, active: false })).statusCode).toBe(200);
+    expect(await levelsOf()).toEqual([]);
+    expect((await board('GET', '/irrigation/program', fresh)).statusCode).toBe(401);
+    expect((await call('PATCH', `/irrigation/levels/${wired[0].id}`, { controllerId, channel: 1 })).json().error).toBe('controller_not_found');
+    expect((await call('PUT', `/irrigation/controllers/${controllerId}`, { ...input, active: true })).statusCode).toBe(200);
+    expect((await board('GET', '/irrigation/program', fresh)).statusCode).toBe(200);
+  });
 });

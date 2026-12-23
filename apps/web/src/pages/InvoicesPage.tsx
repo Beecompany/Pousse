@@ -2,6 +2,7 @@ import { addDays } from '@pousse/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { InvoiceMails } from '../components/InvoiceMails';
 import { api } from '../lib/api';
 import { openPdf, postPdf, useInvoice, useInvoices, useReminders } from '../lib/billing';
 import { dateWithYear, todayIso } from '../lib/format';
@@ -102,6 +103,7 @@ function InvoiceList({ status, onOpen, selected }: { status: 'open' | 'all'; onO
                 <td className="num">{i.balance ? chf(i.balance, i.currency) : '–'}</td>
                 <td>
                   {t(`billing.status.${i.kind === 'credit_note' ? 'credit_note' : i.status}`)}
+                  {i.mailedAt && <span className="badge">{t('mail.badge')}</span>}
                   {i.reminderLevel > 0 && <span className="badge">{t('billing.reminderBadge', { level: i.reminderLevel })}</span>}
                 </td>
               </tr>
@@ -175,6 +177,7 @@ function InvoiceCard({ id, canEdit, onClose }: { id: string; canEdit: boolean; o
           </tr>
         </tbody>
       </table>
+      <InvoiceMails invoice={i} canEdit={canEdit} />
       {i.payments.length > 0 && (
         <>
           <h3>{t('billing.payments')}</h3>
@@ -241,6 +244,15 @@ function Reminders({ canEdit }: { canEdit: boolean }) {
     mutationFn: (id: string) => postPdf(`/invoices/${id}/remind`),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['reminders'] }),
   });
+  const [asking, setAsking] = useState<{ id: string; level: number; again: boolean; to: string } | null>(null);
+  const mail = useMutation({
+    mutationFn: (m: { id: string; level: number; again: boolean }) => api(`/invoices/${m.id}/send`, { method: 'POST', json: { reminderLevel: m.level, again: m.again } }),
+    onSuccess: () => setAsking(null),
+    onSettled: async () => {
+      await qc.invalidateQueries({ queryKey: ['reminders'] });
+      await qc.invalidateQueries({ queryKey: ['invoice'] });
+    },
+  });
   if (list.isLoading) return <p>{t('common.loading')}</p>;
   if (!list.data?.length) return <p className="muted">{t('billing.noOverdue')}</p>;
   return (
@@ -274,14 +286,39 @@ function Reminders({ canEdit }: { canEdit: boolean }) {
                 )}
               </td>
               <td>
-                {canEdit && r.nextLevel && (
-                  <button onClick={() => remind.mutate(r.id)}>{t('billing.sendReminder', { level: r.nextLevel })}</button>
+                {canEdit && asking?.id !== r.id && (
+                  <div className="actions">
+                    {r.email && (r.nextLevel || r.reminderLevel > 0) && (
+                      <button
+                        className={r.mailed ? 'secondary' : ''}
+                        onClick={() => {
+                          mail.reset();
+                          const level = r.nextLevel ?? r.reminderLevel;
+                          setAsking({ id: r.id, level, again: r.mailed !== null, to: r.email! });
+                        }}
+                      >
+                        {t(r.mailed ? 'mail.resendReminder' : 'mail.sendReminder', { level: r.nextLevel ?? r.reminderLevel })}
+                      </button>
+                    )}
+                    {!r.email && <span className="muted small">{t('mail.noAddress')}</span>}
+                    {r.nextLevel && <button className="secondary" onClick={() => remind.mutate(r.id)}>{t('billing.sendReminder', { level: r.nextLevel })}</button>}
+                  </div>
+                )}
+                {asking?.id === r.id && (
+                  <div>
+                    <p>{t(asking.again ? 'mail.confirmReminderAgain' : 'mail.confirmReminder', { level: asking.level, to: asking.to })}</p>
+                    <div className="actions">
+                      <button className="secondary" onClick={() => setAsking(null)}>{t('common.cancel')}</button>
+                      <button disabled={mail.isPending} onClick={() => mail.mutate(asking)}>{mail.isPending ? t('mail.sending') : t('mail.confirmSend')}</button>
+                    </div>
+                  </div>
                 )}
               </td>
             </tr>
           ))}
         </tbody>
       </table>
+      {mail.isError && <p className="error">{errorText(t, mail.error)}</p>}
       {remind.isError && <p className="error">{errorText(t, remind.error)}</p>}
     </div>
   );

@@ -2,6 +2,7 @@ import { addDays } from '@pousse/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { DeliveryProof } from '../components/DeliveryProof';
 import { api } from '../lib/api';
 import { longDate, todayIso } from '../lib/format';
 import { type DeliveryRoute, type RoutesDay, type Stop, useRoutes, useRouteSettings } from '../lib/routes';
@@ -162,7 +163,7 @@ function RouteCard({ route, day, canEdit }: { route: DeliveryRoute; day: RoutesD
               <td>{s.deliveryWindow ?? '–'}</td>
               <td>
                 {t(`orderStatus.${s.status}`)}
-                {s.proof && <span className="badge">✓ {s.proof.recipient ?? t('routes.signed')}</span>}
+                {s.proof && <DeliveryProof orderId={s.id} recipient={s.proof.recipient} />}
               </td>
               {canEdit && (
                 <td className="nowrap">

@@ -9,7 +9,7 @@ import {
   STAFF_ROLES,
   windowEnd,
 } from '@pousse/shared';
-import { and, asc, eq, inArray, isNull, notInArray } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, notInArray, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { type Tx, withTenant } from '../db/client';
@@ -320,6 +320,28 @@ export async function deliveryRouteRoutes(app: FastifyInstance) {
     });
     return reply.code(201).send(order);
   });
+
+  /** Détails de la preuve de livraison, sans les images. */
+  app.get<{ Params: { id: string } }>('/orders/:id/proof', async (req) =>
+    withTenant(app.db, req.auth.tenantId, async (tx) => {
+      const [p] = await tx
+        .select({
+          recipient: deliveryProofs.recipient,
+          note: deliveryProofs.note,
+          at: deliveryProofs.at,
+          user: users.name,
+          latitude: deliveryProofs.latitude,
+          longitude: deliveryProofs.longitude,
+          signature: sql<boolean>`${deliveryProofs.signaturePng} is not null`,
+          photo: sql<boolean>`${deliveryProofs.photo} is not null`,
+        })
+        .from(deliveryProofs)
+        .innerJoin(users, eq(users.id, deliveryProofs.userId))
+        .where(eq(deliveryProofs.orderId, req.params.id));
+      if (!p) throw new HttpError(404, 'not_found');
+      return p;
+    }),
+  );
 
   app.get<{ Params: { id: string; kind: string } }>('/orders/:id/proof/:kind', async (req, reply) => {
     if (req.params.kind !== 'signature' && req.params.kind !== 'photo') throw new HttpError(404, 'not_found');

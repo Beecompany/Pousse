@@ -344,7 +344,17 @@
     "sowing_started": "Tous les plateaux de ce semis sont déjà commencés.",
     "nothing_to_undo": "Rien à annuler.",
     "lot_used": "Ce lot est déjà sur des boîtes préparées : corrigez d'abord la préparation.",
-    "payment_not_reversible": "Ce paiement ne peut pas être annulé."
+    "payment_not_reversible": "Ce paiement ne peut pas être annulé.",
+    "channels_in_use": "Un niveau est branché sur la sortie {{channel}} de cette carte : débranchez-le d'abord.",
+    "mail_no_key": "Aucune clé Brevo valable : renseignez-la dans Paramètres.",
+    "mail_no_sender": "Aucune adresse d'expéditeur : renseignez-la dans Paramètres.",
+    "mail_no_recipient": "Ce client n'a pas d'adresse e-mail : ajoutez-la dans sa fiche.",
+    "mail_in_progress": "Un envoi est déjà en cours pour cette facture : patientez deux minutes.",
+    "mail_already_sent": "Cet e-mail est déjà parti, ou l'a peut-être été : ouvrez la facture pour voir les envois.",
+    "mail_no_answer": "Brevo n'a pas répondu : l'e-mail est peut-être parti. Vérifiez dans Brevo avant de renvoyer. {{detail}}",
+    "mail_key_refused": "Brevo a refusé l'accès (clé, ou adresse du serveur non autorisée) : {{detail}}",
+    "mail_no_credits": "Plus de crédit d'envoi chez Brevo : {{detail}}",
+    "mail_refused": "Brevo a refusé l'e-mail : {{detail}}"
   },
   "orders": {
     "title": "Commandes",
@@ -423,7 +433,7 @@
     "portalInvite": "Créer un accès",
     "portalName": "Nom du contact",
     "portalPassword": "Mot de passe initial (10 caractères min.)",
-    "portalHint": "Communiquez ce mot de passe au client ; l'envoi automatique par e-mail viendra avec Brevo.",
+    "portalHint": "Communiquez ce mot de passe au client : il n'est pas envoyé par e-mail.",
     "located": "Localisé : {{lat}}, {{lng}}",
     "notLocated": "Pas encore localisé (nécessaire pour les tournées).",
     "locate": "Localiser l'adresse",
@@ -564,9 +574,9 @@
     "creditReason": "Motif de l'avoir",
     "makeCredit": "Annuler par un avoir",
     "noOverdue": "Aucune facture échue.",
-    "remindersHelp": "1er rappel après le délai de grâce, puis un rappel par intervalle, au plus 3. Le PDF du rappel contient une QR-facture pour le solde.",
+    "remindersHelp": "1er rappel après le délai de grâce, puis un rappel par intervalle, au plus 3. Le PDF du rappel contient une QR-facture pour le solde. « Envoyer » l'adresse au client par e-mail et le compte dès que Brevo l'a accepté ; « PDF sans envoi » le crée et le compte, à vous de le transmettre.",
     "lastReminder": "Dernier rappel",
-    "sendReminder": "Créer le rappel {{level}} (PDF)",
+    "sendReminder": "PDF sans envoi",
     "camtTitle": "Importer les paiements de la banque",
     "camtHelp": "Téléchargez l'avis de crédit camt.054 (XML) depuis l'e-banking. Chaque paiement est attribué à sa facture par la référence QR ; un fichier importé deux fois n'est compté qu'une fois.",
     "camtResult": "{{matched}} paiement(s) attribué(s), {{unmatched}} sans facture, {{duplicates}} déjà importé(s).",
@@ -721,7 +731,13 @@
     "saveWithIssue": "Enregistrer avec non-conformité",
     "addChecklist": "Ajouter une liste de contrôle",
     "itemsPlaceholder": "Lavage des mains\nPlans de travail désinfectés\nTempérature chambre froide relevée",
-    "noSms": "aucun SMS envoyé"
+    "noSms": "aucun SMS envoyé",
+    "editRecord": "Corriger ce contrôle",
+    "editList": "Modifier la liste",
+    "editListHelp": "Les contrôles déjà faits ne changent pas. Une liste retirée n'apparaît plus dans les contrôles à faire ; ses contrôles passés restent dans le registre.",
+    "retireList": "Retirer cette liste",
+    "retiredLists": "Listes retirées",
+    "restoreList": "Remettre"
   },
   "integrations": {
     "title": "HubSpot et Brevo",
@@ -991,7 +1007,13 @@
       "no_drain": "Le bac est resté plein : déboucher l'orifice de vidange et vérifier le collecteur.",
       "leak": "La sonde de fuite a détecté de l'eau au sol : la carte a fermé la vanne générale. Trouver la fuite avant de réarmer.",
       "aborted": "L'arrosage a été interrompu (coupure de courant ou redémarrage de la carte) : vérifier le niveau concerné."
-    }
+    },
+    "retire": "Retirer la carte",
+    "retireHelp_one": "{{count}} niveau sera débranché de cette carte, et son arrosage automatique s'arrêtera. Coupez aussi l'alimentation de la carte : sans cela, elle continue avec son dernier programme (48 heures au plus). Le journal est conservé.",
+    "retireHelp_other": "{{count}} niveaux seront débranchés de cette carte, et leur arrosage automatique s'arrêtera. Coupez aussi l'alimentation de la carte : sans cela, elle continue avec son dernier programme (48 heures au plus). Le journal est conservé.",
+    "retireConfirm": "Retirer et débrancher",
+    "retired": "Cartes retirées",
+    "restore": "Remettre en service"
   },
   "trace": {
     "title": "Traçabilité et rappel",
@@ -1009,5 +1031,40 @@
     "sowings": "Semis d'origine ({{count}})",
     "trays": "Plateaux",
     "print": "Imprimer"
+  },
+  "proof": {
+    "title": "Preuve de livraison",
+    "receivedBy": "Reçu par {{name}}",
+    "at": "Livré le {{date}}, saisi par {{user}}",
+    "signature": "Signature",
+    "photo": "Photo",
+    "map": "Voir le lieu de la livraison"
+  },
+  "mail": {
+    "title": "Envois par e-mail",
+    "send": "Envoyer par e-mail",
+    "sendAgain": "Renvoyer par e-mail",
+    "confirm": "Envoyer le PDF à {{to}} ?",
+    "confirmAgain": "Cette facture est déjà partie, ou l'est peut-être. La renvoyer à {{to}} ?",
+    "confirmReminder": "Envoyer le rappel {{level}} à {{to}} ?",
+    "confirmReminderAgain": "Le rappel {{level}} est déjà parti, ou l'est peut-être. Le renvoyer à {{to}} ?",
+    "confirmSend": "Envoyer",
+    "sending": "Envoi…",
+    "badge": "envoyée",
+    "status": {
+      "sending": "en cours",
+      "sent": "envoyé",
+      "failed": "refusé",
+      "unknown": "sans réponse de Brevo"
+    },
+    "sendReminder": "Envoyer le rappel {{level}}",
+    "noAddress": "pas d'e-mail",
+    "resendReminder": "Renvoyer le rappel {{level}}",
+    "settingsTitle": "Envoi des factures et rappels par e-mail",
+    "settingsHelp": "Les e-mails partent de votre compte Brevo. L'adresse d'expéditeur et son domaine doivent y être autorisés. Les réponses des clients arrivent à l'e-mail indiqué dans la facturation ci-dessus. Rien ne part sans votre clic.",
+    "senderEmail": "Adresse d'expéditeur",
+    "senderName": "Nom affiché (par défaut : raison sociale)",
+    "test": "M'envoyer un e-mail d'essai",
+    "testSent": "E-mail d'essai envoyé à {{to}}."
   }
 }

@@ -13,6 +13,8 @@ interface Integrations {
   hubspot: string | null;
   brevo: string | null;
   brevoListId: number | null;
+  mailSenderEmail: string | null;
+  mailSenderName: string | null;
   lastSyncAt: string | null;
   lastSyncReport: Report | null;
 }
@@ -25,6 +27,7 @@ export function IntegrationsCard() {
   const refresh = () => qc.invalidateQueries({ queryKey: ['integrations'] });
   const save = useMutation({ mutationFn: (json: unknown) => api('/settings/integrations', { method: 'PUT', json }), onSuccess: refresh });
   const sync = useMutation({ mutationFn: () => api<Report>('/integrations/sync', { method: 'POST' }), onSuccess: refresh });
+  const test = useMutation({ mutationFn: () => api<{ to: string }>('/settings/mail/test', { method: 'POST' }) });
   if (!s.data) return null;
   const d = s.data;
   const r = d.lastSyncReport;
@@ -38,8 +41,11 @@ export function IntegrationsCard() {
       ...(v('hubspotToken') ? { hubspotToken: v('hubspotToken') } : {}),
       ...(v('brevoKey') ? { brevoKey: v('brevoKey') } : {}),
       brevoListId: list ? Number(list) : null,
+      mailSenderEmail: v('mailSenderEmail') || null,
+      mailSenderName: v('mailSenderName') || null,
     });
-    e.currentTarget.reset();
+    // Effacer les clés tapées ; garder les autres champs, déjà à jour.
+    for (const k of ['hubspotToken', 'brevoKey']) (e.currentTarget.elements.namedItem(k) as HTMLInputElement).value = '';
   }
 
   return (
@@ -58,6 +64,23 @@ export function IntegrationsCard() {
         {t('integrations.brevoList')}
         <input name="brevoListId" type="number" min={1} defaultValue={d.brevoListId ?? ''} />
       </label>
+      <h3 className="wide">{t('mail.settingsTitle')}</h3>
+      <p className="muted wide">{t('mail.settingsHelp')}</p>
+      <label>
+        {t('mail.senderEmail')}
+        <input name="mailSenderEmail" type="email" maxLength={160} defaultValue={d.mailSenderEmail ?? ''} placeholder="factures@…" />
+      </label>
+      <label>
+        {t('mail.senderName')}
+        <input name="mailSenderName" maxLength={70} defaultValue={d.mailSenderName ?? ''} />
+      </label>
+      <div className="actions wide">
+        <button type="button" className="secondary" disabled={test.isPending || !d.brevo || !d.mailSenderEmail} onClick={() => test.mutate()}>
+          {test.isPending ? t('mail.sending') : t('mail.test')}
+        </button>
+      </div>
+      {test.data && <p className="wide">{t('mail.testSent', { to: test.data.to })}</p>}
+      {test.isError && <p className="error wide">{errorText(t, test.error)}</p>}
       <div className="actions wide">
         {d.hubspot && <button type="button" className="link" onClick={() => save.mutate({ hubspotToken: null })}>{t('integrations.removeHubspot')}</button>}
         {d.brevo && <button type="button" className="link" onClick={() => save.mutate({ brevoKey: null })}>{t('integrations.removeBrevo')}</button>}

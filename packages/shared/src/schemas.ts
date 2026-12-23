@@ -337,6 +337,13 @@ export const invoiceRunSchema = z.object({
   customerId: z.uuid().optional(),
 });
 
+/** Envoi d'une facture ou d'un rappel par e-mail. `again` : confirmer un nouvel envoi. */
+export const sendMailSchema = z.object({
+  again: z.boolean().default(false),
+  /** Rappel à envoyer : le niveau dû, ou le dernier déjà créé. Absent : la facture. */
+  reminderLevel: z.number().int().min(1).max(3).optional(),
+});
+
 export const paymentInputSchema = z.object({
   amount: z.number().positive(),
   paidOn: z.iso.date(),

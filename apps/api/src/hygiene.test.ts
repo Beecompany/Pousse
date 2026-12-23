@@ -124,6 +124,16 @@ describe('capteurs', () => {
     expect(csv).toContain('Porte mal fermée');
   });
 
+  it('liste modifiée puis retirée : les contrôles passés restent au registre', async () => {
+    const list = (await call('GET', '/hygiene/checklists')).json().find((l: { name: string }) => l.name === 'Ouverture');
+    const input = { name: 'Ouverture', frequency: list.frequency, items: [...list.items, 'Balance vérifiée'] };
+    expect((await call('PUT', `/hygiene/checklists/${list.id}`, input, grower)).statusCode).toBe(403);
+    expect((await call('PUT', `/hygiene/checklists/${list.id}`, input)).json().items).toContain('Balance vérifiée');
+    expect((await call('PUT', `/hygiene/checklists/${list.id}`, { ...input, active: false })).statusCode).toBe(200);
+    expect((await call('GET', '/hygiene/today?date=2027-01-05')).json().checks.some((c: { id: string }) => c.id === list.id)).toBe(false);
+    expect((await call('GET', '/hygiene/register.csv?from=2027-01-01&to=2027-01-31')).body).toContain('Contrôle;Ouverture;oui');
+  });
+
   it('numéros de téléphone', () => {
     expect(normalizePhone('079 123 45 67')).toBe('+41791234567');
     expect(normalizePhone('0033 6 12 34 56 78')).toBe('+33612345678');

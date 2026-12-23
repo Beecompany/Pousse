@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { type Tx, withTenant } from '../db/client';
 import {
   customers,
+  deliveryProofs,
   orderLines,
   orders,
   productComponents,
@@ -131,6 +132,12 @@ export async function fulfillmentRoutes(app: FastifyInstance) {
             .where(inArray(orderLines.orderId, os.map((o) => o.id)))
             .orderBy(asc(products.name))
         : [];
+      const proofs = os.length
+        ? await tx
+            .select({ orderId: deliveryProofs.orderId, recipient: deliveryProofs.recipient })
+            .from(deliveryProofs)
+            .where(inArray(deliveryProofs.orderId, os.map((o) => o.id)))
+        : [];
       const comps = await componentsOf(tx, [...new Set(ls.map((l) => l.productId))]);
       // Grammes à récolter par variété (commandes non encore préparées comprises).
       const harvest = new Map<string, { varietyId: string; variety: string; lot: string; grams: number }>();
@@ -165,6 +172,7 @@ export async function fulfillmentRoutes(app: FastifyInstance) {
           return {
             ...o,
             lines,
+            proof: proofs.find((p) => p.orderId === o.id) ?? null,
             /** Lots récoltés à choisir, par variété ; `selected` = déjà imprimés, sinon le plus récent. */
             lots: [...new Map(cs.map((c) => [c.varietyId, c])).values()]
               .map((c) => {

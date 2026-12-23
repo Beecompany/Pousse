@@ -62,16 +62,29 @@ export function traysNeeded(demandGrams: number, yieldGramsPerTray: number, rese
   return Math.ceil(target / yieldGramsPerTray - 1e-9);
 }
 
+type Durations = Pick<GrowthParams, 'coldDays' | 'soakHours' | 'blackoutDays' | 'weightDays' | 'lightDays'>;
+
+/** Jours entre la première étape (froid, trempage ou semis) et la récolte. */
+export function cycleDays(p: Durations): number {
+  const soakDays = p.soakHours > 0 ? Math.ceil(p.soakHours / 24) : 0;
+  return p.coldDays + soakDays + p.blackoutDays + p.weightDays + p.lightDays;
+}
+
+/**
+ * Jusqu'où regarder les récoltes d'une variété pour proposer ses semis : trois
+ * semaines, ou son cycle plus une semaine s'il est plus long, pour que la
+ * première étape soit toujours proposée avant d'être en retard.
+ */
+export function planningHorizonDays(p: Durations): number {
+  return Math.max(21, cycleDays(p) + 7);
+}
+
 /**
  * Date de récolte obtenue si la première étape (froid, trempage ou semis)
  * commence le jour donné. Inverse de `planHarvest`.
  */
-export function harvestDateFromStart(
-  startDate: string,
-  p: Pick<GrowthParams, 'coldDays' | 'soakHours' | 'blackoutDays' | 'weightDays' | 'lightDays'>,
-): string {
-  const soakDays = p.soakHours > 0 ? Math.ceil(p.soakHours / 24) : 0;
-  return addDays(startDate, p.coldDays + soakDays + p.blackoutDays + p.weightDays + p.lightDays);
+export function harvestDateFromStart(startDate: string, p: Durations): string {
+  return addDays(startDate, cycleDays(p));
 }
 
 /** Date de la première chose à faire : mise au froid, sinon trempage, sinon semis. */

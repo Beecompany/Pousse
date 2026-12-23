@@ -132,6 +132,24 @@ describe('planification depuis les commandes', () => {
   });
 });
 
+describe('horizon des propositions', () => {
+  it('couvre le cycle d’une variété lente, récurrents compris, sans créer de commande', async () => {
+    const slow = (await call('POST', '/varieties', { name: 'Coriandre', code: 'COR', seedGramsPerTray: 30, coldDays: 2, soakHours: 7, blackoutDays: 15, weightDays: 0, lightDays: 12, expectedYieldGramsPerTray: 100, shelfLifeDays: 7, reservePercent: 0, active: true })).json().id;
+    const box = (await call('POST', '/products', { name: 'Coriandre 50 g', sku: 'COR-50', unit: 'box', netGrams: 50, vatRate: 2.6, components: [{ varietyId: slow, sharePercent: 100 }] })).json().id;
+    await call('POST', `/customers/${bistro}/prices`, { productId: box, unitPrice: 5 });
+    const count = async () => (await call('GET', `/orders?from=${today}&to=${addDays(today, 60)}`)).json().length;
+    const far = addDays(today, 34);
+    const rec = await call('POST', '/recurring', { customerId: bistro, weekday: isoWeekday(far), startDate: far, lines: [{ productId: box, quantity: 6 }, { productId: boxRadis, quantity: 4 }] });
+    expect(rec.statusCode).toBe(201);
+    const before = await count();
+    const s = (await call('GET', '/planning/suggestions')).json().suggestions as Array<{ varietyId: string; harvestDate: string }>;
+    expect(s.filter((x) => x.varietyId === slow)).toEqual([expect.objectContaining({ harvestDate: far, demandGrams: 300, missingTrays: 3, firstStepDate: addDays(today, 4), tooLate: false })]);
+    // Radis, cycle court : toujours trois semaines.
+    expect(s.filter((x) => x.varietyId === radis && x.harvestDate > addDays(today, 21))).toEqual([]);
+    expect(await count()).toBe(before);
+  });
+});
+
 describe('portail B2B', () => {
   let portal: H;
   it('le dirigeant ouvre un accès client', async () => {

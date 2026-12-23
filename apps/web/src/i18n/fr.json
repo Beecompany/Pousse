@@ -1078,6 +1078,9 @@
     "range": "{{min}}–{{max}}",
     "sheet": "Fiche",
     "noSheet": "pas de fiche",
+    "photo": "Micropousse : {{name}}",
+    "noPhoto": "Pas de photo de la micropousse : {{name}}",
+    "photoCredit": "Photos : {{supplier}}.",
     "estimates": "Sources des estimations",
     "cold": "froid avant semis : {{range}} j",
     "notTested": "non testé",
@@ -1087,6 +1090,7 @@
     "labNoResidue": "aucun résidu",
     "labNoTest": "pesticides non testés",
     "columns": {
+      "photo": "Photo",
       "name": "Variété",
       "sheetDays": "Fiche : trempage / obscurité / total",
       "coldDays": "Froid (j)",

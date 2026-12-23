@@ -31,6 +31,9 @@ services:
       BREVO_API_KEY: ${BREVO_API_KEY:-}
       SMS_SENDER: ${SMS_SENDER:-Pousse}
       TZ: Europe/Zurich
+      PHOTO_CACHE_DIR: /data/photos
+    volumes:
+      - photos:/data/photos
 
   web:
     build: { context: ., target: web }
@@ -44,4 +47,5 @@ services:
 
 volumes:
   db:
+  photos:
   caddy:

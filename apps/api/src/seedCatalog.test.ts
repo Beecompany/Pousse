@@ -1,7 +1,11 @@
 /** Catalogue de semences : import, création de variétés, coûts, isolation. Nécessite PostgreSQL migré. */
 import { randomUUID } from 'node:crypto';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { eq, sql } from 'drizzle-orm';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import sharp from 'sharp';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { buildApp } from './app';
 import { createDb, withTenant } from './db/client';
 import { memberships, stockItems, tenants, users, varieties } from './db/schema';
@@ -31,7 +35,7 @@ let packer: Farm;
 
 const call = (farm: Farm, method: 'GET' | 'POST' | 'PUT', url: string, payload?: object) =>
   app.inject({ method, url: `/api${url}`, headers: farm.headers, payload });
-interface Entry { id: string; name: string; reference: string | null; priority: boolean; varietyId: string | null; proposal: { missing: string[] } }
+interface Entry { id: string; name: string; reference: string | null; priority: boolean; varietyId: string | null; photoVersion: string | null; proposal: { missing: string[] } }
 const catalog = async (farm: Farm): Promise<Entry[]> => (await call(farm, 'GET', '/seed-catalog')).json();
 const byName = async (farm: Farm, name: string) => (await catalog(farm)).find((e) => e.name === name)!;
 const seedUnitCost = (farm: Farm, varietyId: string) =>
@@ -118,5 +122,44 @@ describe('catalogue de semences', () => {
     // Une référence d'un autre producteur est introuvable.
     const foreign = await byName(ch, 'Aneth');
     expect((await call(fr, 'POST', '/seed-catalog/varieties', { exchangeRate: 1, entries: [{ id: foreign.id }] })).statusCode).toBe(404);
+  });
+
+  it('réduit et garde la photo du fournisseur, sans jamais montrer celle d’un autre producteur', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'photos-test-'));
+    process.env.PHOTO_CACHE_DIR = dir;
+    const original = await sharp({ create: { width: 1400, height: 1400, channels: 3, background: '#fff' } })
+      .composite([{ input: { create: { width: 700, height: 400, channels: 3, background: '#3a7d1e' } } }])
+      .png()
+      .toBuffer();
+    const site = vi.spyOn(globalThis, 'fetch').mockRejectedValueOnce(new Error('site injoignable'));
+    site.mockImplementation(async () => new Response(new Uint8Array(original), { headers: { 'content-type': 'image/png' } }));
+    try {
+      const pea = await byName(ch, 'Pois vert Affila');
+      const url = `/seed-catalog/${pea.id}/photo`;
+      expect((await call(ch, 'GET', url)).statusCode).toBe(502);
+      const [first] = await Promise.all([call(ch, 'GET', url), call(ch, 'GET', url)]);
+      expect(first.statusCode).toBe(200);
+      expect(first.headers['content-type']).toBe('image/webp');
+      expect(first.headers['cache-control']).toContain('private');
+      const meta = await sharp(first.rawPayload).metadata();
+      expect([meta.width, meta.height]).toEqual([216, 216]);
+      await call(ch, 'GET', url);
+      // Un échec, puis un seul téléchargement pour trois lectures.
+      expect(site).toHaveBeenCalledTimes(2);
+
+      expect((await call(fr, 'GET', url)).statusCode).toBe(404);
+      expect((await call(ch, 'GET', '/seed-catalog/abc/photo')).statusCode).toBe(404);
+      // Le fournisseur ne montre que la graine : aucune photo proposée.
+      const anise = await byName(ch, 'Anis');
+      expect(anise.photoVersion).toBeNull();
+      expect((await call(ch, 'GET', `/seed-catalog/${anise.id}/photo`)).statusCode).toBe(404);
+      const rows = await catalog(ch);
+      expect(rows.filter((e) => e.photoVersion)).toHaveLength(82);
+      expect(rows.filter((e) => e.priority && !e.photoVersion)).toEqual([]);
+    } finally {
+      site.mockRestore();
+      delete process.env.PHOTO_CACHE_DIR;
+      await rm(dir, { recursive: true });
+    }
   });
 });

@@ -30,6 +30,7 @@ interface SupplierFile {
     reference: string | null;
     priority: boolean;
     sheetUrl: string | null;
+    photoUrl: string | null;
     sheetNote: string | null;
     coldDays: Range | null;
     soakHours: Range | null;
@@ -48,7 +49,7 @@ interface SupplierFile {
  */
 export async function importGolinucci(tx: Tx): Promise<{ imported: number; corrected: string[] }> {
   const file = golinucci as SupplierFile;
-  const rows = file.entries.map(({ nameFr, ...e }) => ({
+  const rows = file.entries.map(({ nameFr, photoUrl: _photoUrl, ...e }) => ({
     ...e,
     name: nameFr,
     supplier: file.supplier,

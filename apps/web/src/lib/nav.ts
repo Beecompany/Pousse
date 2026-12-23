@@ -45,6 +45,7 @@ export function navFor(role: string): NavSection[] {
       hue: 'culture',
       items: [
         item('/planificateur', 'planner', 'planner'),
+        item('/gantt', 'gantt', 'gantt'),
         item('/etageres', 'shelves', 'shelves'),
         item('/arrosage', 'irrigation', 'irrigation'),
         item('/varietes', 'varieties', 'varieties'),

@@ -1,0 +1,1 @@
+ALTER TABLE "tenants" ADD COLUMN "workload" jsonb DEFAULT '{}'::jsonb NOT NULL;

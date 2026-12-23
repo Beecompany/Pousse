@@ -9,6 +9,7 @@ import { CatalogPage } from './pages/CatalogPage';
 import { CustomersPage } from './pages/CustomersPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { DriverPage } from './pages/DriverPage';
+import { GanttPage } from './pages/GanttPage';
 import { HygienePage } from './pages/HygienePage';
 import { InvoicesPage } from './pages/InvoicesPage';
 import { LoginPage } from './pages/LoginPage';
@@ -76,6 +77,7 @@ export function App() {
         <Route path="/varietes" element={<VarietiesPage canEdit={['owner', 'grower'].includes(me.data.role)} />} />
         <Route path="/semences" element={<SeedCatalogPage canEdit={['owner', 'grower'].includes(me.data.role)} currency={me.data.currency} />} />
         <Route path="/planificateur" element={<PlannerPage canEdit={['owner', 'grower'].includes(me.data.role)} />} />
+        <Route path="/gantt" element={<GanttPage canEdit={['owner', 'grower'].includes(me.data.role)} />} />
         <Route path="/scanner" element={<ScanPage />} />
         <Route path="/arrosage" element={<IrrigationPage isOwner={isOwner} canEdit={['owner', 'grower'].includes(me.data.role)} />} />
         <Route path="/etageres" element={<ShelvesPage canEdit={['owner', 'grower'].includes(me.data.role)} />} />

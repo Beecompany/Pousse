@@ -120,6 +120,17 @@ const ART = {
       <g transform="translate(28 18)"><rect width="58" height="22" rx="6" fill="var(--p)" /><path d="M8 11h26" stroke="var(--p2)" strokeWidth="4" strokeLinecap="round" /><Check x={47} y={11} /></g>
     </>
   ),
+  gantt: (
+    <>
+      <rect x="22" y="12" width="156" height="84" rx="7" fill="var(--p)" />
+      <path d="M22 19a7 7 0 0 1 7-7h142a7 7 0 0 1 7 7v7H22Z" fill="var(--n1)" />
+      <path d="M61 26v70M100 26v70M139 26v70" stroke="var(--p2)" strokeWidth="1.5" />
+      <g fill="var(--h2)"><rect x="30" y="34" width="30" height="10" rx="3" /><rect x="54" y="50" width="36" height="10" rx="3" /><rect x="82" y="66" width="30" height="10" rx="3" /></g>
+      <g fill="var(--h)"><rect x="62" y="34" width="46" height="10" rx="3" /><rect x="92" y="50" width="42" height="10" rx="3" /><rect x="114" y="66" width="44" height="10" rx="3" /></g>
+      <g fill="var(--n2)"><rect x="32" y="87" width="12" height="9" /><rect x="52" y="83" width="12" height="13" /><rect x="72" y="89" width="12" height="7" /><rect x="112" y="85" width="12" height="11" /><rect x="132" y="88" width="12" height="8" /><rect x="152" y="86" width="12" height="10" /></g>
+      <rect x="92" y="80" width="12" height="16" fill={RADISH} />
+    </>
+  ),
   shelves: (
     <>
       <g fill="var(--n1)"><rect x="34" y="8" width="5" height="90" rx="2" /><rect x="161" y="8" width="5" height="90" rx="2" /></g>

@@ -2,6 +2,7 @@ import { firstStepDate, harvestDateFromStart, planHarvest } from '@pousse/shared
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { CropGantt } from '../components/CropGantt';
 import { PlannedSowings } from '../components/PlannedSowings';
 import { PlanningSuggestions } from '../components/PlanningSuggestions';
 import { SalesForecast } from '../components/SalesForecast';
@@ -47,7 +48,7 @@ export function PlannerPage({ canEdit }: { canEdit: boolean }) {
       : null;
 
   return (
-    <section>
+    <section className="wide-page">
       <PlanningSuggestions />
       <PlannedSowings canEdit={canEdit} />
       <SalesForecast />
@@ -108,6 +109,11 @@ export function PlannerPage({ canEdit }: { canEdit: boolean }) {
           )}
         </div>
       )}
+      <CropGantt
+        embedded
+        canEdit={canEdit}
+        simulation={plan && variety && plan.trays > 0 && !create.data ? { ...plan, variety: variety.name } : null}
+      />
     </section>
   );
 }

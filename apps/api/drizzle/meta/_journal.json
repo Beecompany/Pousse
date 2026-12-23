@@ -134,6 +134,13 @@
       "when": 1798042015549,
       "tag": "0018_froid_avant_semis",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798042271974,
+      "tag": "0019_charge_travail",
+      "breakpoints": true
     }
   ]
 }

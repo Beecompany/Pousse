@@ -27,8 +27,8 @@ export function SeedCatalogPage({ canEdit, currency }: { canEdit: boolean; curre
   const rateOk = Number.isFinite(rate) && rate > 0;
 
   const load = useMutation({
-    mutationFn: () => api<{ imported: number }>('/seed-catalog/import', { method: 'POST', json: {} }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['seed-catalog'] }),
+    mutationFn: () => api<{ imported: number; corrected: string[] }>('/seed-catalog/import', { method: 'POST', json: {} }),
+    onSuccess: () => Promise.all(['seed-catalog', 'varieties'].map((k) => qc.invalidateQueries({ queryKey: [k] }))),
   });
   const add = useMutation({
     mutationFn: () =>
@@ -66,6 +66,7 @@ export function SeedCatalogPage({ canEdit, currency }: { canEdit: boolean; curre
         </button>
       )}
       {load.data && <p>{t('seedCatalog.imported', { count: load.data.imported })}</p>}
+      {load.data && load.data.corrected.length > 0 && <p>{t('seedCatalog.corrected', { names: load.data.corrected.join(', ') })}</p>}
 
       {entries.length > 0 && (
         <>

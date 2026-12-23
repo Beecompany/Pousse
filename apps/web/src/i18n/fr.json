@@ -994,6 +994,7 @@
     "import": "Charger le catalogue Golinucci",
     "refresh": "Mettre à jour le catalogue",
     "imported": "{{count}} références chargées.",
+    "corrected": "Obscurité et lumière corrigées d'après la fiche : {{names}}.",
     "search": "Rechercher",
     "onlyPriority": "Mon référentiel seulement",
     "rate": "Taux de change (CHF pour 1 EUR)",

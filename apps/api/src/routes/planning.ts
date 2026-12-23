@@ -1,4 +1,4 @@
-import { addDays, demandByVariety, firstStepDate, planHarvest, STAFF_ROLES, traysNeeded, uncoveredDemand, gramsPerUnit } from '@pousse/shared';
+import { addDays, demandByVariety, firstStepDate, planHarvest, planningHorizonDays, STAFF_ROLES, traysNeeded, uncoveredDemand, gramsPerUnit } from '@pousse/shared';
 import { and, eq, gte, lte, ne, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
@@ -6,7 +6,7 @@ import { withTenant } from '../db/client';
 import { orderLines, orders, productComponents, products, sowings, tenants, trays, varieties } from '../db/schema';
 import { todayIso } from '../lib/dates';
 import { HttpError } from '../lib/errors';
-import { generateRecurringOrders } from '../lib/recurring';
+import { dueRecurring, generateRecurringOrders } from '../lib/recurring';
 import { createSowing } from '../lib/sowings';
 import { datesBetween, FORECAST_WEEKS, forecastFor } from '../lib/forecast';
 
@@ -29,10 +29,13 @@ export async function planningRoutes(app: FastifyInstance) {
 
   app.get<{ Querystring: { from?: string; to?: string; forecast?: string } }>('/planning/suggestions', async (req) => {
     const from = req.query.from ?? todayIso();
-    const to = req.query.to ?? addDays(from, 21);
-    if (!isIsoDate(from) || !isIsoDate(to)) throw new HttpError(400, 'invalid_input');
+    if (!isIsoDate(from) || (req.query.to && !isIsoDate(req.query.to))) throw new HttpError(400, 'invalid_input');
     return withTenant(app.db, req.auth.tenantId, async (tx) => {
       await generateRecurringOrders(tx, req.auth.userId);
+      const vars = await tx.select().from(varieties);
+      // Sans date de fin : chaque variété est regardée sur son propre horizon.
+      const horizon = new Map(vars.map((v) => [v.id, req.query.to ?? addDays(from, planningHorizonDays(v))]));
+      const to = req.query.to ?? [addDays(from, 21), ...horizon.values()].sort().at(-1)!;
       const [tenant] = await tx.select({ lead: tenants.harvestLeadDays }).from(tenants).where(eq(tenants.id, req.auth.tenantId));
       const lead = tenant?.lead ?? 0;
       const lines = await tx
@@ -47,6 +50,18 @@ export async function planningRoutes(app: FastifyInstance) {
         .innerJoin(orders, eq(orders.id, orderLines.orderId))
         .innerJoin(products, eq(products.id, orderLines.productId))
         .where(and(ne(orders.status, 'cancelled'), gte(orders.deliveryDate, addDays(from, lead)), lte(orders.deliveryDate, addDays(to, lead))));
+      // Récurrents au-delà des commandes déjà créées : comptés sans créer la commande.
+      const start = addDays(from, lead);
+      const later = await dueRecurring(tx, start > todayIso() ? start : todayIso(), addDays(to, lead));
+      if (later.length) {
+        const prods = await tx.select({ id: products.id, unit: products.unit, netGrams: products.netGrams }).from(products);
+        for (const { date, priced } of later) {
+          for (const l of priced.lines) {
+            const p = prods.find((x) => x.id === l.productId)!;
+            lines.push({ deliveryDate: date, quantity: l.quantity, productId: l.productId, unit: p.unit, netGrams: p.netGrams });
+          }
+        }
+      }
       const comps = await tx.select().from(productComponents);
       const demand = demandByVariety(
         lines.map((l) => ({ ...l, netGrams: gramsPerUnit(l.unit, l.netGrams), components: comps.filter((c) => c.productId === l.productId) })),
@@ -73,7 +88,6 @@ export async function planningRoutes(app: FastifyInstance) {
           }
         }
       }
-      const vars = await tx.select().from(varieties);
 
       // Plateaux déjà prévus (non perdus) par récolte et variété.
       const planned = await tx
@@ -92,7 +106,7 @@ export async function planningRoutes(app: FastifyInstance) {
       for (const [harvestDate, byVariety] of [...demand.entries()].sort(([a], [b]) => a.localeCompare(b))) {
         for (const [varietyId, grams] of byVariety) {
           const v = vars.find((x) => x.id === varietyId);
-          if (!v) continue;
+          if (!v || harvestDate > horizon.get(varietyId)!) continue;
           const needed = traysNeeded(grams, v.expectedYieldGramsPerTray, v.reservePercent);
           const already = planned.find((p) => p.varietyId === varietyId && p.harvestDate === harvestDate)?.trays ?? 0;
           // Date de la première étape : trop tard si elle est déjà passée.

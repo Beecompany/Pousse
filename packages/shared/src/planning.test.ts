@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, firstStepDate, harvestDateFromStart, planHarvest, traysNeeded } from './planning';
+import { addDays, cycleDays, firstStepDate, harvestDateFromStart, planHarvest, planningHorizonDays, traysNeeded } from './planning';
 
 const radis = {
   coldDays: 0,
@@ -76,5 +76,14 @@ describe('harvestDateFromStart', () => {
       const plan = planHarvest(harvestDateFromStart('2027-02-25', params), 1000, params);
       expect(firstStepDate(plan)).toBe('2027-02-25');
     }
+  });
+});
+
+describe('horizon des propositions', () => {
+  it('trois semaines pour un cycle court, cycle plus une semaine sinon', () => {
+    expect(planningHorizonDays(radis)).toBe(21);
+    const coriandre = { coldDays: 2, soakHours: 7, blackoutDays: 15, weightDays: 0, lightDays: 12 };
+    expect(cycleDays(coriandre)).toBe(30);
+    expect(planningHorizonDays(coriandre)).toBe(37);
   });
 });

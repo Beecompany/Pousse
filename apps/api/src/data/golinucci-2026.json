@@ -1727,7 +1727,10 @@
     "min": 6,
     "max": 8
    },
-   "darkDays": null,
+   "darkDays": {
+    "min": 14,
+    "max": 16
+   },
    "totalDays": {
     "min": 25,
     "max": 28
@@ -1754,8 +1757,8 @@
    "estimate": {
     "seedGramsPerTray": 26,
     "yieldGramsPerTray": 170,
-    "darkDays": 7,
-    "source": "Johnny's Selected Seeds, essais 2017 (Cilantro). Obscurité : Bootstrap Farmer, guide"
+    "darkDays": null,
+    "source": "Johnny's Selected Seeds, essais 2017 (Cilantro)"
    },
    "labReports": [
     {
@@ -1786,7 +1789,10 @@
     "min": 6,
     "max": 8
    },
-   "darkDays": null,
+   "darkDays": {
+    "min": 14,
+    "max": 16
+   },
    "totalDays": {
     "min": 25,
     "max": 28
@@ -1813,8 +1819,8 @@
    "estimate": {
     "seedGramsPerTray": 26,
     "yieldGramsPerTray": 170,
-    "darkDays": 7,
-    "source": "Johnny's Selected Seeds, essais 2017 (Cilantro). Obscurité : Bootstrap Farmer, guide"
+    "darkDays": null,
+    "source": "Johnny's Selected Seeds, essais 2017 (Cilantro)"
    },
    "labReports": [
     {
@@ -3986,7 +3992,10 @@
     "min": 0,
     "max": 0
    },
-   "darkDays": null,
+   "darkDays": {
+    "min": 2,
+    "max": 3
+   },
    "totalDays": {
     "min": 7,
     "max": 10
@@ -4017,8 +4026,8 @@
    "estimate": {
     "seedGramsPerTray": 24.5,
     "yieldGramsPerTray": 283,
-    "darkDays": 3,
-    "source": "Johnny's Selected Seeds, essais 2017 (par analogie : Radish, Red Arrow). Obscurité : Bootstrap Farmer, guide"
+    "darkDays": null,
+    "source": "Johnny's Selected Seeds, essais 2017 (par analogie : Radish, Red Arrow)"
    },
    "labReports": [
     {
@@ -4046,7 +4055,10 @@
     "min": 0,
     "max": 0
    },
-   "darkDays": null,
+   "darkDays": {
+    "min": 2,
+    "max": 3
+   },
    "totalDays": {
     "min": 7,
     "max": 10
@@ -4077,8 +4089,8 @@
    "estimate": {
     "seedGramsPerTray": 24.5,
     "yieldGramsPerTray": 283,
-    "darkDays": 3,
-    "source": "Johnny's Selected Seeds, essais 2017 (par analogie : Radish, Red Arrow). Obscurité : Bootstrap Farmer, guide"
+    "darkDays": null,
+    "source": "Johnny's Selected Seeds, essais 2017 (par analogie : Radish, Red Arrow)"
    },
    "labReports": [
     {
@@ -4106,7 +4118,10 @@
     "min": 0,
     "max": 0
    },
-   "darkDays": null,
+   "darkDays": {
+    "min": 2,
+    "max": 3
+   },
    "totalDays": {
     "min": 7,
     "max": 10
@@ -4141,8 +4156,8 @@
    "estimate": {
     "seedGramsPerTray": 24.5,
     "yieldGramsPerTray": 283,
-    "darkDays": 3,
-    "source": "Johnny's Selected Seeds, essais 2017 (par analogie : Radish, Red Arrow). Obscurité : Bootstrap Farmer, guide"
+    "darkDays": null,
+    "source": "Johnny's Selected Seeds, essais 2017 (par analogie : Radish, Red Arrow)"
    },
    "labReports": [
     {
@@ -4170,7 +4185,10 @@
     "min": 0,
     "max": 0
    },
-   "darkDays": null,
+   "darkDays": {
+    "min": 2,
+    "max": 3
+   },
    "totalDays": {
     "min": 7,
     "max": 10
@@ -4201,8 +4219,8 @@
    "estimate": {
     "seedGramsPerTray": 22.5,
     "yieldGramsPerTray": 227,
-    "darkDays": 3,
-    "source": "Johnny's Selected Seeds, essais 2017 (Radish, Daikon). Obscurité : Bootstrap Farmer, guide"
+    "darkDays": null,
+    "source": "Johnny's Selected Seeds, essais 2017 (Radish, Daikon)"
    },
    "labReports": [
     {

@@ -28,9 +28,9 @@ export async function seedCatalogRoutes(app: FastifyInstance) {
     return rows.map(({ entry, varietyId }) => ({ ...entry, varietyId, proposal: cultivationFromSheet(entry) }));
   });
 
-  app.post('/seed-catalog/import', { preHandler: canEdit }, async (req) => ({
-    imported: await withTenant(app.db, req.auth.tenantId, importGolinucci),
-  }));
+  app.post('/seed-catalog/import', { preHandler: canEdit }, async (req) =>
+    withTenant(app.db, req.auth.tenantId, importGolinucci),
+  );
 
   app.post('/seed-catalog/varieties', { preHandler: canEdit }, async (req) => {
     const body = seedCatalogVarietiesSchema.safeParse(req.body);

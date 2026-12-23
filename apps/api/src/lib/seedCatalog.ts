@@ -41,8 +41,12 @@ interface SupplierFile {
   }>;
 }
 
-/** Charge ou met à jour le catalogue Golinucci ; les variétés déjà créées ne changent pas. */
-export async function importGolinucci(tx: Tx): Promise<number> {
+/**
+ * Charge ou met à jour le catalogue Golinucci. Dans les variétés déjà créées,
+ * seules changent l'obscurité et la lumière encore estimées que la fiche précise
+ * désormais ; une valeur saisie à la main est toujours gardée.
+ */
+export async function importGolinucci(tx: Tx): Promise<{ imported: number; corrected: string[] }> {
   const file = golinucci as SupplierFile;
   const rows = file.entries.map(({ nameFr, ...e }) => ({
     ...e,
@@ -64,7 +68,27 @@ export async function importGolinucci(tx: Tx): Promise<number> {
     .insert(seedCatalog)
     .values(rows)
     .onConflictDoUpdate({ target: [seedCatalog.tenantId, seedCatalog.supplier, seedCatalog.supplierName], set: updated });
-  return rows.length;
+  return { imported: rows.length, corrected: await applySheetDurations(tx) };
+}
+
+/** Renvoie le nom des variétés dont les durées ont changé. */
+async function applySheetDurations(tx: Tx): Promise<string[]> {
+  const linked = await tx.select({ v: varieties, entry: seedCatalog }).from(varieties).innerJoin(seedCatalog, eq(seedCatalog.id, varieties.seedCatalogId));
+  const corrected: string[] = [];
+  for (const { v, entry } of linked) {
+    const { values, estimated } = cultivationFromSheet(entry);
+    const { blackoutDays, lightDays } = values;
+    const fields = ['blackoutDays', 'lightDays'] as const;
+    // Les deux vont ensemble : n'en changer qu'une décalerait la récolte.
+    if (blackoutDays === null || lightDays === null || v.weightDays > 0) continue;
+    if (!fields.every((f) => v.estimatedFields.includes(f) && !estimated.includes(f))) continue;
+    await tx
+      .update(varieties)
+      .set({ blackoutDays, lightDays, estimatedFields: v.estimatedFields.filter((f) => f !== 'blackoutDays' && f !== 'lightDays') })
+      .where(eq(varieties.id, v.id));
+    if (v.blackoutDays !== blackoutDays || v.lightDays !== lightDays) corrected.push(v.name);
+  }
+  return corrected;
 }
 
 /**

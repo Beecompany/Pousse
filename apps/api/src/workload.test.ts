@@ -1,11 +1,11 @@
 /** Tests d'intégration du Gantt et de la charge de travail. Nécessitent PostgreSQL migré. */
 import { randomUUID } from 'node:crypto';
-import { addDays, DEFAULT_WORKLOAD } from '@pousse/shared';
-import { sql } from 'drizzle-orm';
+import { addDays, DEFAULT_WORKLOAD, isoWeekday } from '@pousse/shared';
+import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildApp } from './app';
 import { createDb } from './db/client';
-import { customers, memberships, orderLines, orders, products, tenants, users } from './db/schema';
+import { customers, memberships, orderLines, orders, priceListItems, priceLists, products, recurringOrderLines, recurringOrders, tenants, users } from './db/schema';
 import { hashPassword } from './lib/auth';
 import { todayIso } from './lib/dates';
 
@@ -68,6 +68,17 @@ describe('charge de travail', () => {
       await owner.db.insert(orderLines).values({ tenantId, orderId: o!.id, productId: box!.id, quantity: 50, unitPrice: 4, vatRate: 2.6, lineTotal: 200 });
     }
     expect((await call('GET', '/planning/workload')).json().packing).toEqual([{ date: addDays(today, 4), boxes: 50, bulkKg: 0 }]);
+  });
+
+  it('compte les récurrents au-delà des trois semaines déjà créées', async () => {
+    const [box] = await owner.db.select().from(products).where(eq(products.tenantId, tenantId));
+    const [list] = await owner.db.insert(priceLists).values({ tenantId, name: 'Base' }).returning();
+    await owner.db.insert(priceListItems).values({ tenantId, priceListId: list!.id, productId: box!.id, unitPrice: 4 });
+    const [c] = await owner.db.update(customers).set({ priceListId: list!.id }).where(eq(customers.tenantId, tenantId)).returning();
+    const [r] = await owner.db.insert(recurringOrders).values({ tenantId, customerId: c!.id, weekday: isoWeekday(addDays(today, 6)), startDate: today }).returning();
+    await owner.db.insert(recurringOrderLines).values({ tenantId, recurringId: r!.id, productId: box!.id, quantity: 20 });
+    const packing = (await call('GET', '/planning/workload')).json().packing as Array<{ date: string; boxes: number }>;
+    expect(packing.filter((p) => p.boxes === 20).map((p) => p.date)).toEqual([5, 12, 19, 26].map((n) => addDays(today, n)));
   });
 
   it('garde les réglages de la ferme et signale les estimations', async () => {

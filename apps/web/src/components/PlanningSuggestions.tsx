@@ -1,4 +1,3 @@
-import { addDays } from '@pousse/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -18,17 +17,16 @@ interface Suggestion {
   tooLate: boolean;
 }
 
-/** Semis manquants d'après les commandes des 3 prochaines semaines (M3). */
+/** Semis manquants d'après les commandes (M3) : 3 semaines, ou plus si le cycle de la variété est plus long. */
 export function PlanningSuggestions() {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const from = todayIso();
-  const to = addDays(from, 21);
   const [withForecast, setWithForecast] = useState(() => localStorage.getItem('pousse.planning.forecast') === '1');
   const data = useQuery({
-    queryKey: ['planning', from, to, withForecast],
+    queryKey: ['planning', from, withForecast],
     queryFn: () =>
-      api<{ harvestLeadDays: number; suggestions: Suggestion[] }>(`/planning/suggestions?from=${from}&to=${to}${withForecast ? '&forecast=1' : ''}`),
+      api<{ harvestLeadDays: number; suggestions: Suggestion[] }>(`/planning/suggestions?from=${from}${withForecast ? '&forecast=1' : ''}`),
   });
   const [unchecked, setUnchecked] = useState<Set<string>>(new Set());
   const key = (s: Suggestion) => `${s.varietyId}|${s.harvestDate}`;

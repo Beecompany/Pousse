@@ -4,7 +4,7 @@ import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildApp } from './app';
 import { createDb, withTenant } from './db/client';
-import { memberships, stockItems, tenants, users } from './db/schema';
+import { memberships, stockItems, tenants, users, varieties } from './db/schema';
 import { hashPassword } from './lib/auth';
 
 const owner = createDb(process.env.DATABASE_OWNER_URL!);
@@ -51,7 +51,7 @@ afterAll(async () => {
 
 describe('catalogue de semences', () => {
   it('charge les 99 références une seule fois, isolées par producteur', async () => {
-    expect((await call(ch, 'POST', '/seed-catalog/import', {})).json()).toEqual({ imported: 99 });
+    expect((await call(ch, 'POST', '/seed-catalog/import', {})).json()).toEqual({ imported: 99, corrected: [] });
     await call(ch, 'POST', '/seed-catalog/import', {});
     const rows = await catalog(ch);
     expect(rows).toHaveLength(99);
@@ -78,6 +78,23 @@ describe('catalogue de semences', () => {
     const { id, tenantId: _t, createdAt: _c, seedCatalogId: _s, estimatedFields: _e, ...input } = v;
     const saved = (await call(ch, 'PUT', `/varieties/${id}`, { ...input, expectedYieldGramsPerTray: 380 })).json();
     expect(saved.estimatedFields.sort()).toEqual(['seedGramsPerTray', 'shelfLifeDays']);
+  });
+
+  it('remplace une obscurité encore estimée par celle de la fiche, jamais une valeur saisie', async () => {
+    const entries = [{ id: (await byName(ch, 'Coriandre split')).id }, { id: (await byName(ch, 'Coriandre grosse graine')).id }];
+    const { created } = (await call(ch, 'POST', '/seed-catalog/varieties', { exchangeRate: 0.9, entries })).json();
+    expect(created).toHaveLength(2);
+    // État d'avant la correction de la fiche : 7 j estimés ; la 2e variété a une lumière saisie à la main.
+    await withTenant(appDb.db, ch.id, async (tx) => {
+      const old = { blackoutDays: 7, lightDays: 20 };
+      await tx.update(varieties).set({ ...old, estimatedFields: ['blackoutDays', 'lightDays', 'shelfLifeDays'] }).where(eq(varieties.name, 'Coriandre split'));
+      await tx.update(varieties).set({ ...old, lightDays: 18, estimatedFields: ['blackoutDays'] }).where(eq(varieties.name, 'Coriandre grosse graine'));
+    });
+    expect((await call(ch, 'POST', '/seed-catalog/import', {})).json().corrected).toEqual(['Coriandre split']);
+    const list = (await call(ch, 'GET', '/varieties')).json() as Array<{ name: string }>;
+    expect(list.find((v) => v.name === 'Coriandre split')).toMatchObject({ coldDays: 2, blackoutDays: 15, lightDays: 12, estimatedFields: ['shelfLifeDays'] });
+    expect(list.find((v) => v.name === 'Coriandre grosse graine')).toMatchObject({ blackoutDays: 7, lightDays: 18 });
+    expect((await call(ch, 'POST', '/seed-catalog/import', {})).json().corrected).toEqual([]);
   });
 
   it('refuse une fiche incomplète, puis accepte les valeurs saisies', async () => {

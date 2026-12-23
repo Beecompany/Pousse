@@ -37,6 +37,7 @@ import {
   type SeedEstimate,
   type SeedLabReport,
   type SeedPack,
+  type SetupState,
 } from '@pousse/shared';
 
 export const roleEnum = pgEnum('role', ROLES);
@@ -113,6 +114,8 @@ export const tenants = pgTable('tenants', {
   labourHourlyRate: numeric('labour_hourly_rate', { precision: 8, scale: 2, mode: 'number' }).notNull().default(0),
   labourMinutesPerTray: numeric('labour_minutes_per_tray', { precision: 6, scale: 2, mode: 'number' }).notNull().default(0),
   monthlyOverhead: numeric('monthly_overhead', { precision: 10, scale: 2, mode: 'number' }).notNull().default(0),
+  /** Configuration guidée : étapes remises à plus tard ou vérifiées, rappel masqué. */
+  setup: jsonb('setup').$type<SetupState>().notNull().default({ steps: {} }),
   createdAt: createdAt(),
 });
 

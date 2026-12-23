@@ -8,10 +8,10 @@ import { type CreateVarietiesResult, type SeedCatalogEntry, useSeedCatalog } fro
 
 const FIELDS = ['soakHours', 'blackoutDays', 'lightDays', 'seedGramsPerTray', 'expectedYieldGramsPerTray'] as const;
 /** Taux de référence BCE du 10.12.2026, modifiable à l'écran. */
-const DEFAULT_CHF_RATE = 0.9324;
+export const DEFAULT_CHF_RATE = 0.9324;
 
 type Drafts = Record<string, Partial<Record<CultivationField, number>>>;
-const plain = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+export const plain = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
 export function SeedCatalogPage({ canEdit, currency }: { canEdit: boolean; currency: string }) {
   const { t } = useTranslation();

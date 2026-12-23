@@ -157,7 +157,7 @@ function SensorCard({ sensor: s, isOwner }: { sensor: Sensor; isOwner: boolean }
   );
 }
 
-function SensorForm({ sensor, onDone }: { sensor: Sensor | null; onDone?: () => void }) {
+export function SensorForm({ sensor, onDone }: { sensor: Sensor | null; onDone?: () => void }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [open, setOpen] = useState(Boolean(sensor));
@@ -302,13 +302,14 @@ function CheckCard({ check, date, isOwner }: { check: Check; date: string; isOwn
   );
 }
 
-type Checklist = Pick<Check, 'id' | 'name' | 'frequency' | 'items' | 'active'>;
+export type Checklist = Pick<Check, 'id' | 'name' | 'frequency' | 'items' | 'active'>;
 
 /** Création ou modification d'une liste ; « Retirer » la masque sans effacer les contrôles faits. */
-function ChecklistForm({ list, onDone }: { list?: Checklist; onDone?: () => void }) {
+export function ChecklistForm({ list, defaults, onDone }: { list?: Checklist; defaults?: Pick<Checklist, 'name' | 'frequency' | 'items'>; onDone?: () => void }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
-  const [open, setOpen] = useState(Boolean(list));
+  const start = list ?? defaults;
+  const [open, setOpen] = useState(Boolean(start));
   const close = () => {
     setOpen(false);
     onDone?.();
@@ -335,11 +336,11 @@ function ChecklistForm({ list, onDone }: { list?: Checklist; onDone?: () => void
         });
       }}
     >
-      <label>{t('hygiene.f.name')}<input name="name" defaultValue={list?.name} maxLength={120} required /></label>
+      <label>{t('hygiene.f.name')}<input name="name" defaultValue={start?.name} maxLength={120} required /></label>
       <label>{t('hygiene.f.frequency')}
-        <select name="frequency" defaultValue={list?.frequency}>{CHECK_FREQUENCIES.map((k) => <option key={k} value={k}>{t(`hygiene.freq.${k}`)}</option>)}</select>
+        <select name="frequency" defaultValue={start?.frequency}>{CHECK_FREQUENCIES.map((k) => <option key={k} value={k}>{t(`hygiene.freq.${k}`)}</option>)}</select>
       </label>
-      <label className="wide">{t('hygiene.f.items')}<textarea name="items" rows={Math.max(5, (list?.items.length ?? 0) + 1)} defaultValue={list?.items.join('\n')} required placeholder={t('hygiene.itemsPlaceholder')} /></label>
+      <label className="wide">{t('hygiene.f.items')}<textarea name="items" rows={Math.max(5, (start?.items.length ?? 0) + 1)} defaultValue={start?.items.join('\n')} required placeholder={t('hygiene.itemsPlaceholder')} /></label>
       {list && <p className="muted small wide">{t('hygiene.editListHelp')}</p>}
       <div className="actions wide">
         {list && (

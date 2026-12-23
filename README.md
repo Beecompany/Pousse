@@ -24,6 +24,8 @@ Toute nouvelle table métier doit recevoir sa politique dans une migration.
 ## Avancement
 
 - Socle : producteurs isolés, connexion, rôles, PWA installable.
+- Configuration guidée : 16 étapes (10 nécessaires, 6 facultatives), état déduit des données
+  déjà saisies, reprise à la première étape incomplète, réservée au dirigeant.
 - Variétés et paramètres de culture ; rétro-planning d'une récolte.
 - Semis et plateaux : étiquettes QR (PDF 62 × 29 mm), scan par étape (douchette ou caméra),
   pertes avec cause, lot de récolte du jour, tâches du jour sur la tablette.

@@ -91,7 +91,7 @@ export function VarietiesPage({ canEdit }: { canEdit: boolean }) {
   );
 }
 
-function VarietyForm({ initial, onDone }: { initial: Variety | null; onDone: () => void }) {
+export function VarietyForm({ initial, onDone }: { initial: Variety | null; onDone: () => void }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [error, setError] = useState<string | null>(null);

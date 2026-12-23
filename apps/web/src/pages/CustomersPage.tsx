@@ -62,7 +62,7 @@ export function CustomersPage({ canEdit }: { canEdit: boolean }) {
   );
 }
 
-function CustomerForm({ customer, onDone }: { customer: Customer | null; onDone: () => void }) {
+export function CustomerForm({ customer, defaults, onDone }: { customer: Customer | null; defaults?: { priceListId?: string; country?: 'CH' | 'FR' }; onDone: () => void }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const lists = usePriceLists();
@@ -111,14 +111,14 @@ function CustomerForm({ customer, onDone }: { customer: Customer | null; onDone:
         <select name="kind" defaultValue={c?.kind ?? 'b2b'}>{(['b2b', 'b2c'] as const).map((k) => <option key={k} value={k}>{t(`customers.kinds.${k}`)}</option>)}</select>
       </label>
       <label>{t('customers.f.priceList')}
-        <select name="priceListId" defaultValue={c?.priceListId ?? ''}><option value="">–</option>{lists.data?.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select>
+        <select name="priceListId" defaultValue={c ? (c.priceListId ?? '') : (defaults?.priceListId ?? '')}><option value="">–</option>{lists.data?.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select>
       </label>
       <label>{t('customers.f.email')}<input name="email" type="email" defaultValue={c?.email ?? ''} /></label>
       <label>{t('customers.f.phone')}<input name="phone" defaultValue={c?.phone ?? ''} /></label>
       <label className="wide">{t('customers.f.billingAddress')}<input name="billingAddress" defaultValue={c?.billingAddress} required /></label>
       <label>{t('customers.f.postalCode')}<input name="postalCode" defaultValue={c?.postalCode} required /></label>
       <label>{t('customers.f.city')}<input name="city" defaultValue={c?.city} required /></label>
-      <label>{t('customers.f.country')}<select name="country" defaultValue={c?.country ?? 'CH'}><option>CH</option><option>FR</option></select></label>
+      <label>{t('customers.f.country')}<select name="country" defaultValue={c?.country ?? defaults?.country ?? 'CH'}><option>CH</option><option>FR</option></select></label>
       <label>{t('customers.f.vatNumber')}<input name="vatNumber" defaultValue={c?.vatNumber ?? ''} /></label>
       <label>{t('customers.f.siren')}<input name="siren" inputMode="numeric" defaultValue={c?.siren ?? ''} /></label>
       <label className="wide">{t('customers.f.deliveryAddress')}<input name="deliveryAddress" defaultValue={c?.deliveryAddress ?? ''} /></label>

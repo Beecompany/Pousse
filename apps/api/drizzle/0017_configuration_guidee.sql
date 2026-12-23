@@ -1,0 +1,1 @@
+ALTER TABLE "tenants" ADD COLUMN "setup" jsonb DEFAULT '{"steps":{}}'::jsonb NOT NULL;

@@ -1,4 +1,4 @@
-import { STOCK_KINDS, STOCK_UNITS, type StockKind } from '@pousse/shared';
+import { STOCK_KINDS, STOCK_UNITS, type StockKind, type StockUnit } from '@pousse/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -227,7 +227,16 @@ function LotRow({ lot, seedItem, canMove, canEdit }: { lot: SeedLot; seedItem?: 
   );
 }
 
-function ItemForm({ item, onDone }: { item?: StockItem; onDone: () => void }) {
+/** Article proposé d'avance ; `askPerTray` : la consommation par plateau est à mesurer, sans valeur de départ. */
+export interface ItemDefaults {
+  kind: Exclude<StockKind, 'seed'>;
+  name: string;
+  unit: StockUnit;
+  perTray?: number;
+  askPerTray?: boolean;
+}
+
+export function ItemForm({ item, defaults, onDone }: { item?: StockItem; defaults?: ItemDefaults; onDone: () => void }) {
   const { t } = useTranslation();
   const refresh = useRefresh();
   const [error, setError] = useState<string | null>(null);
@@ -251,17 +260,19 @@ function ItemForm({ item, onDone }: { item?: StockItem; onDone: () => void }) {
       perTray: Number(f.get('perTray') || 0),
       alertThreshold: Number(f.get('alertThreshold') || 0),
       unitCost: f.get('unitCost') ? Number(f.get('unitCost')) : null,
+      ...(item ? {} : { initialQuantity: Number(f.get('initialQuantity') || 0) }),
     });
   }
   const kinds = STOCK_KINDS.filter((k): k is Exclude<StockKind, 'seed'> => k !== 'seed');
   return (
     <form className="card grid-form" onSubmit={onSubmit}>
-      <label>{t('stock.f.kind')}<select name="kind" defaultValue={item?.kind}>{kinds.map((k) => <option key={k} value={k}>{t(`stock.kinds.${k}`)}</option>)}</select></label>
-      <label className="wide">{t('stock.f.name')}<input name="name" defaultValue={item?.name} required /></label>
-      <label>{t('stock.f.unit')}<select name="unit" defaultValue={item?.unit} disabled={Boolean(item)}>{STOCK_UNITS.map((u) => <option key={u} value={u}>{t(`stock.units.${u}`)}</option>)}</select></label>
-      <label>{t('stock.f.perTray')}<input name="perTray" type="number" step="any" min={0} defaultValue={item?.perTray ?? 0} /></label>
+      <label>{t('stock.f.kind')}<select name="kind" defaultValue={item?.kind ?? defaults?.kind}>{kinds.map((k) => <option key={k} value={k}>{t(`stock.kinds.${k}`)}</option>)}</select></label>
+      <label className="wide">{t('stock.f.name')}<input name="name" defaultValue={item?.name ?? defaults?.name} required /></label>
+      <label>{t('stock.f.unit')}<select name="unit" defaultValue={item?.unit ?? defaults?.unit} disabled={Boolean(item)}>{STOCK_UNITS.map((u) => <option key={u} value={u}>{t(`stock.units.${u}`)}</option>)}</select></label>
+      <label>{t('stock.f.perTray')}<input name="perTray" type="number" step="any" min={0} defaultValue={item?.perTray ?? (defaults?.askPerTray ? '' : (defaults?.perTray ?? 0))} required={defaults?.askPerTray} /></label>
       <label>{t('stock.f.alertThreshold')}<input name="alertThreshold" type="number" step="any" min={0} defaultValue={item?.alertThreshold ?? 0} /></label>
       <label>{t('stock.f.unitCost')}<input name="unitCost" type="number" step="any" min={0} defaultValue={item?.unitCost ?? ''} /></label>
+      {!item && <label>{t('stock.f.initialQuantity')}<input name="initialQuantity" type="number" step="any" min={0} defaultValue={0} /></label>}
       {item && <label className="check"><input name="active" type="checkbox" defaultChecked={item.active} />{t('catalog.f.active')}</label>}
       {error && <p className="error wide">{error}</p>}
       <div className="actions wide">
@@ -272,7 +283,7 @@ function ItemForm({ item, onDone }: { item?: StockItem; onDone: () => void }) {
   );
 }
 
-function SeedLotForm({ onDone }: { onDone: () => void }) {
+export function SeedLotForm({ varietyId, supplier, onDone }: { varietyId?: string; supplier?: string; onDone: () => void }) {
   const { t } = useTranslation();
   const refresh = useRefresh();
   const varieties = useVarieties();
@@ -301,9 +312,9 @@ function SeedLotForm({ onDone }: { onDone: () => void }) {
   return (
     <form className="card grid-form" onSubmit={onSubmit}>
       <label>{t('stock.f.variety')}
-        <select name="varietyId" required>{varieties.data?.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}</select>
+        <select name="varietyId" defaultValue={varietyId} required>{varieties.data?.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}</select>
       </label>
-      <label>{t('stock.f.supplier')}<input name="supplier" required /></label>
+      <label>{t('stock.f.supplier')}<input name="supplier" defaultValue={supplier} required /></label>
       <label>{t('stock.f.lotCode')}<input name="lotCode" required /></label>
       <label>{t('stock.f.receivedOn')}<input name="receivedOn" type="date" required defaultValue={todayIso()} /></label>
       <label>{t('stock.f.expiresOn')}<input name="expiresOn" type="date" /></label>

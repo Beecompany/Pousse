@@ -258,7 +258,8 @@
       "germinationPercent": "Germination (%)",
       "quantityGrams": "Quantité (g)",
       "unitCost": "Prix d'achat par unité (CHF)",
-      "costPerKg": "Prix d'achat (CHF/kg)"
+      "costPerKg": "Prix d'achat (CHF/kg)",
+      "initialQuantity": "Quantité en stock aujourd'hui"
     },
     "expired": "périmé",
     "noItems": "Aucun consommable. Ajoutez le substrat, les boîtes et les étiquettes.",
@@ -354,7 +355,8 @@
     "mail_no_answer": "Brevo n'a pas répondu : l'e-mail est peut-être parti. Vérifiez dans Brevo avant de renvoyer. {{detail}}",
     "mail_key_refused": "Brevo a refusé l'accès (clé, ou adresse du serveur non autorisée) : {{detail}}",
     "mail_no_credits": "Plus de crédit d'envoi chez Brevo : {{detail}}",
-    "mail_refused": "Brevo a refusé l'e-mail : {{detail}}"
+    "mail_refused": "Brevo a refusé l'e-mail : {{detail}}",
+    "farm_address_missing": "L'adresse de la ferme manque : saisissez-la d'abord dans l'étape « Votre ferme »."
   },
   "orders": {
     "title": "Commandes",
@@ -1066,5 +1068,308 @@
     "senderName": "Nom affiché (par défaut : raison sociale)",
     "test": "M'envoyer un e-mail d'essai",
     "testSent": "E-mail d'essai envoyé à {{to}}."
+  },
+  "setup": {
+    "title": "Configuration guidée",
+    "allSteps": "Toutes les étapes",
+    "progress": "Étapes nécessaires : {{done}} sur {{total}}",
+    "essential": "nécessaire pour démarrer",
+    "optional": "facultatif",
+    "status": {
+      "done": "faite",
+      "todo": "à faire",
+      "skipped": "remise à plus tard"
+    },
+    "groups": {
+      "farm": "Ma ferme",
+      "production": "Culture",
+      "sales": "Vente",
+      "extras": "Pour aller plus loin"
+    },
+    "existing": "Déjà enregistré",
+    "alreadyDone": "Cette étape est faite. Vous pouvez la corriger ou continuer.",
+    "previous": "Précédent",
+    "later": "Plus tard",
+    "next": "Continuer",
+    "keepNext": "Continuer sans changer",
+    "saveNext": "Enregistrer et continuer",
+    "open": "Ouvrir",
+    "blocked": "Cette étape se sert de « {{step}} », qui n'est pas encore faite.",
+    "goTo": "Aller à « {{step}} »",
+    "unsaved": "Une saisie n'est pas enregistrée. Enregistrez-la, ou cliquez de nouveau pour quitter sans la garder.",
+    "reminder": {
+      "title": "Configuration de la ferme",
+      "text": "Étapes nécessaires faites : {{done}} sur {{total}}. À suivre : {{next}}.",
+      "start": "Commencer",
+      "resume": "Reprendre",
+      "hide": "Ne plus afficher"
+    },
+    "steps": {
+      "farm": {
+        "title": "Votre ferme",
+        "why": "Ces coordonnées s'impriment sur vos factures et vos bons de livraison."
+      },
+      "payment": {
+        "title": "Paiements et rappels",
+        "why": "Le compte qui reçoit les paiements, imprimé sur chaque facture. À saisir avant la première facture : sa référence de paiement est fixée à sa création."
+      },
+      "operations": {
+        "title": "Récolte et heure limite",
+        "why": "Pousse en déduit les dates de semis et la fermeture du portail client. À régler avant les premiers semis, qui gardent ensuite leurs dates."
+      },
+      "team": {
+        "title": "Votre équipe",
+        "why": "Chaque personne a son compte et ne voit que ce qui concerne son rôle.",
+        "no": "Je travaille seul pour l'instant"
+      },
+      "varieties": {
+        "title": "Vos variétés",
+        "why": "Leurs durées fixent les dates de semis, et leurs rendements le nombre de plateaux. Commencez par les quelques variétés que vous vendrez d'abord."
+      },
+      "stock": {
+        "title": "Vos consommables",
+        "why": "Terreau, barquettes, étiquettes : Pousse les déduit au fil du travail et vous prévient avant la rupture."
+      },
+      "seedLots": {
+        "title": "Vos semences",
+        "why": "Le numéro de lot du sac relie les graines aux boîtes livrées. C'est la base de la traçabilité."
+      },
+      "shelves": {
+        "title": "Vos étagères",
+        "why": "Chaque niveau reçoit une étiquette QR. Vous saurez où se trouve chaque plateau. Choisissez des noms courts et définitifs, comme E1 : ils ne se changent plus."
+      },
+      "products": {
+        "title": "Vos produits",
+        "why": "Ce que lit le client sur sa commande. Une boîte par variété pour commencer ; les mélanges s'ajoutent à la main."
+      },
+      "prices": {
+        "title": "Vos prix",
+        "why": "Une grille par type de client, par exemple restaurants et épiceries. Sans prix, une commande est refusée."
+      },
+      "customers": {
+        "title": "Vos clients",
+        "why": "Un seul client suffit pour commencer. Son adresse, ses jours de livraison et sa grille de prix servent aux commandes et aux tournées."
+      },
+      "routes": {
+        "title": "Vos tournées",
+        "why": "Avec la position de la ferme et des clients, Pousse calcule l'ordre des arrêts et les heures d'arrivée."
+      },
+      "hygiene": {
+        "title": "Votre autocontrôle",
+        "why": "Des listes à cocher forment le registre à présenter lors d'une inspection. Partez d'un modèle et adaptez-le."
+      },
+      "costs": {
+        "title": "Vos coûts",
+        "why": "Ils servent au coût de revient par plateau et aux marges du tableau de bord."
+      },
+      "mail": {
+        "title": "Envoi des factures par e-mail",
+        "why": "Les factures et rappels partent de votre compte Brevo, un par un, quand vous cliquez. HubSpot se relie au même endroit si vous l'utilisez."
+      },
+      "irrigation": {
+        "title": "Arrosage automatique",
+        "why": "Seulement si vos étagères ont des cartes d'arrosage. Chaque carte reçoit un jeton, puis chaque niveau est relié à une sortie.",
+        "no": "Je n'ai pas d'arrosage automatique"
+      }
+    },
+    "hints": {
+      "farm": {
+        "legalName": "Il manque la raison sociale.",
+        "address": "Il manque l'adresse.",
+        "city": "Il manque le NPA ou la localité.",
+        "vatNumber": "Il manque le numéro IDE / TVA.",
+        "siren": "Il manque le SIREN."
+      },
+      "payment": {
+        "iban": "Il manque un IBAN valable."
+      },
+      "operations": {
+        "review": "Les valeurs de départ sont à vérifier."
+      },
+      "team": {
+        "alone": "Vous êtes seul dans l'équipe."
+      },
+      "varieties": {
+        "none": "Il manque au moins une variété.",
+        "estimated_one": "{{count}} variété contient des estimations, à remplacer par vos mesures dès les premiers essais.",
+        "estimated_other": "{{count}} variétés contiennent des estimations, à remplacer par vos mesures dès les premiers essais."
+      },
+      "stock": {
+        "none": "Il manque au moins un consommable."
+      },
+      "seedLots": {
+        "none": "Il manque au moins un lot de semences.",
+        "without_one": "{{count}} variété n'a pas encore de lot.",
+        "without_other": "{{count}} variétés n'ont pas encore de lot."
+      },
+      "shelves": {
+        "none": "Il manque au moins une étagère."
+      },
+      "products": {
+        "none": "Il manque au moins un produit.",
+        "without_one": "{{count}} variété n'est dans aucun produit.",
+        "without_other": "{{count}} variétés ne sont dans aucun produit."
+      },
+      "prices": {
+        "none": "Il manque une grille de prix.",
+        "without_one": "{{count}} produit n'a de prix dans aucune grille.",
+        "without_other": "{{count}} produits n'ont de prix dans aucune grille."
+      },
+      "customers": {
+        "none": "Il manque au moins un client.",
+        "without_one": "{{count}} client n'a pas de grille de prix.",
+        "without_other": "{{count}} clients n'ont pas de grille de prix."
+      },
+      "routes": {
+        "depot": "Il manque la position de la ferme.",
+        "notLocated_one": "{{count}} client n'est pas localisé.",
+        "notLocated_other": "{{count}} clients ne sont pas localisés."
+      },
+      "hygiene": {
+        "none": "Aucune liste de contrôle."
+      },
+      "costs": {
+        "none": "Aucun coût saisi."
+      },
+      "mail": {
+        "key": "Il manque la clé Brevo.",
+        "sender": "Il manque l'adresse d'expéditeur."
+      },
+      "irrigation": {
+        "none": "Aucune carte d'arrosage.",
+        "wiring": "Aucun niveau n'est relié à une carte."
+      }
+    },
+    "farm": {
+      "vatQuestion": "Êtes-vous assujetti à la TVA ?",
+      "vatYes": "Oui",
+      "vatNo": "Non, mes factures le mentionnent"
+    },
+    "payment": {
+      "invalid": "Cet IBAN n'est pas valable.",
+      "valid": "IBAN valable.",
+      "qr": "QR-IBAN reconnu : les paiements seront attribués tout seuls à l'import du fichier de la banque.",
+      "plain": "IBAN ordinaire : il convient. Un QR-IBAN, à demander à votre banque, porte une référence QR sur chaque facture."
+    },
+    "operations": {
+      "harvestQuestion": "Quand récoltez-vous ?",
+      "lead0": "Le jour de la livraison",
+      "lead1": "La veille",
+      "lead2": "Deux jours avant",
+      "leadN_one": "{{count}} jour avant",
+      "leadN_other": "{{count}} jours avant",
+      "example": "Exemple : pour une livraison le vendredi, les clients du portail commandent jusqu'au {{cutoff}} à {{hour}} h et vous récoltez le {{harvest}}.",
+      "exampleFar": "Exemple : pour une livraison le vendredi, les clients du portail commandent jusqu'à {{hour}} h, {{days}} jours avant, et vous récoltez le {{harvest}}."
+    },
+    "team": {
+      "password": "Votre mot de passe initial est-il déjà remplacé ? Sinon, changez-le dans",
+      "account": "Mon compte"
+    },
+    "varieties": {
+      "detail": "{{dark}} j obscurité, {{light}} j lumière, {{seed}} g semés, {{yield}} g récoltés",
+      "toMeasure": "estimations à mesurer",
+      "fromCatalog": "Choisir dans le catalogue",
+      "fromCatalogHelp": "99 références Golinucci, avec durées et prix des semences",
+      "byHand": "Saisir à la main",
+      "byHandHelp": "Pour une autre graine ou vos propres paramètres",
+      "loadHelp": "Chargez d'abord le catalogue du fournisseur. Rien n'est ajouté à vos variétés avant votre choix.",
+      "showAll": "Montrer les {{count}} références",
+      "chooserHelp": "Les densités et rendements sont des estimations. Vous les corrigerez après vos premiers essais.",
+      "toFill_one": "{{count}} valeur à saisir",
+      "toFill_other": "{{count}} valeurs à saisir",
+      "fillFirst": "Remplissez les valeurs manquantes des variétés cochées.",
+      "noneFound": "Aucune référence trouvée."
+    },
+    "stock": {
+      "substrate": "Terreau",
+      "packaging": "Barquettes",
+      "label": "Étiquettes",
+      "other": "Autre article",
+      "substrateHelp": "Indiquez les litres mis dans un plateau : ils sont déduits à chaque semis.",
+      "packagingHelp": "Déduites à la préparation, une fois choisies sur chaque produit. Laissez 0 par plateau semé.",
+      "labelHelp": "Mettez 1 par plateau semé pour les étiquettes QR des plateaux.",
+      "otherHelp": "Gants, produits de nettoyage, cartons…",
+      "perTray": "{{qty}} par plateau",
+      "empty": "stock à zéro",
+      "noPerTray": "quantité par plateau à saisir",
+      "countHelp": "Pour saisir la quantité d'un article déjà créé, utilisez Inventaire dans"
+    },
+    "seedLots": {
+      "missing_one": "{{count}} variété sans lot de semences",
+      "missing_other": "{{count}} variétés sans lot de semences",
+      "add": "Saisir le lot"
+    },
+    "shelves": {
+      "detail": "{{levels}} niveaux, {{places}} plateaux",
+      "another": "Ajouter une étagère semblable"
+    },
+    "products": {
+      "boxes": "Créer une boîte par variété",
+      "create_one": "Créer {{count}} produit",
+      "create_other": "Créer {{count}} produits",
+      "other": "Ajouter un mélange ou un autre format"
+    },
+    "prices": {
+      "formHelp": "Prix hors TVA. Un produit laissé vide n'est pas vendu avec cette grille.",
+      "firstName": "Restaurants",
+      "first": "Créer ma première grille",
+      "another": "Ajouter une grille",
+      "complete": "Compléter",
+      "detail": "{{priced}} produits sur {{total}} ont un prix",
+      "orphans": "Sans prix, donc impossibles à commander : {{names}}."
+    },
+    "customers": {
+      "noList": "sans grille de prix",
+      "noEmail": "sans e-mail pour les factures",
+      "portal": "L'accès au portail de commande se crée ensuite sur la fiche du client, dans"
+    },
+    "routes": {
+      "customers_one": "{{count}} client à localiser",
+      "customers_other": "{{count}} clients à localiser",
+      "depot": "Position de la ferme",
+      "locate": "Trouver d'après l'adresse de la ferme"
+    },
+    "hygiene": {
+      "points_one": "{{count}} point",
+      "points_other": "{{count}} points",
+      "sensor": "capteur",
+      "templateHelp": "Ces modèles sont un point de départ, à adapter à votre propre plan d'autocontrôle.",
+      "sensorHelp": "Un capteur connecté surveille la chambre froide et prévient en cas d'écart.",
+      "daily": {
+        "name": "Contrôle du jour",
+        "items": "Lavage des mains\nPlans de travail et outils désinfectés\nChambre froide entre 0 et 5 °C\nPlateaux sans moisissure ni nuisible"
+      },
+      "weekly": {
+        "name": "Nettoyage de la semaine",
+        "items": "Étagères et bacs nettoyés\nSols nettoyés\nSemences au sec, sacs fermés"
+      },
+      "monthly": {
+        "name": "Contrôle du mois",
+        "items": "Péremption des semences vérifiée\nThermomètres vérifiés\nAnalyses de laboratoire à jour"
+      }
+    },
+    "mail": {
+      "how1": "Dans Brevo, autorisez votre domaine et l'adresse d'expéditeur.",
+      "how2": "Collez la clé d'API Brevo et l'adresse d'expéditeur ci-dessous, puis enregistrez.",
+      "how3": "Envoyez-vous l'e-mail d'essai."
+    },
+    "irrigation": {
+      "wired_one": "{{count}} niveau relié",
+      "wired_other": "{{count}} niveaux reliés",
+      "wiring": "Reliez ensuite chaque niveau à sa sortie dans"
+    },
+    "end": {
+      "ready": "Votre ferme est prête à travailler",
+      "notReady": "Il reste des étapes nécessaires",
+      "readyText": "Saisissez vos commandes, puis laissez le planificateur proposer les semis.",
+      "notReadyText": "Vous pouvez y revenir quand vous voulez : tout ce qui est saisi est gardé.",
+      "essential": "Avant de démarrer",
+      "optional": "Facultatif, quand vous voudrez",
+      "notes": "À compléter en route",
+      "orders": "Saisir les commandes",
+      "ordersText": "Commencez par les commandes qui reviennent chaque semaine",
+      "planner": "Planifier les semis",
+      "plannerText": "Pousse calcule quoi semer et quand, d'après les commandes"
+    }
   }
 }

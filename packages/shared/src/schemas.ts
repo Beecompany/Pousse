@@ -189,6 +189,9 @@ export const stockItemInputSchema = z.object({
 });
 export type StockItemInput = z.infer<typeof stockItemInputSchema>;
 
+/** Création : la quantité déjà en réserve entre en stock avec l'article. */
+export const stockItemCreateSchema = stockItemInputSchema.extend({ initialQuantity: z.number().min(0).max(10_000_000).default(0) });
+
 export const receiptInputSchema = z.object({
   itemId: z.uuid(),
   quantity: z.number().positive().max(10_000_000),
@@ -330,6 +333,8 @@ export const billingSettingsSchema = z.object({
   reminderIntervalDays: z.number().int().min(5).max(60),
 });
 export type BillingSettings = z.infer<typeof billingSettingsSchema>;
+/** Saisie partielle (configuration guidée) : un champ absent reste inchangé. */
+export const billingSettingsPatchSchema = billingSettingsSchema.partial();
 
 export const invoiceRunSchema = z.object({
   until: z.iso.date(),

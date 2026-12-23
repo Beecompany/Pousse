@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { ClaudeAccessCard } from '../components/ClaudeAccessCard';
 import { IntegrationsCard } from '../components/IntegrationsCard';
 import { OperationsCard } from '../components/OperationsCard';
@@ -51,7 +52,10 @@ export function BillingSettingsPage({ selfId }: { selfId: string }) {
 
   return (
     <section>
-      <h1>{t('settings.title')}</h1>
+      <div className="row">
+        <h1>{t('settings.title')}</h1>
+        <Link className="button secondary" to="/configuration">{t('setup.title')}</Link>
+      </div>
       <form className="card grid-form" onSubmit={onSubmit}>
         <h2 className="wide">{t('settings.billing')}</h2>
         {field('legalName')}
